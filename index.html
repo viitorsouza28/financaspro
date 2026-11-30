@@ -1123,11 +1123,27 @@
         let appState = loadState();
         window.appState = appState;
 
+        function setGlobalAppState(nextState) {
+            appState = nextState;
+            window.appState = nextState;
+            return appState;
+        }
+        window.setGlobalAppState = setGlobalAppState;
+
         function saveState({ trackChange = true } = {}) {
             try {
-                if (trackChange) appState.changesSinceBackup = (appState.changesSinceBackup || 0) + 1;
+                if (trackChange) {
+                    appState.changesSinceBackup = (appState.changesSinceBackup || 0) + 1;
+                    appState.updatedAt = new Date().toISOString();
+                } else if (!appState.updatedAt) {
+                    appState.updatedAt = new Date().toISOString();
+                }
+                window.appState = appState;
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
                 if (typeof afterSaveHooks === 'function') afterSaveHooks();
+                if (typeof window.scheduleSupabasePush === 'function' && trackChange) {
+                    window.scheduleSupabasePush();
+                }
                 updateBackupReminderBanner();
             } catch (err) {
                 console.error('Erro ao salvar no navegador:', err);
@@ -1681,7 +1697,7 @@
             previewEl.className = `text-[11px] font-bold ${diff > 0 ? 'text-emerald-500' : diff < 0 ? 'text-rose-500' : 'text-slate-500'}`;
         }
 
-        function applyBankReconciliation() {
+        function applyBankReconciliation(skipConfirm = false) {
             const inputEl = document.getElementById('bank-actual-input');
             const entryType = document.getElementById('reconcile-type-select').value;
             const rawVal = num(inputEl.value);
@@ -1695,12 +1711,12 @@
             if (Math.abs(diff) < 0.01) { showToast('O saldo do banco já está exatamente igual ao sistema!', 'info'); return; }
 
             if (entryType === 'despesa' && diff > 0) { showToast('Despesa esquecida exige saldo do banco MENOR que o do sistema.', 'error'); return; }
-            if (!window.__reconOk) {
+            if (!skipConfirm) {
                 const warns = [];
                 if (Math.abs(diff) > Math.max(100, Math.abs(prevCash) * 0.05)) warns.push(`A diferença de ${formatBRL(diff)} é grande: confira se não há despesa, empréstimo ou recebimento não lançado.`);
                 if (entryType === 'rendimento' && diff < 0) warns.push('Rendimento negativo é incomum; pode ser uma despesa ou saque esquecido (tipo "Despesa / saque esquecido").');
                 if (warns.length) {
-                    openConfirmModal('Confirmar conciliação', warns.join(' ') + ' Registrar mesmo assim?', () => { window.__reconOk = true; try { applyBankReconciliation(); } finally { window.__reconOk = false; } });
+                    openConfirmModal('Confirmar conciliação', warns.join(' ') + ' Registrar mesmo assim?', () => applyBankReconciliation(true));
                     return;
                 }
             }
@@ -4035,5 +4051,265 @@
             }
         }
     </script>
+<!-- Integração Supabase (Login + Sincronização Automática em Nuvem) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<div id="supabase-auth-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+  <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl">
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold">FP</div>
+        <div>
+          <h2 class="text-base font-bold text-slate-900 dark:text-white">Sincronizar Nuvem</h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Entre com sua conta do Supabase</p>
+        </div>
+      </div>
+      <button type="button" onclick="closeSupabaseAuthModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
+    </div>
+
+    <form id="supabase-login-form" onsubmit="handleSupabaseLogin(event)" class="space-y-3">
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">E-mail</label>
+        <input id="sb-email" type="email" required placeholder="seu@email.com" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Senha</label>
+        <input id="sb-password" type="password" required placeholder="••••••••" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500">
+      </div>
+      <p id="sb-auth-error" class="text-xs text-rose-500 hidden"></p>
+      <button type="submit" id="sb-login-submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+        Entrar e Sincronizar
+      </button>
+    </form>
+
+    <div id="supabase-account-box" class="hidden space-y-3">
+      <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-700 dark:text-emerald-300">
+        Conectado como <strong id="sb-user-email"></strong>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="syncFromSupabaseNow(true)" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition">
+          Baixar da Nuvem
+        </button>
+        <button type="button" onclick="pushToSupabaseNow(true)" class="py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+          Enviar p/ Nuvem
+        </button>
+      </div>
+      <button type="button" onclick="handleSupabaseLogout()" class="w-full py-2 rounded-xl border border-rose-500/30 text-rose-500 hover:bg-rose-500/10 text-xs font-semibold transition">
+        Sair da Conta
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function initSupabaseCloudSync() {
+  const SUPABASE_URL = 'https://eyvblvntbeyrnzpiuaiq.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_lKOgEFw3ttCl0cK0yvAdUg_eZpj7PFZ';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  let currentUser = null;
+  let syncTimer = null;
+  let isApplyingRemote = false;
+  let isSyncing = false;
+
+  function setCloudBadge(text, state = 'local') {
+    const badge = document.getElementById('sync-status-badge');
+    if (!badge) return;
+    badge.textContent = text;
+    badge.onclick = openSupabaseAuthModal;
+    badge.title = 'Clique para gerenciar login e sincronização na nuvem';
+    badge.className = 'text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border transition cursor-pointer ';
+    if (state === 'synced') {
+      badge.className += 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20';
+    } else if (state === 'syncing') {
+      badge.className += 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20';
+    } else if (state === 'error') {
+      badge.className += 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20';
+    } else {
+      badge.className += 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20';
+    }
+  }
+
+  window.openSupabaseAuthModal = function () {
+    const modal = document.getElementById('supabase-auth-modal');
+    const loginForm = document.getElementById('supabase-login-form');
+    const accountBox = document.getElementById('supabase-account-box');
+    const errEl = document.getElementById('sb-auth-error');
+    if (errEl) errEl.classList.add('hidden');
+    if (currentUser) {
+      loginForm.classList.add('hidden');
+      accountBox.classList.remove('hidden');
+      document.getElementById('sb-user-email').textContent = currentUser.email || '';
+    } else {
+      accountBox.classList.add('hidden');
+      loginForm.classList.remove('hidden');
+    }
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  };
+
+  window.closeSupabaseAuthModal = function () {
+    const modal = document.getElementById('supabase-auth-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  };
+
+  window.handleSupabaseLogin = async function (e) {
+    e.preventDefault();
+    const email = document.getElementById('sb-email').value.trim();
+    const password = document.getElementById('sb-password').value;
+    const btn = document.getElementById('sb-login-submit');
+    const errEl = document.getElementById('sb-auth-error');
+    btn.disabled = true;
+    btn.textContent = 'Entrando...';
+    errEl.classList.add('hidden');
+
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    btn.disabled = false;
+    btn.textContent = 'Entrar e Sincronizar';
+
+    if (error) {
+      errEl.textContent = 'Falha no login: ' + error.message;
+      errEl.classList.remove('hidden');
+      return;
+    }
+    currentUser = data.user;
+    closeSupabaseAuthModal();
+    await syncFromSupabaseNow(true);
+  };
+
+  window.handleSupabaseLogout = async function () {
+    await sb.auth.signOut();
+    currentUser = null;
+    setCloudBadge('Offline • Fazer Login', 'local');
+    closeSupabaseAuthModal();
+    if (typeof showToast === 'function') showToast('Desconectado da nuvem.', 'info');
+  };
+
+  window.pushToSupabaseNow = async function (notify = false) {
+    if (!currentUser || isApplyingRemote || isSyncing) return;
+    if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
+    isSyncing = true;
+    setCloudBadge('Sincronizando...', 'syncing');
+    try {
+      const nowIso = new Date().toISOString();
+      window.appState.updatedAt = nowIso;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(window.appState));
+      const payload = {
+        user_id: currentUser.id,
+        state: window.appState,
+        updated_at: nowIso
+      };
+      const { error } = await sb.from('user_finances').upsert(payload, { onConflict: 'user_id' });
+      if (error) throw error;
+      localStorage.setItem('financas_pro_cloud_updated_at', payload.updated_at);
+      setCloudBadge('Nuvem Sincronizada', 'synced');
+      if (notify && typeof showToast === 'function') showToast('Dados salvos na nuvem com sucesso!', 'success');
+    } catch (error) {
+      console.error('Erro Supabase upsert:', error);
+      setCloudBadge('Erro na Nuvem', 'error');
+      if (notify && typeof showToast === 'function') showToast('Erro ao enviar para nuvem: ' + error.message, 'error');
+    } finally {
+      isSyncing = false;
+    }
+  };
+
+  window.syncFromSupabaseNow = async function (notify = false) {
+    if (!currentUser || isSyncing) return;
+    isSyncing = true;
+    setCloudBadge('Buscando Nuvem...', 'syncing');
+    try {
+      const { data, error } = await sb
+        .from('user_finances')
+        .select('state, updated_at')
+        .eq('user_id', currentUser.id)
+        .maybeSingle();
+
+      if (error) {
+        console.error('Erro Supabase select:', error);
+        setCloudBadge('Erro na Nuvem', 'error');
+        if (notify && typeof showToast === 'function') showToast('Erro ao buscar da nuvem: ' + error.message, 'error');
+        return;
+      }
+
+      if (data && data.state && Array.isArray(data.state.months)) {
+        const remoteTs = Date.parse(data.updated_at || data.state.updatedAt || 0) || 0;
+        const localTs = Date.parse(window.appState?.updatedAt || 0) || 0;
+        const hasLocalData = Boolean(window.__loadedFromStorage && localTs > 0);
+
+        // Se o armazenamento local tiver alterações mais recentes do que a nuvem, envia em vez de sobrescrever
+        if (!notify && hasLocalData && localTs > remoteTs + 2000) {
+          isSyncing = false;
+          await pushToSupabaseNow(false);
+          return;
+        }
+
+        isApplyingRemote = true;
+        try {
+          const merged = typeof normalizeState === 'function'
+            ? normalizeState({ ...createZeroData(), ...data.state })
+            : data.state;
+          merged.updatedAt = data.updated_at || merged.updatedAt || new Date().toISOString();
+          if (typeof window.setGlobalAppState === 'function') {
+            window.setGlobalAppState(merged);
+          } else {
+            window.appState = merged;
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+          localStorage.setItem('financas_pro_cloud_updated_at', merged.updatedAt);
+          if (typeof renderAll === 'function') renderAll();
+          setCloudBadge('Nuvem Sincronizada', 'synced');
+          if (notify && typeof showToast === 'function') showToast('Dados sincronizados da nuvem!', 'success');
+        } finally {
+          isApplyingRemote = false;
+        }
+      } else {
+        // Primeira vez na nuvem: envia os dados locais atuais para o Supabase
+        isSyncing = false;
+        await pushToSupabaseNow(notify);
+        return;
+      }
+    } finally {
+      isSyncing = false;
+    }
+  };
+
+  window.scheduleSupabasePush = function () {
+    if (!currentUser || isApplyingRemote) return;
+    if (syncTimer) clearTimeout(syncTimer);
+    setCloudBadge('Salvando na Nuvem...', 'syncing');
+    syncTimer = setTimeout(() => {
+      syncTimer = null;
+      pushToSupabaseNow(false);
+    }, 900);
+  };
+
+  // Garante envio imediato caso a aba seja ocultada ou fechada antes dos 900ms
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && syncTimer && currentUser) {
+      pushToSupabaseNow(false);
+    }
+  });
+  window.addEventListener('beforeunload', () => {
+    if (syncTimer && currentUser) {
+      pushToSupabaseNow(false);
+    }
+  });
+
+  // Verifica sessão ao abrir a página
+  sb.auth.getSession().then(async ({ data }) => {
+    if (data && data.session && data.session.user) {
+      currentUser = data.session.user;
+      await syncFromSupabaseNow(false);
+    } else {
+      setCloudBadge('Nuvem Offline • Entrar', 'local');
+    }
+  });
+
+  sb.auth.onAuthStateChange((_event, session) => {
+    currentUser = session?.user || null;
+    if (!currentUser) setCloudBadge('Nuvem Offline • Entrar', 'local');
+  });
+})();
+</script>
 </body>
 </html>
