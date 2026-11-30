@@ -299,6 +299,10 @@
                     <i class="ph-bold ph-hand-coins"></i><span>Empréstimos</span>
                     <span id="badge-loans-count" class="ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400">0</span>
                 </button>
+                <button onclick="switchTab('cartoes')" id="tab-btn-cartoes" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition whitespace-nowrap">
+                    <i class="ph-bold ph-credit-card"></i><span>Cartões & Gastos</span>
+                    <span id="badge-cards-count" class="ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-purple-500/20 text-purple-600 dark:text-purple-400">0</span>
+                </button>
                 <button onclick="switchTab('graficos')" id="tab-btn-graficos" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition whitespace-nowrap">
                     <i class="ph-bold ph-chart-line-up"></i><span>Gráficos & Análise</span>
                 </button>
@@ -587,6 +591,7 @@
                                 <th class="py-3 px-2 text-right">Adicional</th>
                                 <th class="py-3 px-2 text-right text-emerald-600 dark:text-emerald-400">Rendimentos</th>
                                 <th class="py-3 px-2 text-right text-rose-600 dark:text-rose-400">Despesas (−)</th>
+                                <th class="py-3 px-2 text-right text-purple-600 dark:text-purple-400" title="Total automático das faturas Nubank + Mercado Pago importadas">Cartão (−)</th>
                                 <th class="py-3 px-2 text-right text-amber-600 dark:text-amber-400">Retiradas (−)</th>
                                 <th class="py-3 px-3 text-right">Saldo Mês</th>
                                 <th class="py-3 px-3 text-right">Acumulado</th>
@@ -713,6 +718,255 @@
             </div>
         </div>
 
+        <!-- ABA 3.5: CARTÕES & GASTOS -->
+        <div id="view-cartoes" class="tab-view hidden space-y-6">
+            <!-- KPIs dos Cartões -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Faturas (Filtro)</span>
+                        <i class="ph-bold ph-credit-card text-purple-500 text-base"></i>
+                    </div>
+                    <div id="cards-kpi-total" class="text-xl font-extrabold text-slate-900 dark:text-white money-val">R$ 0,00</div>
+                    <p id="cards-kpi-total-sub" class="text-[11px] text-slate-400 mt-1">0 lançamentos</p>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-purple-500/25 shadow-sm">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-purple-600 dark:text-purple-400">Nubank</span>
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-500/10 text-purple-600 dark:text-purple-400">NU</span>
+                    </div>
+                    <div id="cards-kpi-nubank" class="text-xl font-extrabold text-purple-600 dark:text-purple-400 money-val">R$ 0,00</div>
+                    <p id="cards-kpi-nubank-sub" class="text-[11px] text-slate-400 mt-1">0 compras</p>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-sky-500/25 shadow-sm">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">Mercado Pago</span>
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-500/10 text-sky-600 dark:text-sky-400">MP</span>
+                    </div>
+                    <div id="cards-kpi-mp" class="text-xl font-extrabold text-sky-600 dark:text-sky-400 money-val">R$ 0,00</div>
+                    <p id="cards-kpi-mp-sub" class="text-[11px] text-slate-400 mt-1">0 compras</p>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Maior Categoria</span>
+                        <i class="ph-bold ph-tag text-amber-500 text-base"></i>
+                    </div>
+                    <div id="cards-kpi-top-cat" class="text-lg font-extrabold text-slate-900 dark:text-white truncate">—</div>
+                    <p id="cards-kpi-top-cat-sub" class="text-[11px] text-slate-400 mt-1 money-val">R$ 0,00 (0%)</p>
+                </div>
+            </div>
+
+            <!-- Painel de Importação de Extrato + Lançamento Avulso -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-purple-200 dark:border-purple-500/30 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-purple-500/10 text-purple-500 flex items-center justify-center"><i class="ph-bold ph-file-arrow-up text-xl"></i></div>
+                            <div>
+                                <h2 class="text-sm font-bold text-slate-900 dark:text-white">Importar Fatura do Cartão (CSV, OFX ou XLSX)</h2>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">O total é somado automaticamente na coluna <strong>Cartão (−)</strong> do mês da fatura</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">1. Cartão</label>
+                            <select id="import-card-brand" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-500">
+                                <option value="Nubank">Nubank</option>
+                                <option value="Mercado Pago">Mercado Pago</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">2. Mês da Fatura no Controle</label>
+                            <select id="import-card-month" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-500"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">3. Arquivo da Fatura</label>
+                            <label class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold cursor-pointer shadow-sm transition">
+                                <i class="ph-bold ph-upload-simple text-sm"></i>
+                                <span>Selecionar CSV / OFX / XLSX</span>
+                                <input type="file" id="card-statement-file" accept=".csv,.ofx,.qfx,.xlsx,.xls,.txt" class="hidden" onchange="handleCardStatementUpload(event)">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Área de Pré-visualização da Fatura Importada -->
+                    <div id="card-import-preview-box" class="hidden pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span id="import-preview-title" class="text-xs font-bold text-slate-900 dark:text-white">Pré-visualização</span>
+                                <span id="import-preview-summary" class="block text-[11px] text-slate-500"></span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-3">
+                                <button type="button" onclick="addImportPreviewRow()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-purple-500/10 hover:bg-purple-500/20 text-purple-600 dark:text-purple-400 border border-purple-500/20 transition">
+                                    <i class="ph-bold ph-plus"></i><span>Adicionar linha</span>
+                                </button>
+                                <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300 cursor-pointer">
+                                    <input type="checkbox" id="import-skip-payments" checked onchange="recalcImportPreview()" class="rounded text-purple-600">
+                                    <span>Ignorar pagamento da fatura / estornos negativos</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="max-h-72 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                            <table class="w-full text-left border-collapse text-[11px]">
+                                <thead>
+                                    <tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 font-semibold uppercase text-[10px]">
+                                        <th class="py-2 px-2 w-7 text-center"><input type="checkbox" checked onchange="toggleAllImportPreview(this.checked)"></th>
+                                        <th class="py-2 px-2">Data</th>
+                                        <th class="py-2 px-2">Estabelecimento / Descrição</th>
+                                        <th class="py-2 px-2">Categoria</th>
+                                        <th class="py-2 px-2 text-right">Valor (R$)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="card-import-preview-body" class="divide-y divide-slate-100 dark:divide-slate-800/70"></tbody>
+                            </table>
+                        </div>
+
+                        <!-- Conferência opcional com o valor total da fatura no app -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 text-[11px]">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <label for="import-target-invoice-total" class="font-semibold text-slate-600 dark:text-slate-300">Valor total da fatura no app (opcional):</label>
+                                <input type="text" inputmode="decimal" autocomplete="off" id="import-target-invoice-total" oninput="maskMoney(this);updateImportTargetDiff()" onkeydown="currencyKeydown(event)" placeholder="Ex: 1.450,80" class="w-28 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-xs font-mono font-bold text-right focus:outline-none focus:ring-2 focus:ring-purple-500">
+                                <span id="import-target-diff-badge" class="font-semibold text-slate-400"></span>
+                            </div>
+                            <button type="button" id="btn-apply-import-diff" onclick="applyImportTargetDiffLine()" class="hidden px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-semibold transition">
+                                + Lançar diferença de ajuste
+                            </button>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <span id="import-selected-total" class="text-xs font-bold text-purple-600 dark:text-purple-400">Selecionado: R$ 0,00</span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="cancelCardImportPreview()" class="px-3.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">Cancelar</button>
+                                <button type="button" onclick="confirmCardImport()" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+                                    <i class="ph-bold ph-check-circle"></i><span>Confirmar & Somar no Mês</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lista de Arquivos / Faturas Importadas -->
+                    <div class="pt-3 border-t border-slate-100 dark:border-slate-800">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                                <i class="ph-bold ph-files text-purple-500"></i>
+                                <span>Arquivos / Faturas Importadas</span>
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <span id="imported-batches-count" class="text-[11px] text-slate-400">0 arquivo(s)</span>
+                                <button type="button" id="btn-delete-all-statements" onclick="deleteAllImportedStatements()" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition" title="Apaga todos os extratos/faturas importados e todos os seus lançamentos">
+                                    <i class="ph-bold ph-trash"></i><span>Apagar Extrato Completo</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="imported-batches-list" class="max-h-40 overflow-y-auto space-y-1.5 text-xs"></div>
+                    </div>
+                </div>
+
+                <!-- Lançamento Manual Avulso no Cartão -->
+                <form onsubmit="addManualCardTransaction(event)" class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-0.5">Lançamento Avulso no Cartão</h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">Para compras pontuais sem precisar importar arquivo</p>
+                        <div class="space-y-2.5">
+                            <div class="grid grid-cols-2 gap-2">
+                                <select id="manual-card-brand" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                                    <option value="Nubank">Nubank</option>
+                                    <option value="Mercado Pago">Mercado Pago</option>
+                                </select>
+                                <select id="manual-card-month" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold"></select>
+                            </div>
+                            <input type="text" id="manual-card-desc" placeholder="Descrição (ex: Supermercado, iFood...)" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="text" inputmode="decimal" autocomplete="off" id="manual-card-amount" placeholder="Valor (R$)" oninput="maskCurrencyInput(this)" onkeydown="currencyKeydown(event)" required class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                                <select id="manual-card-category" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></select>
+                            </div>
+                            <input type="date" id="manual-card-date" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">+ Adicionar Compra</button>
+                </form>
+            </div>
+
+            <!-- Resumo por Categoria + Gráfico -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Gastos por Categoria</h3>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Distribuição dos gastos do filtro selecionado</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="cards-filter-month" onchange="syncCardFilters('month', this.value)" class="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold"></select>
+                            <select id="cards-filter-brand" onchange="syncCardFilters('brand', this.value)" class="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                                <option value="ALL">Todos os Cartões</option>
+                                <option value="Nubank">Nubank</option>
+                                <option value="Mercado Pago">Mercado Pago</option>
+                            </select>
+                            <select id="cards-filter-category" onchange="syncCardFilters('category', this.value)" class="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                                <option value="ALL">Todas as Categorias</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="cards-category-breakdown" class="space-y-2.5"></div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-0.5">Gráfico por Categoria</h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">Proporção dos gastos filtrados</p>
+                    </div>
+                    <div class="h-56 relative"><canvas id="chart-card-categories"></canvas></div>
+                </div>
+            </div>
+
+            <!-- Tabela Detalhada de Lançamentos dos Cartões -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-slate-200 dark:border-slate-800">
+                    <div class="flex items-center gap-2">
+                        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Lançamentos Detalhados</h3>
+                        <span id="cards-list-count-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0 itens</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="cards-detail-brand" onchange="syncCardFilters('brand', this.value)" title="Filtrar por cartão" class="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-purple-500">
+                            <option value="ALL">Todos os Cartões</option>
+                            <option value="Nubank">Nubank</option>
+                            <option value="Mercado Pago">Mercado Pago</option>
+                        </select>
+                        <select id="cards-detail-month" onchange="syncCardFilters('month', this.value)" title="Filtrar por mês de competência" class="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-purple-500"></select>
+                        <select id="cards-detail-category" onchange="syncCardFilters('category', this.value)" title="Filtrar por categoria" class="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-purple-500">
+                            <option value="ALL">Todas as Categorias</option>
+                        </select>
+                        <input type="text" id="cards-search-input" oninput="renderCardsTab()" placeholder="Buscar estabelecimento..." class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs w-44 focus:outline-none focus:ring-1 focus:ring-purple-500">
+                        <button type="button" onclick="resetCardViewFilters()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition" title="Exibir todos os cartões e meses sem apagar nenhum dado">
+                            <i class="ph-bold ph-funnel-x"></i><span>Limpar Filtros</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 font-semibold uppercase tracking-wider text-[10px]">
+                                <th class="py-2.5 px-3">Competência</th>
+                                <th class="py-2.5 px-2">Cartão</th>
+                                <th class="py-2.5 px-2">Data</th>
+                                <th class="py-2.5 px-3">Descrição / Estabelecimento</th>
+                                <th class="py-2.5 px-2">Categoria</th>
+                                <th class="py-2.5 px-3 text-right">Valor</th>
+                                <th class="py-2.5 px-2 text-center">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cards-transactions-body" class="divide-y divide-slate-100 dark:divide-slate-800/70"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
         <!-- ABA 4: GRÁFICOS -->
         <div id="view-graficos" class="tab-view hidden space-y-6">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -797,7 +1051,7 @@
                 months.push({
                     id: `${year}-${String(month).padStart(2, '0')}`,
                     label: `${monthNames[month - 1]}/${year}`,
-                    parc1: 0, parc2: 0, adicional: 0, rendimentos: 0, despesas: 0, retiradas: 0
+                    parc1: 0, parc2: 0, adicional: 0, rendimentos: 0, despesas: 0, cartao: 0, retiradas: 0
                 });
                 month++;
                 if (month > 12) { month = 1; year++; }
@@ -809,6 +1063,9 @@
                 months,
                 loans: [],
                 loanPayments: [],
+                cardTransactions: [],
+                cardImportBatches: [],
+                cardRules: {},
                 futureEvents: [],
                 yieldHistory: [],
                 auditLog: [],
@@ -822,9 +1079,18 @@
         function normalizeState(st) {
             st.loans = st.loans || [];
             st.loanPayments = st.loanPayments || [];
+            st.cardTransactions = st.cardTransactions || [];
+            st.cardImportBatches = st.cardImportBatches || [];
+            st.cardRules = st.cardRules || {};
             st.futureEvents = st.futureEvents || [];
             st.yieldHistory = st.yieldHistory || [];
             st.auditLog = st.auditLog || [];
+            migrateCardCategories(st);
+            (st.months || []).forEach(m => { if (typeof m.cartao !== 'number' || isNaN(m.cartao)) m.cartao = 0; });
+            (st.months || []).forEach(m => {
+                const sum = round2(st.cardTransactions.filter(t => t.monthId === m.id).reduce((acc, t) => acc + round2(t.amount || 0), 0));
+                m.cartao = sum > 0 ? -Math.abs(sum) : 0;
+            });
             if (typeof st.reserveGoal !== 'number' || isNaN(st.reserveGoal)) st.reserveGoal = 0;
             st.loanPayments.forEach(p => { if (!p.date) p.date = st.referenceDate || getTodayISO(); });
             st.loans.forEach(l => {
@@ -880,7 +1146,6 @@
             appState = JSON.parse(undoStack.pop());
             window.appState = appState;
             saveState({ trackChange: false });
-            updateUndoButton();
             renderAll();
             showToast('Última ação desfeita.', 'info');
         }
@@ -947,8 +1212,10 @@
         }
 
         function closeConfirmModal() {
-            if (typeof confirmCleanupFn === 'function') {
-                confirmCleanupFn();
+            const fn = confirmCleanupFn;
+            confirmCleanupFn = null;
+            if (typeof fn === 'function') {
+                fn();
             } else {
                 const modal = document.getElementById('confirm-modal');
                 modal.classList.add('hidden');
@@ -994,12 +1261,13 @@
                 const adicional = round2(m.adicional || 0);
                 const rendimentos = round2(m.rendimentos || 0);
                 const despesas = round2(m.despesas || 0);
+                const cartao = round2(m.cartao || 0);
                 const retiradas = round2(m.retiradas || 0);
 
                 const totalIn = round2(parc1 + parc2 + adicional + rendimentos);
-                const totalOut = round2(Math.abs(despesas) + Math.abs(retiradas));
+                const totalOut = round2(Math.abs(despesas) + Math.abs(cartao) + Math.abs(retiradas));
                 const prevAccumulated = runningAcc;
-                const monthBalance = round2(parc1 + parc2 + adicional + rendimentos + despesas + retiradas);
+                const monthBalance = round2(parc1 + parc2 + adicional + rendimentos + despesas + cartao + retiradas);
                 runningAcc = round2(runningAcc + monthBalance);
                 totalYieldAll = round2(totalYieldAll + rendimentos);
                 const baseForYield = prevAccumulated > 0 ? prevAccumulated : (runningAcc - rendimentos > 0 ? runningAcc - rendimentos : 0);
@@ -1008,7 +1276,7 @@
                 const isCurrentOrPast = m.id <= refMonthId;
                 if (isCurrentOrPast) { accUpToRef = runningAcc; foundRefOrPast = true; }
 
-                return { ...m, parc1, parc2, adicional, rendimentos, despesas, retiradas, totalIn, totalOut, monthBalance, prevAccumulated, accumulated: runningAcc, yieldPct, isCurrentOrPast };
+                return { ...m, parc1, parc2, adicional, rendimentos, despesas, cartao, retiradas, totalIn, totalOut, monthBalance, prevAccumulated, accumulated: runningAcc, yieldPct, isCurrentOrPast };
             });
 
             if (!foundRefOrPast && computedMonths.length > 0) accUpToRef = round2(appState.initialBalance || 0);
@@ -1121,6 +1389,9 @@
             updateUndoButton();
             updateBackupReminderBanner();
 
+            const cardBadge = document.getElementById('badge-cards-count');
+            if (cardBadge) cardBadge.textContent = (appState.cardTransactions || []).length;
+            if (typeof renderCardsTab === 'function') renderCardsTab();
             if (!document.getElementById('view-graficos').classList.contains('hidden')) renderCharts(m);
         }
 
@@ -1176,7 +1447,7 @@
 
         function renderMonthlyTable(m) {
             const tbody = document.getElementById('monthly-table-body');
-            let sumParc1 = 0, sumParc2 = 0, sumAdic = 0, sumRend = 0, sumDesp = 0, sumRet = 0, sumNet = 0;
+            let sumParc1 = 0, sumParc2 = 0, sumAdic = 0, sumRend = 0, sumDesp = 0, sumCard = 0, sumRet = 0, sumNet = 0;
 
             tbody.innerHTML = m.computedMonths.map((row, idx) => {
                 sumParc1 = round2(sumParc1 + row.parc1);
@@ -1184,6 +1455,7 @@
                 sumAdic = round2(sumAdic + row.adicional);
                 sumRend = round2(sumRend + row.rendimentos);
                 sumDesp = round2(sumDesp + row.despesas);
+                sumCard = round2(sumCard + row.cartao);
                 sumRet = round2(sumRet + row.retiradas);
                 sumNet = round2(sumNet + row.monthBalance);
 
@@ -1205,6 +1477,12 @@
                         ${renderEditableMonthCell(idx, 'adicional', row.adicional)}
                         ${renderEditableMonthCell(idx, 'rendimentos', row.rendimentos, 'text-emerald-600 dark:text-emerald-400 font-semibold')}
                         ${renderEditableMonthCell(idx, 'despesas', row.despesas, 'text-rose-600 dark:text-rose-400')}
+                        <td class="py-1.5 px-1.5 text-right whitespace-nowrap">
+                            <button type="button" onclick="openMonthCardDetails('${esc(row.id)}')" title="Clique para ver ou importar faturas de ${esc(row.label)}" class="inline-flex items-center justify-end gap-1 w-24 font-mono text-xs px-2 py-1 rounded-lg bg-purple-500/5 hover:bg-purple-500/15 text-purple-600 dark:text-purple-400 font-semibold transition">
+                                <span>${fmtIn(row.cartao)}</span>
+                                <i class="ph-bold ph-credit-card text-[11px] opacity-75"></i>
+                            </button>
+                        </td>
                         ${renderEditableMonthCell(idx, 'retiradas', row.retiradas, 'text-amber-600 dark:text-amber-400')}
                         <td class="py-2.5 px-3 text-right font-mono font-bold whitespace-nowrap ${row.monthBalance >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">${formatBRL(row.monthBalance)}</td>
                         <td class="py-2.5 px-3 text-right font-mono font-extrabold whitespace-nowrap text-slate-900 dark:text-white">${formatBRL(row.accumulated)}</td>
@@ -1231,6 +1509,7 @@
                     <td class="py-3 px-2 text-right font-mono text-xs">${formatBRL(sumAdic)}</td>
                     <td class="py-3 px-2 text-right font-mono text-xs text-emerald-600 dark:text-emerald-400">${formatBRL(sumRend)}</td>
                     <td class="py-3 px-2 text-right font-mono text-xs text-rose-600 dark:text-rose-400">${formatBRL(sumDesp)}</td>
+                    <td class="py-3 px-2 text-right font-mono text-xs text-purple-600 dark:text-purple-400">${formatBRL(sumCard)}</td>
                     <td class="py-3 px-2 text-right font-mono text-xs text-amber-600 dark:text-amber-400">${formatBRL(sumRet)}</td>
                     <td class="py-3 px-3 text-right font-mono text-xs ${sumNet >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">${formatBRL(sumNet)}</td>
                     <td class="py-3 px-3 text-right font-mono text-xs text-indigo-600 dark:text-indigo-400">${formatBRL(finalAcc)}</td>
@@ -1529,7 +1808,7 @@
 
             const id = `${nextYear}-${String(nextMonthNum).padStart(2, '0')}`;
             const label = `${monthNames[nextMonthNum - 1]}/${nextYear}`;
-            appState.months.push({ id, label, parc1: 0, parc2: 0, adicional: 0, rendimentos: 0, despesas: 0, retiradas: 0 });
+            appState.months.push({ id, label, parc1: 0, parc2: 0, adicional: 0, rendimentos: 0, despesas: 0, cartao: 0, retiradas: 0 });
             saveState();
             renderAll();
             showToast(`Mês ${label} adicionado.`);
@@ -1601,8 +1880,8 @@
             e.preventDefault();
             const el = e.target;
             if (!el.value) { el.value = '0,00'; el.dataset.prev = el.value; el.setSelectionRange(2, 2); return; }
-            const c = el.value.indexOf(',') + 1;
-            el.setSelectionRange(c, c);
+            const idx = el.value.indexOf(',');
+            if (idx !== -1) el.setSelectionRange(idx + 1, idx + 1);
         }
 
         function parseCurrencyBR(str) {
@@ -1638,7 +1917,7 @@
         function updateLoanField(index, field, value) {
             const loan = appState.loans[index];
             const numeric = ['principal', 'interestRate', 'exceptional'].includes(field);
-            const next = numeric ? (field === 'interestRate' ? (num(value) || 0) : round2(num(value) || 0)) : value;
+            const next = numeric ? (field === 'interestRate' ? (parseFloat(String(value ?? '').replace(',', '.')) || 0) : round2(num(value) || 0)) : value;
 
             if (numeric) {
                 if ((field === 'principal' || field === 'interestRate') && next < 0) {
@@ -1887,6 +2166,7 @@
             });
             document.getElementById(`tab-btn-${tabName}`).className = 'tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition whitespace-nowrap bg-indigo-600 text-white shadow-sm';
             try { localStorage.setItem(TAB_KEY, tabName); } catch (e) {}
+            if (tabName === 'cartoes' && typeof renderCardsTab === 'function') renderCardsTab();
             if (tabName === 'graficos') renderCharts(calculateFinancialMetrics());
         }
 
@@ -1900,6 +2180,7 @@
                 add([
                     ['Indicador', 'Valor (R$)'],
                     ['Data de Referencia', appState.referenceDate],
+                    ['Meta de Reserva', appState.reserveGoal || 0],
                     ['Saldo Inicial Base', appState.initialBalance],
                     ['Acumulado Reserva ate Data Ref.', m.accUpToRef],
                     ['Capital Emprestado (ate Data Ref.)', m.principalOutToday],
@@ -1913,12 +2194,19 @@
                     ['Projecao Futura Total', m.projectedTotal]
                 ], 'PAINEL');
 
-                const controle = [['Mes/Ano', '1a Parc', '2a Parc', 'Adicional', 'Rendimentos', 'Despesas', 'Retiradas', 'Saldo Mes', 'Acumulado']];
-                m.computedMonths.forEach(r => controle.push([r.label, r.parc1, r.parc2, r.adicional, r.rendimentos, r.despesas, r.retiradas, r.monthBalance, r.accumulated]));
+                const controle = [['Mes/Ano', '1a Parc', '2a Parc', 'Adicional', 'Rendimentos', 'Despesas', 'Cartao', 'Retiradas', 'Saldo Mes', 'Acumulado']];
+                m.computedMonths.forEach(r => controle.push([r.label, r.parc1, r.parc2, r.adicional, r.rendimentos, r.despesas, r.cartao, r.retiradas, r.monthBalance, r.accumulated]));
                 add(controle, 'CONTROLE');
 
-                const loans = [['Devedor', 'Data', 'Emprestado', 'Juros %', 'Juros R$', 'Excepcional', 'Total Devido', 'Recebido', 'Saldo', 'Vencimento', 'Situacao']];
-                m.computedLoans.forEach(l => loans.push([l.name, l.date, l.principal, l.interestRate, l.interestAmount, l.exceptional, l.totalDue, l.paid, l.remaining, l.dueDate, l.status]));
+                const cardsSheet = [['Fatura (Mes)', 'Cartao', 'Data', 'Descricao', 'Categoria', 'Valor']];
+                (appState.cardTransactions || []).forEach(t => {
+                    const mo = appState.months.find(x => x.id === t.monthId);
+                    cardsSheet.push([mo ? mo.label : t.monthId, t.card, t.date || '', t.description, t.category, t.amount]);
+                });
+                add(cardsSheet, 'CARTOES_GASTOS');
+
+                const loans = [['Devedor', 'Data', 'Emprestado', 'Juros %', 'Juros R$', 'Excepcional', 'Total Devido', 'Recebido', 'Saldo', 'Vencimento', 'Situacao', 'Observacao']];
+                m.computedLoans.forEach(l => loans.push([l.name, l.date, l.principal, l.interestRate, l.interestAmount, l.exceptional, l.totalDue, l.paid, l.remaining, l.dueDate, l.status, l.note || '']));
                 add(loans, 'EMPRESTIMOS');
 
                 const pays = [['Devedor', 'Data do Recebimento', 'Valor Recebido', 'ID Emprestimo']];
@@ -1965,7 +2253,7 @@
             reader.onload = function (e) {
                 try {
                     const imported = JSON.parse(e.target.result);
-                    if (!Array.isArray(imported.months) || !Array.isArray(imported.loans)) throw new Error('Formato inválido');
+                    if (!Array.isArray(imported.months) || imported.months.length === 0 || !Array.isArray(imported.loans)) throw new Error('Formato inválido');
                     createAutoSnapshot(true);
                     pushUndoSnapshot();
                     appState = normalizeState({ ...createZeroData(), ...imported });
@@ -1988,16 +2276,22 @@
             let csv = '\uFEFF';
 
             csv += 'RESUMO\nIndicador;Valor\n';
-            csv += `Data de Referencia;${c(appState.referenceDate)}\nCaixa Liquido Hoje;${n(m.cashToday)}\nSaldo a Receber;${n(m.receivableToday)}\nPatrimonio Atual;${n(m.netWorthToday)}\nJuros de Emprestimos Futuros;${n(m.futureLoansGain)}\nProjecoes Extras Ativas;${n(m.activeFutureEventsTotal)}\nProjecao Futura Total;${n(m.projectedTotal)}\n`;
+            csv += `Data de Referencia;${c(appState.referenceDate)}\nMeta de Reserva;${n(appState.reserveGoal || 0)}\nCaixa Liquido Hoje;${n(m.cashToday)}\nSaldo a Receber;${n(m.receivableToday)}\nPatrimonio Atual;${n(m.netWorthToday)}\nJuros de Emprestimos Futuros;${n(m.futureLoansGain)}\nProjecoes Extras Ativas;${n(m.activeFutureEventsTotal)}\nProjecao Futura Total;${n(m.projectedTotal)}\n`;
 
-            csv += '\nCONTROLE MENSAL\nMes/Ano;1a Parc;2a Parc;Adicional;Rendimentos;Despesas;Retiradas;Saldo Mes;Acumulado\n';
+            csv += '\nCONTROLE MENSAL\nMes/Ano;1a Parc;2a Parc;Adicional;Rendimentos;Despesas;Cartao;Retiradas;Saldo Mes;Acumulado\n';
             m.computedMonths.forEach(r => {
-                csv += `${c(r.label)};${n(r.parc1)};${n(r.parc2)};${n(r.adicional)};${n(r.rendimentos)};${n(r.despesas)};${n(r.retiradas)};${n(r.monthBalance)};${n(r.accumulated)}\n`;
+                csv += `${c(r.label)};${n(r.parc1)};${n(r.parc2)};${n(r.adicional)};${n(r.rendimentos)};${n(r.despesas)};${n(r.cartao)};${n(r.retiradas)};${n(r.monthBalance)};${n(r.accumulated)}\n`;
             });
 
-            csv += '\nEMPRESTIMOS\nDevedor;Data;Emprestado;Juros %;Juros R$;Excepcional;Total Devido;Recebido;Saldo;Vencimento;Situacao\n';
+            csv += '\nCARTOES E GASTOS\nFatura;Cartao;Data;Descricao;Categoria;Valor\n';
+            (appState.cardTransactions || []).forEach(t => {
+                const mo = appState.months.find(x => x.id === t.monthId);
+                csv += `${c(mo ? mo.label : t.monthId)};${c(t.card)};${c(t.date)};${c(t.description)};${c(t.category)};${n(t.amount)}\n`;
+            });
+
+            csv += '\nEMPRESTIMOS\nDevedor;Data;Emprestado;Juros %;Juros R$;Excepcional;Total Devido;Recebido;Saldo;Vencimento;Situacao;Observacao\n';
             m.computedLoans.forEach(l => {
-                csv += `${c(l.name)};${c(l.date)};${n(l.principal)};${l.interestRate};${n(l.interestAmount)};${n(l.exceptional)};${n(l.totalDue)};${n(l.paid)};${n(l.remaining)};${c(l.dueDate)};${l.status}\n`;
+                csv += `${c(l.name)};${c(l.date)};${n(l.principal)};${l.interestRate};${n(l.interestAmount)};${n(l.exceptional)};${n(l.totalDue)};${n(l.paid)};${n(l.remaining)};${c(l.dueDate)};${l.status};${c(l.note)}\n`;
             });
 
             csv += '\nPAGAMENTOS RECEBIDOS\nDevedor;Data;Valor\n';
@@ -2854,6 +3148,891 @@
             saveState();
             renderAll();
             showToast(`Empréstimo de ${loan.name} renovado para ${formatDateBR(newDue)}!`);
+        }
+
+        // =========================================================================
+        // 10. CARTÕES DE CRÉDITO (NUBANK / MERCADO PAGO) & CATEGORIZAÇÃO
+        // =========================================================================
+        const CARD_CATEGORIES = [
+            { name: 'Alimentação & Delivery', color: '#f97316', keywords: ['ifood', 'rappi', 'ze delivery', 'restaurante', 'lanchonete', 'padaria', 'burger', 'pizza', 'acai', 'sorvete', 'cafe', 'bar ', 'churrasc', 'sushi', 'mcdonald', 'bk ', 'subway'] },
+            { name: 'Supermercado', color: '#10b981', keywords: ['supermercado', 'mercado', 'atacadao', 'assai', 'carrefour', 'nordestao', 'favorito', 'queiroz', 'rede mais', 'hortifruti', 'acougue', 'panificadora'] },
+            { name: 'Transporte', color: '#3b82f6', keywords: ['uber', '99app', '99pop', 'estacionamento', 'pedagio', 'passagem', 'azul', 'gol ', 'latam', 'onibus', 'metro', 'taxi'] },
+            { name: 'Combustível', color: '#0ea5e9', keywords: ['posto', 'combustivel', 'gasolina', 'etanol', 'diesel', 'ipiranga', 'shell', 'br '] },
+            { name: 'Assinaturas e Apps', color: '#8b5cf6', keywords: ['netflix', 'spotify', 'amazon prime', 'prime video', 'disney', 'hbo', 'max ', 'youtube', 'google', 'apple', 'icloud', 'chatgpt', 'openai', 'microsoft', 'adobe', 'globoplay', 'meli+'] },
+            { name: 'Compras & Marketplace', color: '#ec4899', keywords: ['mercadolivre', 'mercado livre', 'mercadopago', 'amazon', 'shopee', 'shein', 'aliexpress', 'magalu', 'magazine', 'americanas', 'casas bahia', 'loja', 'vestuario', 'calcados'] },
+            { name: 'Saúde & Farmácia', color: '#14b8a6', keywords: ['farmacia', 'drogaria', 'pague menos', 'drogasil', 'raia', 'extrafarma', 'clinica', 'hospital', 'laboratorio', 'exame', 'dentista', 'medico', 'otica'] },
+            { name: 'Contas & Serviços', color: '#eab308', keywords: ['energia', 'cosern', 'agua', 'caern', 'internet', 'vivo', 'claro', 'tim ', 'oi ', 'recarga', 'seguro', 'imposto', 'iof', 'anuidade'] },
+            { name: 'Lazer', color: '#6366f1', keywords: ['cinema', 'cinemark', 'moviecom', 'ingresso', 'show', 'teatro', 'parque', 'steam', 'playstation', 'xbox', 'nintendo', 'clube', 'boliche'] },
+            { name: 'Outros', color: '#64748b', keywords: [] }
+        ];
+        // Ordem usada na detecção automática (prioridade das palavras-chave) — mantém a lógica original
+        const CARD_DETECT_ORDER = CARD_CATEGORIES.map(c => c.name);
+        // Exibição em ordem alfabética, com "Outros" sempre por último
+        CARD_CATEGORIES.sort((a, b) => (a.name === 'Outros') - (b.name === 'Outros') || a.name.localeCompare(b.name, 'pt-BR'));
+
+        let pendingCardImportItems = [];
+
+        function normalizeMerchantKey(desc) {
+            return String(desc || '')
+                .toLowerCase()
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/\b\d{1,2}\/\d{1,2}\b/g, '') // remove parcela ex: 02/05
+                .replace(/[^a-z0-9\s]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        // Converte nomes de categorias antigas para a lista atual
+        // (não usa CARD_CATEGORIES porque roda no carregamento, antes de a constante existir)
+        function migrateCardCategoryName(cat, desc) {
+            const valid = ['Alimentação & Delivery', 'Supermercado', 'Transporte', 'Combustível', 'Assinaturas e Apps', 'Compras & Marketplace', 'Saúde & Farmácia', 'Contas & Serviços', 'Lazer', 'Outros'];
+            if (cat === 'Lazer & Educação') return 'Lazer';
+            if (valid.includes(cat)) return cat;
+            if (cat === 'Transporte & Combustível') {
+                const norm = normalizeMerchantKey(desc);
+                return ['posto', 'combustivel', 'gasolina', 'etanol', 'diesel', 'ipiranga', 'shell', 'br '].some(kw => norm.includes(kw)) ? 'Combustível' : 'Transporte';
+            }
+            if (cat === 'Assinaturas & Apps') return 'Assinaturas e Apps';
+            return 'Outros';
+        }
+
+        function migrateCardCategories(st) {
+            (st.cardTransactions || []).forEach(t => { t.category = migrateCardCategoryName(t.category, t.description); });
+            const rules = st.cardRules || {};
+            Object.keys(rules).forEach(k => { rules[k] = migrateCardCategoryName(rules[k], k); });
+        }
+
+        function detectCardCategory(desc) {
+            const norm = normalizeMerchantKey(desc);
+            if (!norm) return 'Outros';
+            const rules = appState.cardRules || {};
+            if (rules[norm]) return rules[norm];
+            if (norm === '99' || /^99 /.test(norm)) return 'Transporte'; // app de corridas 99
+            if (/\blanches?\b/.test(norm)) return 'Alimentação & Delivery';
+            for (const cat of CARD_DETECT_ORDER.map(n => CARD_CATEGORIES.find(c => c.name === n))) {
+                if (cat.keywords.some(kw => norm.includes(kw))) return cat.name;
+            }
+            return 'Outros';
+        }
+
+        function isPaymentOrCreditLine(desc, amount) {
+            if (amount < 0) return true;
+            const norm = normalizeMerchantKey(desc);
+            return norm.includes('pagamento recebido') || norm.includes('pagamento de fatura') || norm.includes('pagamento efetuado') || norm.includes('credito de fatura') || norm.includes('estorno');
+        }
+
+        function syncMonthCardTotals() {
+            const txs = appState.cardTransactions || [];
+            (appState.months || []).forEach(m => {
+                const sum = round2(txs.filter(t => t.monthId === m.id).reduce((acc, t) => acc + round2(t.amount || 0), 0));
+                m.cartao = sum > 0 ? -Math.abs(sum) : 0;
+            });
+        }
+
+        let pendingCardImportFileName = '';
+
+        function openMonthCardDetails(monthId) {
+            switchTab('cartoes');
+            syncCardFilters('month', monthId);
+            const importSel = document.getElementById('import-card-month');
+            const manualSel = document.getElementById('manual-card-month');
+            if (importSel) importSel.value = monthId;
+            if (manualSel) manualSel.value = monthId;
+            renderCardsTab();
+        }
+
+        function syncCardFilters(type, value) {
+            if (type === 'month') {
+                ['cards-filter-month', 'cards-detail-month'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = value;
+                });
+            } else if (type === 'brand') {
+                ['cards-filter-brand', 'cards-detail-brand'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = value;
+                });
+            } else if (type === 'category') {
+                ['cards-filter-category', 'cards-detail-category'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = value;
+                });
+            }
+            renderCardsTab();
+        }
+
+        function resetCardViewFilters() {
+            ['cards-filter-month', 'cards-detail-month'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = 'ALL';
+            });
+            ['cards-filter-brand', 'cards-detail-brand'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = 'ALL';
+            });
+            ['cards-filter-category', 'cards-detail-category'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = 'ALL';
+            });
+            const searchEl = document.getElementById('cards-search-input');
+            if (searchEl) searchEl.value = '';
+            renderCardsTab();
+            showToast('Filtros limpos — exibindo todos os cartões e competências.', 'info');
+        }
+
+        var lastSyncedRefMonthId = null; // var: pode ser lido antes desta linha no carregamento
+
+        function populateCardSelectors() {
+            const months = appState.months || [];
+            const refMonthId = appState.referenceDate ? appState.referenceDate.slice(0, 7) : (months[0] ? months[0].id : '');
+
+            // O "Mês da Fatura" acompanha o mês da Data Ref.: sempre que a Data Ref. muda de mês, o seletor é atualizado
+            const refChanged = lastSyncedRefMonthId !== refMonthId;
+            ['import-card-month', 'manual-card-month'].forEach(selId => {
+                const sel = document.getElementById(selId);
+                if (!sel) return;
+                const prev = sel.value;
+                sel.innerHTML = months.map(m => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join('');
+                if (!refChanged && prev && months.some(m => m.id === prev)) sel.value = prev;
+                else if (months.some(m => m.id === refMonthId)) sel.value = refMonthId;
+                else if (prev && months.some(m => m.id === prev)) sel.value = prev;
+            });
+            lastSyncedRefMonthId = refMonthId;
+
+            ['cards-filter-month', 'cards-detail-month'].forEach(selId => {
+                const sel = document.getElementById(selId);
+                if (!sel) return;
+                const prev = sel.value;
+                sel.innerHTML = `<option value="ALL">Todos os Meses</option>` + months.map(m => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join('');
+                if (prev && (prev === 'ALL' || months.some(m => m.id === prev))) sel.value = prev;
+                else sel.value = 'ALL';
+            });
+
+            const manualCat = document.getElementById('manual-card-category');
+            if (manualCat && !manualCat.options.length) {
+                manualCat.innerHTML = CARD_CATEGORIES.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+            }
+
+            ['cards-filter-category', 'cards-detail-category'].forEach(selId => {
+                const sel = document.getElementById(selId);
+                if (sel && sel.options.length <= 1) {
+                    sel.innerHTML = `<option value="ALL">Todas as Categorias</option>` + CARD_CATEGORIES.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+                }
+            });
+        }
+
+        // --- Parsers para CSV, OFX e XLSX (Nubank, Mercado Pago e genéricos) ---
+        function parseFlexibleDate(raw) {
+            const s = String(raw || '').trim();
+            if (!s) return '';
+            let m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+            if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+            m = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+            if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+            m = s.match(/^(\d{4})(\d{2})(\d{2})/);
+            if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+            return '';
+        }
+
+        function parseFlexibleAmount(raw) {
+            if (typeof raw === 'number') return round2(raw);
+            let s = String(raw || '').replace(/R\$|\s/g, '').trim();
+            if (!s) return NaN;
+            if (s.includes(',') && s.includes('.')) {
+                if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.');
+                else s = s.replace(/,/g, '');
+            } else if (s.includes(',')) {
+                s = s.replace(',', '.');
+            }
+            const v = parseFloat(s);
+            return isNaN(v) ? NaN : round2(v);
+        }
+
+        function parseOFXStatement(text) {
+            const items = [];
+            const blocks = text.split(/<STMTTRN>/i).slice(1);
+            blocks.forEach(b => {
+                const getTag = (tag) => {
+                    const m = b.match(new RegExp(`<${tag}>([^<\r\n]+)`, 'i'));
+                    return m ? m[1].trim() : '';
+                };
+                const dt = parseFlexibleDate(getTag('DTPOSTED'));
+                const amtRaw = parseFlexibleAmount(getTag('TRNAMT'));
+                const memo = getTag('MEMO') || getTag('NAME') || 'Compra no cartão';
+                if (!isNaN(amtRaw) && amtRaw !== 0) {
+                    const amount = round2(-amtRaw);
+                    items.push({ date: dt, description: memo, amount });
+                }
+            });
+            return items;
+        }
+
+        function parseRowsToTransactions(rows) {
+            if (!Array.isArray(rows) || rows.length === 0) return [];
+            let headerIdx = -1;
+            let colDate = -1, colDesc = -1, colAmount = -1, colCat = -1, colType = -1;
+
+            for (let i = 0; i < Math.min(rows.length, 15); i++) {
+                const r = rows[i].map(c => String(c || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim());
+                const dIdx = r.findIndex(c => c === 'date' || c === 'data' || c.includes('data da compra') || c.includes('data lancamento'));
+                const tIdx = r.findIndex(c => c === 'title' || c === 'descricao' || c === 'estabelecimento' || c === 'historico' || c === 'lancamento' || c === 'description');
+                // aceita "valor", "valor (r$)", "valor (brl)", "valor em r$" etc. (Mercado Pago usa "valor (BRL)")
+                const aIdx = r.findIndex(c => c === 'amount' || c === 'valor' || /^valor\b/.test(c));
+                if (tIdx !== -1 && aIdx !== -1) {
+                    headerIdx = i;
+                    colDate = dIdx;
+                    colDesc = tIdx;
+                    colAmount = aIdx;
+                    colCat = r.findIndex(c => c === 'category' || c === 'categoria');
+                    colType = r.findIndex(c => c === 'tipo' || c === 'type');
+                    break;
+                }
+            }
+
+            const items = [];
+            if (headerIdx !== -1) {
+                for (let i = headerIdx + 1; i < rows.length; i++) {
+                    const r = rows[i];
+                    if (!r || r.length === 0) continue;
+                    let desc = String(r[colDesc] || '').trim();
+                    let amount = parseFlexibleAmount(r[colAmount]);
+                    if (!desc || isNaN(amount) || amount === 0) continue;
+                    if (colType !== -1) {
+                        const tipoRaw = String(r[colType] || '').trim();
+                        const tipo = tipoRaw.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+                        // Pagamentos, estornos e devoluções entram como crédito (negativo)
+                        if (/pagamento|estorno|devolucao|reembolso|cashback/.test(tipo)) amount = -Math.abs(amount);
+                        // Mostra o tipo na descrição quando não for compra comum (ex.: Transferência)
+                        if (tipoRaw && tipo !== 'compra') desc = `${desc} (${tipoRaw})`;
+                    }
+                    const date = colDate !== -1 ? parseFlexibleDate(r[colDate]) : '';
+                    const fileCat = colCat !== -1 ? String(r[colCat] || '').trim() : '';
+                    items.push({ date, description: desc, amount, fileCat });
+                }
+            } else {
+                rows.forEach(r => {
+                    if (!Array.isArray(r) || r.length < 2) return;
+                    let date = '', desc = '', amount = NaN;
+                    r.forEach(cell => {
+                        const s = String(cell || '').trim();
+                        if (!s) return;
+                        if (!date && parseFlexibleDate(s)) date = parseFlexibleDate(s);
+                        else if (isNaN(amount) && /^[-+]?R?\$?\s*\d[\d.,]*$/.test(s)) amount = parseFlexibleAmount(s);
+                        else if (s.length > desc.length) desc = s;
+                    });
+                    if (desc && !isNaN(amount) && amount !== 0) items.push({ date, description: desc, amount });
+                });
+            }
+            return items;
+        }
+
+        function handleCardStatementUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            pendingCardImportFileName = file.name;
+            const ext = file.name.split('.').pop().toLowerCase();
+            const cardBrand = document.getElementById('import-card-brand').value;
+
+            const processParsed = (rawItems) => {
+                if (!rawItems || rawItems.length === 0) {
+                    showToast('Não foi possível identificar lançamentos neste arquivo. Verifique se é CSV, OFX ou XLSX de fatura.', 'error');
+                    return;
+                }
+                pendingCardImportItems = rawItems.map((it, idx) => {
+                    const isCredit = isPaymentOrCreditLine(it.description, it.amount);
+                    return {
+                        tempId: idx,
+                        selected: !isCredit,
+                        isCredit,
+                        date: it.date || '',
+                        description: it.description,
+                        category: detectCardCategory(it.description),
+                        amount: it.amount
+                    };
+                });
+                document.getElementById('import-preview-title').textContent = `Arquivo: ${file.name} (${cardBrand})`;
+                document.getElementById('import-preview-summary').textContent = `${pendingCardImportItems.length} linhas identificadas — edite valores, datas, descrições ou categorias antes de confirmar`;
+                const targetInp = document.getElementById('import-target-invoice-total');
+                if (targetInp) targetInp.value = '';
+                document.getElementById('card-import-preview-box').classList.remove('hidden');
+                recalcImportPreview();
+            };
+
+            if (ext === 'ofx' || ext === 'qfx') {
+                const reader = new FileReader();
+                reader.onload = (e) => processParsed(parseOFXStatement(e.target.result));
+                reader.readAsText(file, 'ISO-8859-1');
+            } else if (ext === 'xlsx' || ext === 'xls') {
+                if (typeof XLSX === 'undefined') { showToast('Biblioteca XLSX indisponível.', 'error'); return; }
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const wb = XLSX.read(e.target.result, { type: 'array' });
+                    const ws = wb.Sheets[wb.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false });
+                    processParsed(parseRowsToTransactions(rows));
+                };
+                reader.readAsArrayBuffer(file);
+            } else {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const text = e.target.result;
+                    const firstLine = (text.split(/\r?\n/)[0] || '');
+                    const sep = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
+                    const rows = text.split(/\r?\n/).filter(Boolean).map(line => {
+                        const out = [];
+                        let cur = '', inQ = false;
+                        for (let i = 0; i < line.length; i++) {
+                            const ch = line[i];
+                            if (ch === '"') { inQ = !inQ; }
+                            else if (ch === sep && !inQ) { out.push(cur.trim()); cur = ''; }
+                            else cur += ch;
+                        }
+                        out.push(cur.trim());
+                        return out;
+                    });
+                    processParsed(parseRowsToTransactions(rows));
+                };
+                reader.readAsText(file, 'UTF-8');
+            }
+            event.target.value = '';
+        }
+
+        function getImportSelectedTotal() {
+            const skipCredits = document.getElementById('import-skip-payments')?.checked;
+            return round2(pendingCardImportItems.reduce((acc, item) => {
+                const effectiveSelected = item.selected && !(skipCredits && item.isCredit);
+                return effectiveSelected ? acc + round2(item.amount || 0) : acc;
+            }, 0));
+        }
+
+        function recalcImportPreview() {
+            const skipCredits = document.getElementById('import-skip-payments')?.checked;
+            const tbody = document.getElementById('card-import-preview-body');
+            if (!tbody) return;
+
+            tbody.innerHTML = pendingCardImportItems.map((item, idx) => {
+                const effectiveSelected = item.selected && !(skipCredits && item.isCredit);
+                return `
+                    <tr class="${effectiveSelected ? '' : 'opacity-45'} hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                        <td class="py-1.5 px-2 text-center">
+                            <input type="checkbox" ${effectiveSelected ? 'checked' : ''} onchange="toggleImportRow(${idx}, this.checked)">
+                        </td>
+                        <td class="py-1.5 px-1.5 whitespace-nowrap">
+                            <input type="date" value="${esc(item.date || '')}" onchange="updateImportRowField(${idx}, 'date', this.value)" class="w-[104px] px-1.5 py-0.5 rounded bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent focus:border-purple-500 focus:outline-none text-[11px] text-slate-600 dark:text-slate-300">
+                        </td>
+                        <td class="py-1.5 px-1.5">
+                            <input type="text" value="${esc(item.description)}" onchange="updateImportRowField(${idx}, 'description', this.value)" class="w-full min-w-[140px] px-1.5 py-0.5 rounded bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent focus:border-purple-500 focus:outline-none font-medium text-slate-800 dark:text-slate-200 text-[11px]">
+                        </td>
+                        <td class="py-1.5 px-1.5">
+                            <select onchange="changeImportRowCategory(${idx}, this.value)" class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px]">
+                                ${CARD_CATEGORIES.map(c => `<option value="${esc(c.name)}" ${c.name === item.category ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+                            </select>
+                        </td>
+                        <td class="py-1.5 px-1.5 text-right whitespace-nowrap">
+                            <input type="text" inputmode="decimal" autocomplete="off" oninput="maskMoney(this)" onkeydown="currencyKeydown(event)" value="${fmtIn(item.amount)}" onchange="updateImportRowAmount(${idx}, this.value)" class="w-24 text-right font-mono font-bold px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:border-purple-500 focus:outline-none text-[11px] ${item.amount < 0 ? 'text-emerald-500' : 'text-rose-500'}">
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const totalSel = getImportSelectedTotal();
+            document.getElementById('import-selected-total').textContent = `Total selecionado a somar na fatura: ${formatBRL(totalSel)}`;
+            updateImportTargetDiff();
+        }
+
+        function updateImportRowField(idx, field, val) {
+            const item = pendingCardImportItems[idx];
+            if (!item) return;
+            item[field] = field === 'description' ? String(val || '').trim() : val;
+            if (field === 'description' && item.description) {
+                item.category = detectCardCategory(item.description);
+                recalcImportPreview();
+            }
+        }
+
+        function updateImportRowAmount(idx, rawVal) {
+            const item = pendingCardImportItems[idx];
+            if (!item) return;
+            const parsed = round2(num(rawVal) || 0);
+            item.amount = parsed;
+            if (parsed > 0) item.isCredit = false;
+            recalcImportPreview();
+        }
+
+        function addImportPreviewRow() {
+            const monthId = document.getElementById('import-card-month')?.value || (appState.referenceDate || getTodayISO()).slice(0, 7);
+            pendingCardImportItems.push({
+                tempId: Date.now(),
+                selected: true,
+                isCredit: false,
+                date: `${monthId}-01`,
+                description: 'Ajuste / Lançamento manual',
+                category: 'Outros',
+                amount: 0
+            });
+            recalcImportPreview();
+        }
+
+        function updateImportTargetDiff() {
+            const inp = document.getElementById('import-target-invoice-total');
+            const badge = document.getElementById('import-target-diff-badge');
+            const btn = document.getElementById('btn-apply-import-diff');
+            if (!inp || !badge || !btn) return;
+            const raw = inp.value.trim();
+            if (!raw || isNaN(num(raw))) {
+                badge.textContent = '';
+                btn.classList.add('hidden');
+                return;
+            }
+            const target = round2(num(raw));
+            const current = getImportSelectedTotal();
+            const diff = round2(target - current);
+            if (Math.abs(diff) < 0.005) {
+                badge.textContent = '✓ Bateu exato com a fatura!';
+                badge.className = 'font-bold text-emerald-500';
+                btn.classList.add('hidden');
+            } else {
+                badge.textContent = `Diferença: ${diff >= 0 ? '+' : ''}${formatBRL(diff)}`;
+                badge.className = 'font-bold text-amber-500';
+                btn.classList.remove('hidden');
+            }
+        }
+
+        function applyImportTargetDiffLine() {
+            const inp = document.getElementById('import-target-invoice-total');
+            if (!inp || !inp.value.trim() || isNaN(num(inp.value))) return;
+            const target = round2(num(inp.value));
+            const current = getImportSelectedTotal();
+            const diff = round2(target - current);
+            if (Math.abs(diff) < 0.005) return;
+            const monthId = document.getElementById('import-card-month')?.value || (appState.referenceDate || getTodayISO()).slice(0, 7);
+            pendingCardImportItems.push({
+                tempId: Date.now(),
+                selected: true,
+                isCredit: false,
+                date: `${monthId}-01`,
+                description: 'Ajuste diferença de fatura (IOF / encargos / centavos)',
+                category: 'Contas & Serviços',
+                amount: diff
+            });
+            recalcImportPreview();
+            showToast(`Linha de ajuste (${formatBRL(diff)}) adicionada para bater o total da fatura!`, 'info');
+        }
+
+        function toggleImportRow(idx, checked) {
+            if (!pendingCardImportItems[idx]) return;
+            pendingCardImportItems[idx].selected = checked;
+            if (checked) pendingCardImportItems[idx].isCredit = false;
+            recalcImportPreview();
+        }
+
+        function toggleAllImportPreview(checked) {
+            const skipCredits = document.getElementById('import-skip-payments')?.checked;
+            pendingCardImportItems.forEach(it => {
+                if (skipCredits && it.isCredit) it.selected = false;
+                else it.selected = checked;
+            });
+            recalcImportPreview();
+        }
+
+        function changeImportRowCategory(idx, cat) {
+            const item = pendingCardImportItems[idx];
+            if (!item) return;
+            item.category = cat;
+            const key = normalizeMerchantKey(item.description);
+            if (key) {
+                appState.cardRules = appState.cardRules || {};
+                appState.cardRules[key] = cat;
+            }
+        }
+
+        function cancelCardImportPreview() {
+            pendingCardImportItems = [];
+            pendingCardImportFileName = '';
+            document.getElementById('card-import-preview-box').classList.add('hidden');
+        }
+
+        function confirmCardImport() {
+            const skipCredits = document.getElementById('import-skip-payments')?.checked;
+            const chosen = pendingCardImportItems.filter(it => it.selected && !(skipCredits && it.isCredit) && it.amount !== 0);
+            if (chosen.length === 0) {
+                showToast('Selecione ao menos um lançamento válido para importar.', 'error');
+                return;
+            }
+            const cardBrand = document.getElementById('import-card-brand').value;
+            const monthId = document.getElementById('import-card-month').value;
+            const monthObj = appState.months.find(m => m.id === monthId);
+            if (!monthObj) { showToast('Selecione um mês válido.', 'error'); return; }
+
+            pushUndoSnapshot();
+            appState.cardTransactions = appState.cardTransactions || [];
+            appState.cardImportBatches = appState.cardImportBatches || [];
+            appState.cardRules = appState.cardRules || {};
+
+            const batchId = `batch-${Date.now()}`;
+            const fileName = pendingCardImportFileName || `Fatura_${cardBrand}_${monthObj.label}`;
+
+            let addedSum = 0;
+            chosen.forEach((it, i) => {
+                const key = normalizeMerchantKey(it.description);
+                if (key) appState.cardRules[key] = it.category;
+                appState.cardTransactions.unshift({
+                    id: `ctx-${Date.now()}-${i}`,
+                    batchId,
+                    monthId,
+                    card: cardBrand,
+                    date: it.date || `${monthId}-01`,
+                    description: it.description,
+                    category: it.category,
+                    amount: round2(it.amount)
+                });
+                addedSum = round2(addedSum + it.amount);
+            });
+
+            appState.cardImportBatches.unshift({
+                id: batchId,
+                fileName,
+                card: cardBrand,
+                monthId,
+                importedAt: getTodayISO(),
+                itemCount: chosen.length,
+                totalAmount: addedSum
+            });
+
+            syncMonthCardTotals();
+            logChange(`Fatura ${cardBrand} (${fileName}) importada em ${monthObj.label}: ${chosen.length} itens (${formatBRL(addedSum)})`);
+            cancelCardImportPreview();
+            saveState();
+            renderAll();
+            showToast(`${chosen.length} compras do ${cardBrand} (${formatBRL(addedSum)}) somadas em ${monthObj.label}!`);
+        }
+
+        function deleteImportedCardBatch(batchId) {
+            const txs = (appState.cardTransactions || []).filter(t => t.batchId === batchId);
+            const batch = (appState.cardImportBatches || []).find(b => b.id === batchId);
+            const label = batch ? batch.fileName : 'esta fatura';
+            openConfirmModal(
+                'Excluir Arquivo / Fatura Importada',
+                `Deseja excluir o arquivo "${label}" e remover seus ${txs.length} lançamento(s)? O valor da coluna Cartão (−) no Controle Mensal será recalculado automaticamente.`,
+                () => {
+                    pushUndoSnapshot();
+                    appState.cardTransactions = (appState.cardTransactions || []).filter(t => t.batchId !== batchId);
+                    appState.cardImportBatches = (appState.cardImportBatches || []).filter(b => b.id !== batchId);
+                    syncMonthCardTotals();
+                    logChange(`Arquivo de fatura excluído: ${label} (${txs.length} itens removidos)`);
+                    saveState();
+                    renderAll();
+                    showToast(`Arquivo "${label}" e seus lançamentos foram excluídos.`, 'info');
+                }
+            );
+        }
+
+        function deleteAllImportedStatements() {
+            const txs = (appState.cardTransactions || []).filter(t => t.batchId);
+            const batchIds = new Set([
+                ...(appState.cardImportBatches || []).map(b => b.id),
+                ...txs.map(t => t.batchId)
+            ]);
+            if (batchIds.size === 0 && txs.length === 0) {
+                showToast('Não há extrato importado para apagar.', 'info');
+                return;
+            }
+            const total = round2(txs.reduce((acc, t) => acc + round2(t.amount || 0), 0));
+            openConfirmModal(
+                'Apagar Extrato Completo',
+                `Isto vai apagar TODOS os ${batchIds.size} arquivo(s) de extrato/fatura importados e seus ${txs.length} lançamento(s) (${formatBRL(total)}). Lançamentos avulsos digitados manualmente serão mantidos. A coluna Cartão (−) do Controle Mensal será recalculada. Você pode desfazer pelo botão Desfazer.`,
+                () => {
+                    pushUndoSnapshot();
+                    appState.cardTransactions = (appState.cardTransactions || []).filter(t => !t.batchId);
+                    appState.cardImportBatches = [];
+                    cancelCardImportPreview();
+                    const fileInp = document.getElementById('card-statement-file');
+                    if (fileInp) fileInp.value = '';
+                    syncMonthCardTotals();
+                    logChange(`Extrato completo apagado: ${batchIds.size} arquivo(s), ${txs.length} lançamento(s) (${formatBRL(total)})`);
+                    saveState();
+                    renderAll();
+                    showToast(`Extrato completo apagado: ${txs.length} lançamento(s) removidos.`, 'info');
+                }
+            );
+        }
+
+        function renderImportedBatchesList() {
+            const listEl = document.getElementById('imported-batches-list');
+            const countEl = document.getElementById('imported-batches-count');
+            if (!listEl || !countEl) return;
+
+            const monthMap = new Map((appState.months || []).map(m => [m.id, m.label]));
+            const txs = appState.cardTransactions || [];
+            const batchesMap = new Map();
+
+            (appState.cardImportBatches || []).forEach(b => {
+                batchesMap.set(b.id, { ...b, activeCount: 0, activeTotal: 0 });
+            });
+
+            txs.forEach(t => {
+                if (!t.batchId) return;
+                if (!batchesMap.has(t.batchId)) {
+                    batchesMap.set(t.batchId, {
+                        id: t.batchId,
+                        fileName: `Fatura_${t.card}_${monthMap.get(t.monthId) || t.monthId}`,
+                        card: t.card,
+                        monthId: t.monthId,
+                        importedAt: t.date || '',
+                        activeCount: 0,
+                        activeTotal: 0
+                    });
+                }
+                const entry = batchesMap.get(t.batchId);
+                entry.activeCount += 1;
+                entry.activeTotal = round2(entry.activeTotal + round2(t.amount || 0));
+            });
+
+            const batches = [...batchesMap.values()].filter(b => b.activeCount > 0);
+            countEl.textContent = `${batches.length} arquivo(s)`;
+            const delAllBtn = document.getElementById('btn-delete-all-statements');
+            if (delAllBtn) delAllBtn.classList.toggle('hidden', batches.length === 0);
+
+            if (batches.length === 0) {
+                listEl.innerHTML = `<div class="text-[11px] text-slate-400 italic py-1.5">Nenhuma fatura importada via arquivo ainda.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = batches.map(b => {
+                const isNu = b.card === 'Nubank';
+                const badgeCls = isNu
+                    ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20'
+                    : 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20';
+                return `
+                    <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <i class="ph-bold ph-file-text text-purple-500 text-sm shrink-0"></i>
+                            <div class="min-w-0">
+                                <div class="font-semibold text-slate-800 dark:text-slate-200 truncate" title="${esc(b.fileName)}">${esc(b.fileName)}</div>
+                                <div class="text-[10px] text-slate-500 flex flex-wrap items-center gap-1.5">
+                                    <span class="px-1.5 py-0.2 rounded font-bold ${badgeCls}">${esc(b.card)}</span>
+                                    <span>Competência: <strong>${esc(monthMap.get(b.monthId) || b.monthId)}</strong></span>
+                                    <span>• ${b.activeCount} item(ns)</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5 shrink-0">
+                            <span class="font-mono font-bold text-rose-500 money-val">${formatBRL(b.activeTotal)}</span>
+                            <button type="button" onclick="deleteImportedCardBatch('${esc(b.id)}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 transition" title="Excluir este arquivo e todos os seus lançamentos">
+                                <i class="ph-bold ph-trash"></i><span>Excluir Arquivo</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addManualCardTransaction(e) {
+            e.preventDefault();
+            const card = document.getElementById('manual-card-brand').value;
+            const monthId = document.getElementById('manual-card-month').value;
+            const description = document.getElementById('manual-card-desc').value.trim();
+            const amount = parseCurrencyBR(document.getElementById('manual-card-amount').value);
+            const category = document.getElementById('manual-card-category').value || detectCardCategory(description);
+            const date = document.getElementById('manual-card-date').value || `${monthId}-01`;
+
+            if (!description || amount <= 0) { showToast('Informe descrição e valor maior que zero.', 'error'); return; }
+            const monthObj = appState.months.find(m => m.id === monthId);
+            if (!monthObj) return;
+
+            pushUndoSnapshot();
+            const key = normalizeMerchantKey(description);
+            if (key) { appState.cardRules = appState.cardRules || {}; appState.cardRules[key] = category; }
+
+            appState.cardTransactions = appState.cardTransactions || [];
+            appState.cardTransactions.unshift({
+                id: `ctx-${Date.now()}`,
+                monthId, card, date, description, category, amount
+            });
+
+            syncMonthCardTotals();
+            logChange(`Compra ${card} (${monthObj.label}): ${description} - ${formatBRL(amount)}`);
+            document.getElementById('manual-card-desc').value = '';
+            document.getElementById('manual-card-amount').value = '';
+            saveState();
+            renderAll();
+            showToast(`Compra de ${formatBRL(amount)} (${card}) lançada em ${monthObj.label}!`);
+        }
+
+        function updateCardTransactionAmount(id, rawVal) {
+            const tx = (appState.cardTransactions || []).find(t => t.id === id);
+            if (!tx) return;
+            const parsed = round2(num(rawVal) || 0);
+            if (parsed === tx.amount) return;
+            pushUndoSnapshot();
+            logChange(`Valor compra cartão (${tx.description}): ${formatBRL(tx.amount)} → ${formatBRL(parsed)}`);
+            tx.amount = parsed;
+            syncMonthCardTotals();
+            saveState();
+            renderAll();
+            showToast('Valor atualizado e total do mês recalculado.', 'info');
+        }
+
+        function updateCardTransactionCategory(id, newCat) {
+            const tx = (appState.cardTransactions || []).find(t => t.id === id);
+            if (!tx) return;
+            pushUndoSnapshot();
+            tx.category = newCat;
+            const key = normalizeMerchantKey(tx.description);
+            if (key) { appState.cardRules = appState.cardRules || {}; appState.cardRules[key] = newCat; }
+            saveState();
+            renderAll();
+            showToast(`Categoria atualizada para "${newCat}".`, 'info');
+        }
+
+        function deleteCardTransaction(id) {
+            const tx = (appState.cardTransactions || []).find(t => t.id === id);
+            if (!tx) return;
+            pushUndoSnapshot();
+            appState.cardTransactions = appState.cardTransactions.filter(t => t.id !== id);
+            syncMonthCardTotals();
+            logChange(`Lançamento de cartão removido: ${tx.description} (${formatBRL(tx.amount)})`);
+            saveState();
+            renderAll();
+            showToast('Lançamento removido e saldo do cartão atualizado.', 'info');
+        }
+
+        function getFilteredCardTransactions() {
+            const monthVal = document.getElementById('cards-filter-month')?.value || document.getElementById('cards-detail-month')?.value || 'ALL';
+            const brandVal = document.getElementById('cards-filter-brand')?.value || document.getElementById('cards-detail-brand')?.value || 'ALL';
+            const catVal = document.getElementById('cards-filter-category')?.value || document.getElementById('cards-detail-category')?.value || 'ALL';
+            const search = (document.getElementById('cards-search-input')?.value || '').trim().toLowerCase();
+
+            return (appState.cardTransactions || []).filter(t => {
+                if (monthVal !== 'ALL' && t.monthId !== monthVal) return false;
+                if (brandVal !== 'ALL' && t.card !== brandVal) return false;
+                if (catVal !== 'ALL' && t.category !== catVal) return false;
+                if (search && !String(t.description || '').toLowerCase().includes(search)) return false;
+                return true;
+            });
+        }
+
+        function renderCardsTab() {
+            populateCardSelectors();
+            renderImportedBatchesList();
+            const list = getFilteredCardTransactions();
+
+            let total = 0, nuTotal = 0, nuCount = 0, mpTotal = 0, mpCount = 0;
+            const byCat = new Map();
+
+            list.forEach(t => {
+                const amt = round2(t.amount || 0);
+                total = round2(total + amt);
+                if (t.card === 'Nubank') { nuTotal = round2(nuTotal + amt); nuCount++; }
+                else if (t.card === 'Mercado Pago') { mpTotal = round2(mpTotal + amt); mpCount++; }
+                byCat.set(t.category, round2((byCat.get(t.category) || 0) + amt));
+            });
+
+            document.getElementById('cards-kpi-total').textContent = formatBRL(total);
+            document.getElementById('cards-kpi-total-sub').textContent = `${list.length} lançamento(s)`;
+            document.getElementById('cards-kpi-nubank').textContent = formatBRL(nuTotal);
+            document.getElementById('cards-kpi-nubank-sub').textContent = `${nuCount} compra(s)`;
+            document.getElementById('cards-kpi-mp').textContent = formatBRL(mpTotal);
+            document.getElementById('cards-kpi-mp-sub').textContent = `${mpCount} compra(s)`;
+
+            const sortedCats = [...byCat.entries()].sort((a, b) => b[1] - a[1]);
+            if (sortedCats.length > 0 && total > 0) {
+                const [topName, topVal] = sortedCats[0];
+                const pct = ((topVal / total) * 100).toFixed(1).replace('.', ',');
+                document.getElementById('cards-kpi-top-cat').textContent = topName;
+                document.getElementById('cards-kpi-top-cat-sub').textContent = `${formatBRL(topVal)} (${pct}%)`;
+            } else {
+                document.getElementById('cards-kpi-top-cat').textContent = '—';
+                document.getElementById('cards-kpi-top-cat-sub').textContent = 'R$ 0,00 (0%)';
+            }
+
+            const breakdownEl = document.getElementById('cards-category-breakdown');
+            if (sortedCats.length === 0) {
+                breakdownEl.innerHTML = `<div class="text-xs text-slate-400 italic py-4">Nenhum gasto de cartão encontrado para o filtro selecionado.</div>`;
+            } else {
+                breakdownEl.innerHTML = sortedCats.map(([catName, val]) => {
+                    const catMeta = CARD_CATEGORIES.find(c => c.name === catName) || { color: '#64748b' };
+                    const pct = total > 0 ? Math.max(0, (val / total) * 100) : 0;
+                    return `
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-xs">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${catMeta.color}"></span>
+                                    <span class="font-semibold text-slate-800 dark:text-slate-200">${esc(catName)}</span>
+                                </div>
+                                <div class="flex items-center gap-2 font-mono">
+                                    <span class="text-[11px] text-slate-400">${pct.toFixed(1).replace('.', ',')}%</span>
+                                    <span class="font-bold text-slate-900 dark:text-white money-val">${formatBRL(val)}</span>
+                                </div>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                                <div class="h-full rounded-full transition-all duration-300" style="width:${pct.toFixed(1)}%; background:${catMeta.color}"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const countBadge = document.getElementById('cards-list-count-badge');
+            if (countBadge) countBadge.textContent = `${list.length} itens`;
+            const tbody = document.getElementById('cards-transactions-body');
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400 italic">Nenhum lançamento registrado neste filtro. Importe uma fatura CSV/OFX/XLSX acima.</td></tr>`;
+            } else {
+                const monthMap = new Map((appState.months || []).map(m => [m.id, m.label]));
+                tbody.innerHTML = list.map(t => {
+                    const isNu = t.card === 'Nubank';
+                    const cardBadge = isNu
+                        ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20'
+                        : 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20';
+                    return `
+                        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                            <td class="py-2 px-3 font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300">${esc(monthMap.get(t.monthId) || t.monthId)}</td>
+                            <td class="py-2 px-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${cardBadge}">${esc(t.card)}</span></td>
+                            <td class="py-2 px-2 whitespace-nowrap text-slate-500">${t.date ? formatDateBR(t.date) : '—'}</td>
+                            <td class="py-2 px-3 font-medium text-slate-900 dark:text-white">${esc(t.description)}</td>
+                            <td class="py-2 px-2">
+                                <select data-id="${esc(t.id)}" onchange="updateCardTransactionCategory(this.dataset.id, this.value)" class="px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px]">
+                                    ${CARD_CATEGORIES.map(c => `<option value="${esc(c.name)}" ${c.name === t.category ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+                                </select>
+                            </td>
+                            <td class="py-1.5 px-2 text-right whitespace-nowrap">
+                                <input type="text" inputmode="decimal" autocomplete="off" oninput="maskMoney(this)" onkeydown="currencyKeydown(event)" value="${fmtIn(t.amount)}" data-id="${esc(t.id)}" onchange="updateCardTransactionAmount(this.dataset.id, this.value)" class="w-24 text-right font-mono font-bold px-2 py-1 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-purple-500 focus:outline-none text-xs ${t.amount < 0 ? 'text-emerald-500' : 'text-rose-500'}">
+                            </td>
+                            <td class="py-2 px-2 text-center">
+                                <button type="button" data-id="${esc(t.id)}" onclick="deleteCardTransaction(this.dataset.id)" class="p-1 text-slate-400 hover:text-rose-500 transition" title="Excluir lançamento"><i class="ph-bold ph-trash"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            const canvas = document.getElementById('chart-card-categories');
+            if (canvas && typeof Chart !== 'undefined') {
+                const isDark = document.documentElement.classList.contains('dark');
+                const textColor = isDark ? '#cbd5e1' : '#334155';
+                if (charts.cardCategories) charts.cardCategories.destroy();
+                if (sortedCats.length > 0) {
+                    charts.cardCategories = new Chart(canvas.getContext('2d'), {
+                        type: 'doughnut',
+                        data: {
+                            labels: sortedCats.map(x => x[0]),
+                            datasets: [{
+                                data: sortedCats.map(x => x[1]),
+                                backgroundColor: sortedCats.map(x => (CARD_CATEGORIES.find(c => c.name === x[0]) || { color: '#64748b' }).color),
+                                borderWidth: 0
+                            }]
+                        },
+                        options: {
+                            responsive: true, maintainAspectRatio: false, cutout: '62%',
+                            plugins: {
+                                legend: { position: 'bottom', labels: { color: textColor, font: { size: 10 }, boxWidth: 10, padding: 10 } },
+                                tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${formatBRL(ctx.parsed)}` } }
+                            }
+                        }
+                    });
+                }
+            }
         }
     </script>
 </body>
