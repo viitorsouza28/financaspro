@@ -1,0 +1,2860 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinançasPro - Controle de Reserva, Caixa & Empréstimos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        (function () {
+            try {
+                const saved = localStorage.getItem('financas_pro_theme_v1');
+                if (saved === 'light') document.documentElement.classList.remove('dark');
+                else if (saved === 'dark') document.documentElement.classList.add('dark');
+                if (localStorage.getItem('financas_pro_privacy_v1') === '1') document.documentElement.classList.add('privacy-blur');
+            } catch (e) {}
+        })();
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } } }
+        }
+    </script>
+    <style>
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type="number"] { -moz-appearance: textfield; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
+        .privacy-blur .money-val,
+        .privacy-blur #kpi-cash-today,
+        .privacy-blur #kpi-loans-receivable,
+        .privacy-blur #kpi-net-worth-today,
+        .privacy-blur #kpi-projected-total,
+        .privacy-blur #reconcile-system-cash,
+        .privacy-blur #total-yield-accumulated-badge,
+        .privacy-blur #comp-monthly-acc,
+        .privacy-blur #comp-loans-out,
+        .privacy-blur #comp-loans-in,
+        .privacy-blur #comp-cash-total,
+        .privacy-blur #comp-loans-receivable,
+        .privacy-blur #comp-net-worth,
+        .privacy-blur #comp-future-months,
+        .privacy-blur #comp-future-loans,
+        .privacy-blur #comp-future-events,
+        .privacy-blur #comp-projected-total,
+        .privacy-blur #future-months-net-badge,
+        .privacy-blur #loans-kpi-principal,
+        .privacy-blur #loans-kpi-interest,
+        .privacy-blur #loans-kpi-total,
+        .privacy-blur #loans-kpi-paid,
+        .privacy-blur #loans-kpi-remaining,
+        .privacy-blur #initial-balance-input,
+        .privacy-blur .font-mono {
+            filter: blur(6px);
+            user-select: none;
+            transition: filter 0.15s ease;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans transition-colors duration-200 min-h-screen flex flex-col">
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Modal de Confirmação -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center gap-3 text-amber-500 mb-3">
+                <i class="ph-fill ph-warning-circle text-3xl"></i>
+                <h3 id="confirm-title" class="text-lg font-bold text-slate-900 dark:text-white">Confirmar Ação</h3>
+            </div>
+            <p id="confirm-message" class="text-sm text-slate-600 dark:text-slate-400 mb-6">Tem certeza que deseja prosseguir?</p>
+            <div class="flex justify-end gap-3">
+                <button id="confirm-cancel" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition">Cancelar</button>
+                <button id="confirm-ok" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Recebimento de Empréstimo -->
+    <div id="payment-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
+                        <i class="ph-bold ph-hand-coins text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white">Registrar Pagamento</h3>
+                        <p id="payment-modal-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Devedor</p>
+                    </div>
+                </div>
+                <button onclick="closePaymentModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+            <div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3.5 mb-4 border border-slate-200 dark:border-slate-800 text-xs space-y-1">
+                <div class="flex justify-between">
+                    <span class="text-slate-500 dark:text-slate-400">Total Devido:</span>
+                    <span id="payment-modal-total" class="font-semibold">R$ 0,00</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500 dark:text-slate-400">Já Recebido:</span>
+                    <span id="payment-modal-paid" class="font-semibold text-emerald-500">R$ 0,00</span>
+                </div>
+                <div class="flex justify-between pt-1 border-t border-slate-200 dark:border-slate-700">
+                    <span class="font-medium text-slate-700 dark:text-slate-300">Saldo Restante (máximo):</span>
+                    <span id="payment-modal-remaining" class="font-bold text-amber-500">R$ 0,00</span>
+                </div>
+            </div>
+            <form id="payment-form" onsubmit="submitLoanPayment(event)" class="space-y-4">
+                <input type="hidden" id="payment-loan-id">
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Data do Recebimento</label>
+                    <input type="date" id="payment-date" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Valor Recebido (R$)</label>
+                    <div class="flex gap-2">
+                        <input type="text" inputmode="decimal" autocomplete="off" oninput="maskMoney(this)" onkeydown="currencyKeydown(event)" id="payment-amount" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <button type="button" onclick="fillFullLoanRemaining()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 whitespace-nowrap transition">Quitar Tudo</button>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closePaymentModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">Confirmar Recebimento</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Backups -->
+    <div id="backup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center">
+                        <i class="ph-bold ph-shield-check text-xl"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white">Backups & Restauração</h3>
+                </div>
+                <button onclick="closeBackupModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><i class="ph-bold ph-x text-lg"></i></button>
+            </div>
+
+            <div class="mb-5">
+                <h4 class="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2">1. Arquivo de backup automático (recomendado)</h4>
+                <div id="backup-file-status" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-xs space-y-2"></div>
+                <p class="text-[11px] text-slate-400 mt-1.5">O arquivo fica no seu computador (fora do navegador) e é atualizado a cada alteração. Funciona no Chrome/Edge.</p>
+            </div>
+
+            <div class="mb-5">
+                <h4 class="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2">2. Cópias automáticas neste navegador</h4>
+                <div id="backup-snapshots-list" class="space-y-1.5 text-xs"></div>
+                <p class="text-[11px] text-slate-400 mt-1.5">Últimas 7 cópias. Se você limpar os dados do navegador, elas também serão apagadas — por isso use também o item 1 ou exporte o JSON.</p>
+            </div>
+
+            <div>
+                <h4 class="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2">3. Restaurar de um arquivo JSON</h4>
+                <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 cursor-pointer transition">
+                    <i class="ph-bold ph-download-simple"></i><span>Escolher arquivo .json</span>
+                    <input type="file" accept=".json" class="hidden" onchange="importJSON(event); closeBackupModal();">
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Observação do Empréstimo -->
+    <div id="note-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center">
+                        <i class="ph-bold ph-note-pencil text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white">Observação do Empréstimo</h3>
+                        <p id="note-modal-subtitle" class="text-xs text-slate-500 dark:text-slate-400"></p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeNoteModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><i class="ph-bold ph-x text-lg"></i></button>
+            </div>
+            <form onsubmit="submitLoanNote(event)" class="space-y-4">
+                <input type="hidden" id="note-loan-id">
+                <textarea id="note-loan-text" rows="3" placeholder="Ex: Combinado pagar dia 10 via Pix, parcelado em 2x..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeNoteModal()" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">Salvar Nota</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Renovar / Rolar Prazo -->
+    <div id="renew-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
+                        <i class="ph-bold ph-arrows-clockwise text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white">Renovar / Rolar Prazo</h3>
+                        <p id="renew-modal-subtitle" class="text-xs text-slate-500 dark:text-slate-400"></p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeRenewModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><i class="ph-bold ph-x text-lg"></i></button>
+            </div>
+            <form onsubmit="submitLoanRenew(event)" class="space-y-3.5">
+                <input type="hidden" id="renew-loan-id">
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Novo Vencimento</label>
+                    <input type="date" id="renew-due-date" required class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Juros adicionais do novo período (R$)</label>
+                    <input type="text" inputmode="decimal" autocomplete="off" id="renew-extra-interest" oninput="maskMoney(this)" onkeydown="currencyKeydown(event)" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <p class="text-[11px] text-slate-400 mt-1">Será somado ao campo Excepcional. Deixe 0,00 se quiser apenas adiar a data.</p>
+                </div>
+                <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer pt-1">
+                    <input type="checkbox" id="renew-pay-interest-now" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
+                    <span>Registrar recebimento desse valor de juros hoje (rolagem paga)</span>
+                </label>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeRenewModal()" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white transition">Confirmar Renovação</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Cabeçalho -->
+    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
+                    <i class="ph-bold ph-vault text-xl"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-none">Finanças<span class="text-indigo-500">Pro</span></h1>
+                        <button onclick="openBackupModal()" id="sync-status-badge" class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">Salvo Localmente</button>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Reserva, Conciliação Diária & Empréstimos</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800/90 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700" title="Define o ponto de corte entre Caixa Real (Hoje) e Projeções Futuras">
+                    <i class="ph-bold ph-calendar-check text-indigo-500"></i>
+                    <span class="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">Data Ref.:</span>
+                    <input type="date" id="reference-date-input" onchange="handleReferenceDateChange(this.value)" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer">
+                    <button onclick="setReferenceToday()" id="ref-today-btn" class="px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wide transition" title="Data de referência">Auto</button>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                    <button onclick="undoLastAction()" id="undo-btn" disabled class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition disabled:opacity-40 disabled:pointer-events-none" title="Desfazer Última Ação (Ctrl+Z)">
+                        <i class="ph-bold ph-arrow-u-up-left text-base"></i>
+                    </button>
+                    <button onclick="exportXLSX()" class="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition" title="Exportar Planilha Excel (.xlsx)">
+                        <i class="ph-bold ph-microsoft-excel-logo text-base"></i>
+                    </button>
+                    <button onclick="exportJSON()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition" title="Exportar Backup JSON (completo)">
+                        <i class="ph-bold ph-upload-simple text-base"></i>
+                    </button>
+                    <label class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition cursor-pointer" title="Importar Backup JSON">
+                        <i class="ph-bold ph-download-simple text-base"></i>
+                        <input type="file" accept=".json" class="hidden" onchange="importJSON(event)">
+                    </label>
+                    <button onclick="exportCSV()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition" title="Exportar Relatório CSV">
+                        <i class="ph-bold ph-file-csv text-base"></i>
+                    </button>
+                    <button onclick="openBackupModal()" class="p-2 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 transition" title="Backups automáticos & Restauração">
+                        <i class="ph-bold ph-shield-check text-base"></i>
+                    </button>
+                    <button onclick="confirmResetZero()" class="p-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/20 transition" title="Zerar Tudo Manualmente">
+                        <i class="ph-bold ph-arrow-counter-clockwise text-base"></i>
+                    </button>
+                    <button id="privacy-toggle" type="button" onclick="togglePrivacyMode()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition" title="Modo Privacidade (ocultar valores)">
+                        <i id="privacy-icon" class="ph-bold ph-eye text-base"></i>
+                    </button>
+                    <button id="theme-toggle" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition" title="Alternar Tema">
+                        <i id="theme-icon" class="ph-bold ph-sun text-base"></i>
+                    </button>
+                </div>
+            </div>
+
+            <nav class="w-full flex items-center gap-1.5 overflow-x-auto pt-1 border-t border-slate-100 dark:border-slate-800/80">
+                <button onclick="switchTab('painel')" id="tab-btn-painel" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition whitespace-nowrap bg-indigo-600 text-white shadow-sm">
+                    <i class="ph-bold ph-squares-four"></i><span>Painel & Caixa</span>
+                </button>
+                <button onclick="switchTab('controle')" id="tab-btn-controle" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition whitespace-nowrap">
+                    <i class="ph-bold ph-table"></i><span>Controle Mensal</span>
+                </button>
+                <button onclick="switchTab('emprestimos')" id="tab-btn-emprestimos" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition whitespace-nowrap">
+                    <i class="ph-bold ph-hand-coins"></i><span>Empréstimos</span>
+                    <span id="badge-loans-count" class="ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400">0</span>
+                </button>
+                <button onclick="switchTab('graficos')" id="tab-btn-graficos" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition whitespace-nowrap">
+                    <i class="ph-bold ph-chart-line-up"></i><span>Gráficos & Análise</span>
+                </button>
+                <button onclick="switchTab('guia')" id="tab-btn-guia" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition whitespace-nowrap">
+                    <i class="ph-bold ph-book-open-text"></i><span>Como Funciona</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <div id="backup-reminder-banner" class="hidden mb-5 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-800 dark:text-amber-200">
+            <div class="flex items-center gap-2.5">
+                <i class="ph-fill ph-floppy-disk text-lg text-amber-500 shrink-0"></i>
+                <span>Você fez alterações sem backup recente. Vincule um <strong>arquivo de backup automático</strong> ou salve uma cópia em <strong>.XLSX</strong>/<strong>JSON</strong>.</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="openBackupModal()" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition">Configurar</button>
+                <button onclick="exportJSON()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition">Baixar JSON</button>
+                <button onclick="dismissBackupReminder()" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 font-medium transition">Ok</button>
+            </div>
+        </div>
+
+        <!-- ABA 1: PAINEL -->
+        <div id="view-painel" class="tab-view space-y-6">
+            <div id="due-alerts"></div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Caixa Líquido Hoje</span>
+                        <div class="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-500 flex items-center justify-center"><i class="ph-bold ph-wallet text-lg"></i></div>
+                    </div>
+                    <div id="kpi-cash-today" class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">R$ 0,00</div>
+                    <p id="kpi-cash-today-sub" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Disponível em conta</p>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">A Receber (Empréstimos)</span>
+                        <div class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center"><i class="ph-bold ph-hand-coins text-lg"></i></div>
+                    </div>
+                    <div id="kpi-loans-receivable" class="text-2xl font-extrabold tracking-tight text-amber-600 dark:text-amber-400">R$ 0,00</div>
+                    <p id="kpi-loans-sub" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Principal + Juros em aberto</p>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Patrimônio Atual</span>
+                        <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center"><i class="ph-bold ph-shield-check text-lg"></i></div>
+                    </div>
+                    <div id="kpi-net-worth-today" class="text-2xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400">R$ 0,00</div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Caixa em conta + A receber</p>
+                </div>
+
+                <div class="bg-gradient-to-br from-indigo-600 to-purple-700 rounded-2xl p-5 text-white shadow-lg shadow-indigo-500/15">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-100">Projeção Futura Total</span>
+                        <div class="w-8 h-8 rounded-lg bg-white/15 text-white flex items-center justify-center"><i class="ph-bold ph-rocket-launch text-lg"></i></div>
+                    </div>
+                    <div id="kpi-projected-total" class="text-2xl font-extrabold tracking-tight">R$ 0,00</div>
+                    <p id="kpi-projected-sub" class="text-xs text-indigo-100/80 mt-1.5">Patrimônio + Eventos & Meses futuros</p>
+                </div>
+            </div>
+
+            <!-- Meta de Reserva -->
+            <div id="reserve-goal-card" class="bg-white dark:bg-slate-900 rounded-2xl px-5 py-3.5 border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <i class="ph-bold ph-target text-emerald-500 text-base"></i>
+                        <span class="text-xs font-bold text-slate-800 dark:text-slate-200">Meta de Reserva</span>
+                        <span id="goal-summary-text" class="text-xs text-slate-500 dark:text-slate-400 money-val">Nenhuma meta definida</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="goal-pct-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">0%</span>
+                        <form id="goal-edit-form" onsubmit="saveReserveGoal(event)" class="hidden items-center gap-1.5">
+                            <input type="text" inputmode="decimal" autocomplete="off" id="goal-input" oninput="maskMoney(this)" onkeydown="currencyKeydown(event)" placeholder="Ex: 20.000,00" class="w-32 px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <button type="submit" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">Salvar</button>
+                            <button type="button" onclick="toggleGoalEditor(false)" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 text-[11px]">Cancelar</button>
+                        </form>
+                        <button id="goal-edit-btn" type="button" onclick="toggleGoalEditor(true)" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">Definir meta</button>
+                    </div>
+                </div>
+                <div id="goal-progress-wrap" class="hidden mt-2.5 w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div id="goal-progress-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-6">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-indigo-200 dark:border-indigo-500/30 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center"><i class="ph-fill ph-arrows-clockwise text-xl"></i></div>
+                                <div>
+                                    <h2 class="text-base font-bold text-slate-900 dark:text-white">Conciliar Saldo Bancário / Lançar Rendimento Manual</h2>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">Informe o saldo atual do app do banco ou lance o rendimento variável do dia</p>
+                                </div>
+                            </div>
+                            <span id="reconcile-target-month-badge" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">Mês</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+                            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-800">
+                                <span class="text-xs font-medium text-slate-500 dark:text-slate-400 block mb-1">Caixa Registrado no Sistema</span>
+                                <span id="reconcile-system-cash" class="text-xl font-bold text-slate-900 dark:text-white">R$ 0,00</span>
+                                <span class="text-[11px] text-slate-400 block mt-1">Inclui rendimentos já conciliados</span>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60">
+                                <label for="bank-actual-input" class="text-xs font-semibold text-indigo-700 dark:text-indigo-300 block mb-1">Saldo Real no App do Banco Hoje (R$)</label>
+                                <div class="relative flex items-center">
+                                    <span class="text-sm font-bold text-slate-400 mr-1.5">R$</span>
+                                    <input type="text" inputmode="decimal" autocomplete="off" id="bank-actual-input" onkeydown="if(event.key==='Enter'){event.preventDefault();applyBankReconciliation();return;}currencyKeydown(event)" oninput="maskMoney(this);previewReconciliationDiff()" placeholder="0,00" class="w-full bg-white dark:bg-slate-900 px-3 py-1.5 rounded-lg border border-indigo-300 dark:border-indigo-700 text-base font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                </div>
+                                <div class="mt-2 flex items-center justify-between gap-2">
+                                    <select id="reconcile-type-select" class="bg-white dark:bg-slate-900 text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-indigo-200 dark:border-indigo-800 text-slate-700 dark:text-slate-200 focus:outline-none">
+                                        <option value="rendimento">Tipo: Rendimento da Aplicação</option>
+                                        <option value="aporte_ajuste">Tipo: Ajuste / Aporte não lançado</option>
+                                        <option value="despesa">Tipo: Despesa / saque esquecido</option>
+                                    </select>
+                                    <span id="reconcile-diff-preview" class="text-[11px] font-bold text-slate-500">Diferença: R$ 0,00</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <form onsubmit="addDirectYieldEntry(event)" class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
+                                <input type="text" inputmode="decimal" autocomplete="off" oninput="maskMoney(this)" onkeydown="currencyKeydown(event)" id="direct-yield-input" placeholder="Rendimento do dia (R$)" required class="flex-1 sm:w-44 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <button type="submit" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition whitespace-nowrap">
+                                    <i class="ph-bold ph-plus"></i><span>Lançar Rendimento</span>
+                                </button>
+                            </form>
+                            <button onclick="applyBankReconciliation()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-500/20 transition">
+                                <i class="ph-bold ph-check-circle text-lg"></i><span>Atualizar & Registrar Diferença</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Últimas Conferências & Rendimentos</span>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <input type="text" id="yield-history-search" oninput="renderYieldHistoryList()" placeholder="Filtrar mês ou tipo..." class="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] w-40 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                                <span id="month-yield-pct-badge" class="hidden px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"></span>
+                                <span id="total-yield-accumulated-badge" class="text-xs font-semibold text-emerald-500">Rendimento Acumulado: R$ 0,00</span>
+                            </div>
+                        </div>
+                        <div id="yield-history-list" class="max-h-40 overflow-y-auto space-y-1.5 text-xs"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white mb-0.5">Composição do Caixa & Patrimônio</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Demonstrativo transparente entre o dinheiro em conta, a receber e futuro</p>
+                    <div class="space-y-2.5 text-sm">
+                        <div class="flex items-start justify-between gap-3 py-2 border-b border-slate-100 dark:border-slate-800">
+                            <div>
+                                <div class="font-semibold text-slate-800 dark:text-slate-200" id="comp-reserve-title">Acumulado Reserva</div>
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400">Saldo inicial + entradas + rendimentos - despesas/retiradas</div>
+                            </div>
+                            <span id="comp-monthly-acc" class="font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">R$ 0,00</span>
+                        </div>
+
+                        <div class="flex items-start justify-between gap-3 py-2 border-b border-slate-100 dark:border-slate-800">
+                            <div>
+                                <div class="font-semibold text-slate-800 dark:text-slate-200">(-) Capital Emprestado</div>
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400">Principal emprestado até a data de referência</div>
+                            </div>
+                            <span id="comp-loans-out" class="font-mono font-bold text-rose-500 whitespace-nowrap">-R$ 0,00</span>
+                        </div>
+
+                        <div class="flex items-start justify-between gap-3 py-2 border-b border-slate-100 dark:border-slate-800">
+                            <div>
+                                <div class="font-semibold text-slate-800 dark:text-slate-200">(+) Empréstimos Já Recebidos</div>
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400">Pagamentos recebidos até a data de referência</div>
+                            </div>
+                            <span id="comp-loans-in" class="font-mono font-bold text-emerald-500 whitespace-nowrap">+R$ 0,00</span>
+                        </div>
+
+                        <div class="flex items-start justify-between gap-3 p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-800/60">
+                            <div>
+                                <div class="text-xs font-extrabold uppercase tracking-wide text-indigo-700 dark:text-indigo-300">= CAIXA LÍQUIDO HOJE (NA CONTA)</div>
+                                <div class="text-[11px] text-indigo-600/80 dark:text-indigo-300/75">Saldo líquido disponível na conta hoje</div>
+                            </div>
+                            <span id="comp-cash-total" class="font-mono text-base font-extrabold text-indigo-600 dark:text-indigo-400 whitespace-nowrap">R$ 0,00</span>
+                        </div>
+
+                        <div class="flex items-start justify-between gap-3 py-2 border-b border-slate-100 dark:border-slate-800">
+                            <div>
+                                <div class="font-semibold text-slate-800 dark:text-slate-200">(+) Saldo a Receber de Empréstimos</div>
+                                <div id="comp-loans-interest-sub" class="text-[11px] text-slate-500 dark:text-slate-400">Inclui R$ 0,00 de juros previstos</div>
+                            </div>
+                            <span id="comp-loans-receivable" class="font-mono font-bold text-amber-500 whitespace-nowrap">R$ 0,00</span>
+                        </div>
+
+                        <div class="flex items-start justify-between gap-3 p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200/80 dark:border-emerald-800/50">
+                            <div>
+                                <div class="text-xs font-extrabold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">= PATRIMÔNIO ATUAL REAL</div>
+                                <div class="text-[11px] text-emerald-600/80 dark:text-emerald-300/75">Caixa na conta + saldo a receber</div>
+                            </div>
+                            <span id="comp-net-worth" class="font-mono text-base font-extrabold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">R$ 0,00</span>
+                        </div>
+
+                        <div class="flex items-start justify-between gap-3 py-2 border-b border-slate-100 dark:border-slate-800">
+                            <div>
+                                <div class="font-semibold text-slate-800 dark:text-slate-200">(+/-) Lançamentos Futuros na Tabela Mensal</div>
+                                <div id="comp-future-months-sub" class="text-[11px] text-slate-500 dark:text-slate-400">Movimentações em meses posteriores</div>
+                            </div>
+                            <span id="comp-future-months" class="font-mono font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap">R$ 0,00</span>
+                        </div>
+
+                        <div class="flex items-start justify-between gap-3 py-2 border-b border-slate-100 dark:border-slate-800">
+                            <div>
+                                <div class="font-semibold text-slate-800 dark:text-slate-200">(+) Juros de Empréstimos Futuros</div>
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400">Empréstimos com data posterior à data de referência (o principal só sai do caixa na data)</div>
+                            </div>
+                            <span id="comp-future-loans" class="font-mono font-bold text-amber-500 whitespace-nowrap">R$ 0,00</span>
+                        </div>
+
+                        <div class="flex items-start justify-between gap-3 py-2 border-b border-slate-100 dark:border-slate-800">
+                            <div>
+                                <div class="font-semibold text-slate-800 dark:text-slate-200">(+) Projeções Extras Ativas</div>
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400">Eventos futuros marcados ao lado</div>
+                            </div>
+                            <span id="comp-future-events" class="font-mono font-bold text-indigo-500 whitespace-nowrap">R$ 0,00</span>
+                        </div>
+
+                        <div class="flex items-start justify-between gap-3 p-3 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white shadow-sm">
+                            <div>
+                                <div class="text-xs font-extrabold uppercase tracking-wide">= PROJEÇÃO FUTURA COMPLETA</div>
+                                <div class="text-[11px] text-slate-300 dark:text-indigo-100">Patrimônio atual + projeções ativas</div>
+                            </div>
+                            <span id="comp-projected-total" class="font-mono text-base font-extrabold whitespace-nowrap">R$ 0,00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <h3 class="text-base font-bold text-slate-900 dark:text-white">Projeções & Eventos Futuros</h3>
+                            <span id="future-months-net-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Meses futuros: R$ 0,00</span>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Ative ou desative previsões para simular seu saldo futuro</p>
+                        <div id="future-events-list" class="space-y-2 mb-4 max-h-44 overflow-y-auto"></div>
+                    </div>
+                    <form onsubmit="addFutureEvent(event)" class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap sm:flex-nowrap gap-2">
+                        <input type="text" id="new-event-name" placeholder="Ex: Bônus / Férias" required class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" inputmode="decimal" autocomplete="off" oninput="maskMoney(this)" onkeydown="currencyKeydown(event)" id="new-event-amount" placeholder="Valor (+ ou -)" required class="w-32 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button type="submit" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">+ Incluir</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABA 2: CONTROLE MENSAL -->
+        <div id="view-controle" class="tab-view hidden space-y-5">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white">Controle Mensal — Evolução da Reserva</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Clique em qualquer célula numérica para editar. Despesas e retiradas devem ser lançadas com sinal negativo (ex: -150.00).</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-800 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Saldo Inicial (R$):</span>
+                        <input type="text" inputmode="decimal" autocomplete="off" oninput="maskMoney(this)" onkeydown="currencyKeydown(event)" id="initial-balance-input" onchange="updateInitialBalance(this.value)" class="w-28 bg-transparent text-sm font-bold text-right text-slate-900 dark:text-white focus:outline-none">
+                    </div>
+                    <button onclick="addNewMonthRow()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+                        <i class="ph-bold ph-plus"></i><span>Adicionar Mês</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 font-semibold uppercase tracking-wider">
+                                <th class="py-3 px-3">Mês/Ano</th>
+                                <th class="py-3 px-2 text-right">1ª Parc</th>
+                                <th class="py-3 px-2 text-right">2ª Parc</th>
+                                <th class="py-3 px-2 text-right">Adicional</th>
+                                <th class="py-3 px-2 text-right text-emerald-600 dark:text-emerald-400">Rendimentos</th>
+                                <th class="py-3 px-2 text-right text-rose-600 dark:text-rose-400">Despesas (−)</th>
+                                <th class="py-3 px-2 text-right text-amber-600 dark:text-amber-400">Retiradas (−)</th>
+                                <th class="py-3 px-3 text-right">Saldo Mês</th>
+                                <th class="py-3 px-3 text-right">Acumulado</th>
+                                <th class="py-3 px-2 text-center">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="monthly-table-body" class="divide-y divide-slate-100 dark:divide-slate-800/70"></tbody>
+                        <tfoot id="monthly-table-foot" class="bg-slate-100/80 dark:bg-slate-800/90 font-bold border-t-2 border-slate-200 dark:border-slate-700"></tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABA 3: EMPRÉSTIMOS -->
+        <div id="view-emprestimos" class="tab-view hidden space-y-5">
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+                    <span class="text-[11px] font-medium text-slate-500 uppercase">Total Emprestado</span>
+                    <div id="loans-kpi-principal" class="text-lg font-extrabold mt-1">R$ 0,00</div>
+                </div>
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+                    <span class="text-[11px] font-medium text-slate-500 uppercase">Juros Previstos</span>
+                    <div id="loans-kpi-interest" class="text-lg font-extrabold text-indigo-500 mt-1">R$ 0,00</div>
+                </div>
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+                    <span class="text-[11px] font-medium text-slate-500 uppercase">Total Bruto</span>
+                    <div id="loans-kpi-total" class="text-lg font-extrabold mt-1">R$ 0,00</div>
+                </div>
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+                    <span class="text-[11px] font-medium text-slate-500 uppercase">Já Recebido</span>
+                    <div id="loans-kpi-paid" class="text-lg font-extrabold text-emerald-500 mt-1">R$ 0,00</div>
+                </div>
+                <div class="col-span-2 sm:col-span-1 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-amber-500/30">
+                    <span class="text-[11px] font-semibold text-amber-500 uppercase">Saldo a Receber</span>
+                    <div id="loans-kpi-remaining" class="text-lg font-extrabold text-amber-500 mt-1">R$ 0,00</div>
+                </div>
+            </div>
+
+            <form onsubmit="addNewLoan(event)" class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-3">Novo Empréstimo</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+                    <input type="text" id="loan-name" placeholder="Nome / Pessoa" required class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+                    <input type="date" id="loan-date" title="Data do empréstimo (o principal só sai do caixa a partir desta data)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                    <input type="text" inputmode="decimal" autocomplete="off" id="loan-principal" placeholder="Valor Emprestado (R$)" oninput="maskCurrencyInput(this)" onkeydown="currencyKeydown(event)" required class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                    <div class="relative">
+                        <input type="number" step="0.1" min="0" id="loan-interest-rate" placeholder="Juros (ex: 25)" class="w-full pl-3 pr-8 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 pointer-events-none">%</span>
+                    </div>
+                    <input type="date" id="loan-due-date" title="Data de vencimento" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">+ Adicionar</button>
+                </div>
+                <div class="mt-2.5">
+                    <input type="text" id="loan-note" placeholder="Observação opcional (ex: combinado via Pix, parcelado em 2x...)" class="w-full px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                </div>
+            </form>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-slate-200 dark:border-slate-800">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-sm font-bold text-slate-900 dark:text-white mr-1">Empréstimos</h3>
+                        <div id="loan-filter-pills" class="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-[11px] font-semibold">
+                            <button type="button" data-filter="all" onclick="setLoanFilter('all')" class="loan-filter-btn px-2.5 py-1 rounded-lg bg-indigo-600 text-white transition">Todos</button>
+                            <button type="button" data-filter="open" onclick="setLoanFilter('open')" class="loan-filter-btn px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition">Em aberto</button>
+                            <button type="button" data-filter="overdue" onclick="setLoanFilter('overdue')" class="loan-filter-btn px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition">Atrasados</button>
+                            <button type="button" data-filter="paid" onclick="setLoanFilter('paid')" class="loan-filter-btn px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition">Quitados</button>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="loan-sort-select" onchange="setLoanSort(this.value)" class="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 focus:outline-none">
+                            <option value="default">Ordem: Padrão</option>
+                            <option value="due">Ordenar: Vencimento</option>
+                            <option value="remaining">Ordenar: Maior saldo</option>
+                            <option value="name">Ordenar: Pessoa (A-Z)</option>
+                        </select>
+                        <button id="btn-group-person" type="button" onclick="toggleLoanGroupByPerson()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
+                            <i class="ph-bold ph-users text-sm"></i><span>Por pessoa</span>
+                        </button>
+                        <button id="btn-toggle-merge-mode" type="button" onclick="startLoanMergeMode()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 transition">
+                            <i class="ph-bold ph-git-merge text-sm"></i><span>Unificar Empréstimos</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="loans-by-person-panel" class="hidden px-4 py-3 bg-slate-50/70 dark:bg-slate-800/30 border-b border-slate-200 dark:border-slate-800"></div>
+                <div id="loan-merge-bar" class="hidden items-center justify-between gap-3 mx-4 my-3 p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60 text-xs">
+                    <span id="loan-merge-count" class="font-semibold text-indigo-700 dark:text-indigo-300">Selecione 2 ou mais empréstimos da mesma pessoa para unificar</span>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="cancelLoanMergeMode()" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition">Cancelar</button>
+                        <button id="btn-confirm-merge" type="button" onclick="mergeSelectedLoans()" disabled class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold transition">Unificar selecionados</button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-[11px]">
+                        <thead>
+                            <tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 font-semibold uppercase tracking-wide text-[10px]">
+                                <th class="py-2.5 px-2">Pessoa</th>
+                                <th class="py-2.5 px-1.5">Data</th>
+                                <th class="py-2.5 px-1.5 text-right">Emprestado</th>
+                                <th class="py-2.5 px-1.5 text-right">Juros %</th>
+                                <th class="py-2.5 px-1.5 text-right">Juros (R$)</th>
+                                <th class="py-2.5 px-1.5 text-right">Excepc.</th>
+                                <th class="py-2.5 px-1.5 text-right">Total</th>
+                                <th class="py-2.5 px-1.5 text-right">Recebido</th>
+                                <th class="py-2.5 px-1.5 text-right">Saldo</th>
+                                <th class="py-2.5 px-1.5">Vencimento</th>
+                                <th class="py-2.5 px-1.5 text-center">Situação</th>
+                                <th class="py-2.5 px-2 text-right">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="loans-table-body" class="divide-y divide-slate-100 dark:divide-slate-800/70"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-2">Histórico de Pagamentos Recebidos</h3>
+                <div id="loan-payments-history" class="space-y-1.5 max-h-48 overflow-y-auto text-xs"></div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">Histórico de Alterações</h3>
+                    <input type="text" id="audit-log-search" oninput="renderAuditLog()" placeholder="Buscar pessoa, mês ou ação..." class="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] w-52 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                </div>
+                <div id="audit-log-list" class="space-y-1.5 max-h-56 overflow-y-auto text-xs"></div>
+            </div>
+        </div>
+
+        <!-- ABA 4: GRÁFICOS -->
+        <div id="view-graficos" class="tab-view hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">Evolução Mensal da Reserva</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Entradas + Rendimentos vs. Saídas e Saldo Acumulado</p>
+                    <div class="h-72 relative"><canvas id="chart-monthly-evolution"></canvas></div>
+                </div>
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">Composição do Patrimônio</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Distribuição entre Caixa Líquido, Empréstimos a Receber e Projeções</p>
+                    <div class="h-72 relative"><canvas id="chart-composition"></canvas></div>
+                </div>
+                <div class="lg:col-span-2 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">Empréstimos por Devedor</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Comparativo entre valor já recebido e saldo pendente</p>
+                    <div class="h-72 relative"><canvas id="chart-loans"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABA 5: GUIA -->
+        <div id="view-guia" class="tab-view hidden space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white">Guia Rápido — Como Usar o FinançasPro</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tudo roda 100% no seu navegador. Para não depender só dele, vincule um arquivo de backup automático (botão do escudo).</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs leading-relaxed">
+                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                        <div class="font-bold text-sm text-indigo-500">1. Começando com o Saldo Inicial</div>
+                        <p class="text-slate-600 dark:text-slate-300">Na aba <strong>Controle Mensal</strong>, informe quanto você já tinha guardado antes do primeiro mês da tabela no campo <strong>Saldo Inicial (R$)</strong>. Depois preencha entradas (<em>1ª Parc, 2ª Parc, Adicional</em>) e saídas com sinal negativo (<em>Despesas, Retiradas</em>).</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                        <div class="font-bold text-sm text-emerald-500">2. Rendimentos Diários Variáveis</div>
+                        <p class="text-slate-600 dark:text-slate-300">No <strong>Painel & Caixa</strong>, digite o rendimento exato do dia e clique em <strong>Lançar Rendimento</strong>, ou digite o saldo total do app do banco e clique em <strong>Atualizar & Registrar Diferença</strong>.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                        <div class="font-bold text-sm text-amber-500">3. Empréstimos e Caixa Real</div>
+                        <p class="text-slate-600 dark:text-slate-300">O principal sai do <strong>Caixa Líquido Hoje</strong> a partir da <strong>data do empréstimo</strong> (empréstimos com data posterior à Data Ref. aparecem como <em>Futuro</em>). Recebimentos têm data própria e nunca podem passar do saldo devedor. Alterar a Data Ref. recalcula caixa e patrimônio conforme as datas.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                        <div class="font-bold text-sm text-purple-500">4. Backup e Exportação</div>
+                        <p class="text-slate-600 dark:text-slate-300">O <strong>JSON</strong> é o backup integral. O <strong>.XLSX</strong> e o CSV trazem controle mensal, empréstimos, pagamentos, eventos futuros e histórico de caixa. O botão do escudo gerencia o arquivo automático e as cópias de restauração.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. ESTADO E PERSISTÊNCIA
+        // =========================================================================
+        const STORAGE_KEY = 'financas_pro_local_v1';
+        const THEME_KEY = 'financas_pro_theme_v1';
+        const PRIVACY_KEY = 'financas_pro_privacy_v1';
+        const TAB_KEY = 'financas_pro_tab_v1';
+        let undoStack = [];
+        let charts = {};
+        let loanMergeMode = false;
+        let loanFilter = 'all';
+        let loanSort = 'default';
+        let loanGroupByPerson = false;
+        let editingFutureEventId = null;
+        let pendingMonthCellFocus = null;
+        let confirmCleanupFn = null;
+
+        function getTodayISO() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        }
+
+        function createZeroData() {
+            const monthNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+            const now = new Date();
+            let year = now.getFullYear();
+            let month = now.getMonth() + 1;
+            const months = [];
+            for (let i = 0; i < 12; i++) {
+                months.push({
+                    id: `${year}-${String(month).padStart(2, '0')}`,
+                    label: `${monthNames[month - 1]}/${year}`,
+                    parc1: 0, parc2: 0, adicional: 0, rendimentos: 0, despesas: 0, retiradas: 0
+                });
+                month++;
+                if (month > 12) { month = 1; year++; }
+            }
+            return {
+                referenceDate: getTodayISO(),
+                initialBalance: 0,
+                reserveGoal: 0,
+                months,
+                loans: [],
+                loanPayments: [],
+                futureEvents: [],
+                yieldHistory: [],
+                auditLog: [],
+                autoReferenceDate: true,
+                changesSinceBackup: 0,
+                lastBackupAt: Date.now()
+            };
+        }
+
+        // Garante consistência: pagamentos com data e "recebido" sempre igual à soma dos pagamentos
+        function normalizeState(st) {
+            st.loans = st.loans || [];
+            st.loanPayments = st.loanPayments || [];
+            st.futureEvents = st.futureEvents || [];
+            st.yieldHistory = st.yieldHistory || [];
+            st.auditLog = st.auditLog || [];
+            if (typeof st.reserveGoal !== 'number' || isNaN(st.reserveGoal)) st.reserveGoal = 0;
+            st.loanPayments.forEach(p => { if (!p.date) p.date = st.referenceDate || getTodayISO(); });
+            st.loans.forEach(l => {
+                const mine = st.loanPayments.filter(p => p.loanId === l.id);
+                if (mine.length) l.paid = round2(mine.reduce((a, p) => a + round2(p.amount), 0));
+            });
+            if (!st.lastBackupAt) st.lastBackupAt = Date.now();
+            if (st.autoReferenceDate === undefined) st.autoReferenceDate = true;
+            if (st.autoReferenceDate) st.referenceDate = getTodayISO();
+            return st;
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.months)) {
+                        window.__loadedFromStorage = true;
+                        return normalizeState({ ...createZeroData(), ...parsed });
+                    }
+                }
+            } catch (err) {
+                console.error('Erro ao ler localStorage:', err);
+            }
+            window.__loadedFromStorage = false;
+            return createZeroData();
+        }
+
+        let appState = loadState();
+        window.appState = appState;
+
+        function saveState({ trackChange = true } = {}) {
+            try {
+                if (trackChange) appState.changesSinceBackup = (appState.changesSinceBackup || 0) + 1;
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                if (typeof afterSaveHooks === 'function') afterSaveHooks();
+                updateBackupReminderBanner();
+            } catch (err) {
+                console.error('Erro ao salvar no navegador:', err);
+                showToast('Não foi possível salvar localmente no navegador.', 'error');
+            }
+        }
+
+        function pushUndoSnapshot() {
+            undoStack.push(JSON.stringify(appState));
+            if (undoStack.length > 25) undoStack.shift();
+            updateUndoButton();
+        }
+
+        function undoLastAction() {
+            if (undoStack.length === 0) return;
+            appState = JSON.parse(undoStack.pop());
+            window.appState = appState;
+            saveState({ trackChange: false });
+            updateUndoButton();
+            renderAll();
+            showToast('Última ação desfeita.', 'info');
+        }
+
+        function updateUndoButton() {
+            const btn = document.getElementById('undo-btn');
+            if (btn) btn.disabled = undoStack.length === 0;
+        }
+
+        function updateBackupReminderBanner() {
+            const banner = document.getElementById('backup-reminder-banner');
+            if (!banner) return;
+            const changes = appState.changesSinceBackup || 0;
+            const days = (Date.now() - (appState.lastBackupAt || Date.now())) / 86400000;
+            const need = changes >= 15 || (changes >= 3 && days >= 7);
+            banner.classList.toggle('hidden', !(need && !window.__fileBackupActive));
+        }
+
+        function dismissBackupReminder() {
+            appState.changesSinceBackup = 0;
+            appState.lastBackupAt = Date.now();
+            saveState({ trackChange: false });
+            updateBackupReminderBanner();
+        }
+
+        function markBackupDone() {
+            appState.changesSinceBackup = 0;
+            appState.lastBackupAt = Date.now();
+            saveState({ trackChange: false });
+            updateBackupReminderBanner();
+        }
+
+        // =========================================================================
+        // 2. UTILITÁRIOS
+        // =========================================================================
+        function round2(n) { return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
+
+        function formatBRL(val) {
+            return (Number(val) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function formatDateBR(iso) {
+            if (!iso || !iso.includes('-')) return iso || '-';
+            const [y, m, d] = iso.split('-');
+            return `${d}/${m}/${y}`;
+        }
+
+        function formatDateTimeNowBR() {
+            return new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        }
+
+        function esc(s) {
+            return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const colors = { success: 'bg-emerald-600 text-white', error: 'bg-rose-600 text-white', info: 'bg-indigo-600 text-white' };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.success}`;
+            el.innerHTML = `<i class="ph-bold ph-info text-base"></i><span>${esc(message)}</span>`;
+            container.appendChild(el);
+            setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3600);
+        }
+
+        function closeConfirmModal() {
+            if (typeof confirmCleanupFn === 'function') {
+                confirmCleanupFn();
+            } else {
+                const modal = document.getElementById('confirm-modal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function openConfirmModal(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            const okBtn = document.getElementById('confirm-ok');
+            const cancelBtn = document.getElementById('confirm-cancel');
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                okBtn.onclick = null;
+                cancelBtn.onclick = null;
+                confirmCleanupFn = null;
+            };
+            confirmCleanupFn = cleanup;
+            okBtn.onclick = () => { cleanup(); onConfirm(); };
+            cancelBtn.onclick = cleanup;
+        }
+
+        // =========================================================================
+        // 3. MOTOR DE CÁLCULO (com datas de empréstimos e pagamentos)
+        // =========================================================================
+        function calculateFinancialMetrics() {
+            const refDate = appState.referenceDate || getTodayISO();
+            const refMonthId = refDate.slice(0, 7);
+
+            let runningAcc = round2(appState.initialBalance || 0);
+            let accUpToRef = runningAcc;
+            let foundRefOrPast = false;
+            let totalYieldAll = 0;
+
+            const computedMonths = appState.months.map(m => {
+                const parc1 = round2(m.parc1 || 0);
+                const parc2 = round2(m.parc2 || 0);
+                const adicional = round2(m.adicional || 0);
+                const rendimentos = round2(m.rendimentos || 0);
+                const despesas = round2(m.despesas || 0);
+                const retiradas = round2(m.retiradas || 0);
+
+                const totalIn = round2(parc1 + parc2 + adicional + rendimentos);
+                const totalOut = round2(Math.abs(despesas) + Math.abs(retiradas));
+                const prevAccumulated = runningAcc;
+                const monthBalance = round2(parc1 + parc2 + adicional + rendimentos + despesas + retiradas);
+                runningAcc = round2(runningAcc + monthBalance);
+                totalYieldAll = round2(totalYieldAll + rendimentos);
+                const baseForYield = prevAccumulated > 0 ? prevAccumulated : (runningAcc - rendimentos > 0 ? runningAcc - rendimentos : 0);
+                const yieldPct = baseForYield > 0 && rendimentos !== 0 ? round2((rendimentos / baseForYield) * 100) : null;
+
+                const isCurrentOrPast = m.id <= refMonthId;
+                if (isCurrentOrPast) { accUpToRef = runningAcc; foundRefOrPast = true; }
+
+                return { ...m, parc1, parc2, adicional, rendimentos, despesas, retiradas, totalIn, totalOut, monthBalance, prevAccumulated, accumulated: runningAcc, yieldPct, isCurrentOrPast };
+            });
+
+            if (!foundRefOrPast && computedMonths.length > 0) accUpToRef = round2(appState.initialBalance || 0);
+            const futureMonthsNet = round2(runningAcc - accUpToRef);
+
+            // ---- Empréstimos: considera a data do empréstimo e a data de cada pagamento ----
+            const payments = appState.loanPayments || [];
+            let totalPrincipalLoaned = 0, totalInterestExpected = 0, totalLoansGross = 0, totalLoansPaid = 0, totalLoansRemaining = 0;
+            let principalOutToday = 0, paidToday = 0, receivableToday = 0, interestActive = 0, futureLoansGain = 0;
+
+            const computedLoans = (appState.loans || []).map((l, origIdx) => {
+                const principal = round2(l.principal || 0);
+                const interestRate = Number(l.interestRate) || 0;
+                const interestAmount = round2(principal * (interestRate / 100));
+                const exceptional = round2(l.exceptional || 0);
+                const totalDue = round2(principal + interestAmount + exceptional);
+                const paid = round2(l.paid || 0);
+                const remaining = round2(Math.max(0, totalDue - paid));
+
+                // Empréstimo só afeta o caixa a partir da sua data (sem data = vale desde sempre)
+                const isFuture = !!(l.date && l.date > refDate);
+
+                // Recebimentos considerados: apenas os com data <= data de referência
+                const loanPays = payments.filter(p => p.loanId === l.id);
+                let paidAsOf = loanPays.length
+                    ? loanPays.filter(p => !p.date || p.date <= refDate).reduce((a, p) => a + round2(p.amount), 0)
+                    : paid;
+                paidAsOf = isFuture ? 0 : round2(Math.min(paidAsOf, totalDue));
+                const remainingToday = isFuture ? 0 : round2(Math.max(0, totalDue - paidAsOf));
+
+                totalPrincipalLoaned = round2(totalPrincipalLoaned + principal);
+                totalInterestExpected = round2(totalInterestExpected + interestAmount);
+                totalLoansGross = round2(totalLoansGross + totalDue);
+                totalLoansPaid = round2(totalLoansPaid + paid);
+                totalLoansRemaining = round2(totalLoansRemaining + remaining);
+
+                if (isFuture) {
+                    futureLoansGain = round2(futureLoansGain + (totalDue - principal));
+                } else {
+                    principalOutToday = round2(principalOutToday + principal);
+                    paidToday = round2(paidToday + paidAsOf);
+                    receivableToday = round2(receivableToday + remainingToday);
+                    interestActive = round2(interestActive + interestAmount);
+                }
+
+                let status = 'Em aberto';
+                let badgeClass = 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20';
+                if (isFuture) {
+                    status = 'Futuro';
+                    badgeClass = 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20';
+                } else if (principal === 0 && totalDue === 0) {
+                    status = 'Sem valor';
+                    badgeClass = 'bg-slate-500/10 text-slate-500 border border-slate-500/20';
+                } else if (remainingToday <= 0.005) {
+                    status = 'Quitado';
+                    badgeClass = 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20';
+                } else if (l.dueDate && l.dueDate < refDate) {
+                    status = 'Atrasado';
+                    badgeClass = 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20';
+                } else if (paidAsOf > 0) {
+                    status = 'Parcial';
+                    badgeClass = 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20';
+                }
+
+                return { ...l, origIdx, principal, interestRate, interestAmount, exceptional, totalDue, paid, remaining, paidAsOf, remainingToday, isFuture, status, badgeClass };
+            });
+
+            const cashToday = round2(accUpToRef - principalOutToday + paidToday);
+            const netWorthToday = round2(cashToday + receivableToday);
+
+            const activeFutureEventsTotal = round2(
+                (appState.futureEvents || []).filter(e => e.active).reduce((acc, e) => acc + round2(e.amount || 0), 0)
+            );
+
+            const projectedTotal = round2(netWorthToday + futureMonthsNet + futureLoansGain + activeFutureEventsTotal);
+
+            return {
+                refDate, refMonthId, computedMonths, accUpToRef, futureMonthsNet, totalYieldAll,
+                computedLoans, totalPrincipalLoaned, totalInterestExpected, totalLoansGross, totalLoansPaid, totalLoansRemaining,
+                principalOutToday, paidToday, receivableToday, interestActive, futureLoansGain,
+                cashToday, netWorthToday, activeFutureEventsTotal, projectedTotal
+            };
+        }
+
+        // =========================================================================
+        // 4. RENDERIZAÇÃO
+        // =========================================================================
+        function renderAll() {
+            const m = calculateFinancialMetrics();
+            document.getElementById('reference-date-input').value = m.refDate;
+            const refBtn = document.getElementById('ref-today-btn');
+            if (appState.autoReferenceDate) {
+                refBtn.textContent = 'Auto';
+                refBtn.title = 'A data de referência acompanha o dia atual';
+                refBtn.className = 'px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wide transition bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 cursor-default';
+            } else {
+                refBtn.textContent = 'Hoje';
+                refBtn.title = 'Data manual (simulação). Clique para voltar ao dia atual';
+                refBtn.className = 'px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wide transition bg-amber-500 hover:bg-amber-600 text-white';
+            }
+            document.getElementById('initial-balance-input').value = fmtIn(appState.initialBalance || 0);
+            document.getElementById('badge-loans-count').textContent = m.computedLoans.filter(l => (l.isFuture ? l.remaining : l.remainingToday) > 0.005).length;
+
+            renderDashboard(m);
+            renderDueAlerts(m);
+            renderAuditLog();
+            renderMonthlyTable(m);
+            renderLoansTable(m);
+            updateMergeBar();
+            updateUndoButton();
+            updateBackupReminderBanner();
+
+            if (!document.getElementById('view-graficos').classList.contains('hidden')) renderCharts(m);
+        }
+
+        function renderDashboard(m) {
+            const refMonthObj = m.computedMonths.find(x => x.id === m.refMonthId) || m.computedMonths[m.computedMonths.length - 1];
+            const refLabel = refMonthObj ? refMonthObj.label : m.refMonthId;
+
+            const cashEl = document.getElementById('kpi-cash-today');
+            cashEl.textContent = formatBRL(m.cashToday);
+            cashEl.className = `text-2xl font-extrabold tracking-tight ${m.cashToday < 0 ? 'text-rose-500' : 'text-slate-900 dark:text-white'}`;
+            document.getElementById('kpi-cash-today-sub').textContent = `Disponível em conta até ${refLabel}`;
+
+            document.getElementById('kpi-loans-receivable').textContent = formatBRL(m.receivableToday);
+            document.getElementById('kpi-loans-sub').textContent = `Principal (${formatBRL(m.principalOutToday)}) + Juros`;
+
+            document.getElementById('kpi-net-worth-today').textContent = formatBRL(m.netWorthToday);
+            document.getElementById('kpi-projected-total').textContent = formatBRL(m.projectedTotal);
+
+            document.getElementById('reconcile-target-month-badge').textContent = `Mês: ${refLabel}`;
+            document.getElementById('reconcile-system-cash').textContent = formatBRL(m.cashToday);
+            document.getElementById('total-yield-accumulated-badge').textContent = `Rendimento Acumulado: ${formatBRL(m.totalYieldAll)}`;
+            const pctBadge = document.getElementById('month-yield-pct-badge');
+            if (pctBadge) {
+                if (refMonthObj && refMonthObj.yieldPct !== null) {
+                    pctBadge.textContent = `${refMonthObj.yieldPct >= 0 ? '+' : ''}${refMonthObj.yieldPct.toFixed(2).replace('.', ',')}% em ${refLabel}`;
+                    pctBadge.classList.remove('hidden');
+                } else {
+                    pctBadge.classList.add('hidden');
+                }
+            }
+            renderReserveGoal(m);
+
+            document.getElementById('comp-reserve-title').textContent = `Acumulado Reserva (até ${refLabel})`;
+            document.getElementById('comp-monthly-acc').textContent = formatBRL(m.accUpToRef);
+            document.getElementById('comp-loans-out').textContent = `-${formatBRL(m.principalOutToday)}`;
+            document.getElementById('comp-loans-in').textContent = `+${formatBRL(m.paidToday)}`;
+            document.getElementById('comp-cash-total').textContent = formatBRL(m.cashToday);
+            document.getElementById('comp-loans-interest-sub').textContent = `Inclui ${formatBRL(m.interestActive)} de juros previstos`;
+            document.getElementById('comp-loans-receivable').textContent = formatBRL(m.receivableToday);
+            document.getElementById('comp-net-worth').textContent = formatBRL(m.netWorthToday);
+            document.getElementById('comp-future-months-sub').textContent = `Movimentações em meses posteriores a ${refLabel}`;
+            document.getElementById('comp-future-months').textContent = formatBRL(m.futureMonthsNet);
+            document.getElementById('comp-future-loans').textContent = formatBRL(m.futureLoansGain);
+            document.getElementById('comp-future-events').textContent = formatBRL(m.activeFutureEventsTotal);
+            document.getElementById('comp-projected-total').textContent = formatBRL(m.projectedTotal);
+            document.getElementById('future-months-net-badge').textContent = `Meses futuros: ${formatBRL(m.futureMonthsNet)}`;
+
+            renderYieldHistoryList();
+            renderFutureEventsList();
+
+            previewReconciliationDiff();
+        }
+
+        function renderMonthlyTable(m) {
+            const tbody = document.getElementById('monthly-table-body');
+            let sumParc1 = 0, sumParc2 = 0, sumAdic = 0, sumRend = 0, sumDesp = 0, sumRet = 0, sumNet = 0;
+
+            tbody.innerHTML = m.computedMonths.map((row, idx) => {
+                sumParc1 = round2(sumParc1 + row.parc1);
+                sumParc2 = round2(sumParc2 + row.parc2);
+                sumAdic = round2(sumAdic + row.adicional);
+                sumRend = round2(sumRend + row.rendimentos);
+                sumDesp = round2(sumDesp + row.despesas);
+                sumRet = round2(sumRet + row.retiradas);
+                sumNet = round2(sumNet + row.monthBalance);
+
+                const isRefMonth = row.id === m.refMonthId;
+                const rowBg = isRefMonth ? 'bg-indigo-50/70 dark:bg-indigo-950/30'
+                    : !row.isCurrentOrPast ? 'bg-slate-50/50 dark:bg-slate-900/40 text-slate-500 dark:text-slate-400' : '';
+
+                return `
+                    <tr class="${rowBg} hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                        <td class="py-2.5 px-3 font-semibold whitespace-nowrap">
+                            <div class="flex items-center gap-1.5">
+                                <span>${esc(row.label)}</span>
+                                ${isRefMonth ? '<span class="px-1.5 py-0.5 text-[9px] font-bold uppercase rounded bg-indigo-600 text-white">Atual</span>' : ''}
+                                ${!row.isCurrentOrPast ? '<span class="px-1.5 py-0.5 text-[9px] font-medium uppercase rounded bg-slate-200 dark:bg-slate-800 text-slate-500">Futuro</span>' : ''}
+                            </div>
+                        </td>
+                        ${renderEditableMonthCell(idx, 'parc1', row.parc1)}
+                        ${renderEditableMonthCell(idx, 'parc2', row.parc2)}
+                        ${renderEditableMonthCell(idx, 'adicional', row.adicional)}
+                        ${renderEditableMonthCell(idx, 'rendimentos', row.rendimentos, 'text-emerald-600 dark:text-emerald-400 font-semibold')}
+                        ${renderEditableMonthCell(idx, 'despesas', row.despesas, 'text-rose-600 dark:text-rose-400')}
+                        ${renderEditableMonthCell(idx, 'retiradas', row.retiradas, 'text-amber-600 dark:text-amber-400')}
+                        <td class="py-2.5 px-3 text-right font-mono font-bold whitespace-nowrap ${row.monthBalance >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">${formatBRL(row.monthBalance)}</td>
+                        <td class="py-2.5 px-3 text-right font-mono font-extrabold whitespace-nowrap text-slate-900 dark:text-white">${formatBRL(row.accumulated)}</td>
+                        <td class="py-2.5 px-2 text-center">
+                            <button onclick="deleteMonthRow(${idx})" class="p-1 text-slate-400 hover:text-rose-500 transition" title="Excluir mês"><i class="ph-bold ph-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const finalAcc = m.computedMonths.length > 0 ? m.computedMonths[m.computedMonths.length - 1].accumulated : appState.initialBalance;
+
+            if (pendingMonthCellFocus) {
+                const target = document.querySelector(`[data-month-cell="${pendingMonthCellFocus.idx}:${pendingMonthCellFocus.field}"]`);
+                pendingMonthCellFocus = null;
+                if (target) setTimeout(() => { target.focus(); target.select(); }, 0);
+            }
+
+            document.getElementById('monthly-table-foot').innerHTML = `
+                <tr>
+                    <td class="py-3 px-3 uppercase text-xs">Totais</td>
+                    <td class="py-3 px-2 text-right font-mono text-xs">${formatBRL(sumParc1)}</td>
+                    <td class="py-3 px-2 text-right font-mono text-xs">${formatBRL(sumParc2)}</td>
+                    <td class="py-3 px-2 text-right font-mono text-xs">${formatBRL(sumAdic)}</td>
+                    <td class="py-3 px-2 text-right font-mono text-xs text-emerald-600 dark:text-emerald-400">${formatBRL(sumRend)}</td>
+                    <td class="py-3 px-2 text-right font-mono text-xs text-rose-600 dark:text-rose-400">${formatBRL(sumDesp)}</td>
+                    <td class="py-3 px-2 text-right font-mono text-xs text-amber-600 dark:text-amber-400">${formatBRL(sumRet)}</td>
+                    <td class="py-3 px-3 text-right font-mono text-xs ${sumNet >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">${formatBRL(sumNet)}</td>
+                    <td class="py-3 px-3 text-right font-mono text-xs text-indigo-600 dark:text-indigo-400">${formatBRL(finalAcc)}</td>
+                    <td></td>
+                </tr>
+            `;
+        }
+
+        const MONTH_FIELDS = ['parc1', 'parc2', 'adicional', 'rendimentos', 'despesas', 'retiradas'];
+
+        function handleMonthCellKeydown(e, idx, field) {
+            if (e.key === 'Enter' || e.key === 'Tab') {
+                const fi = MONTH_FIELDS.indexOf(field);
+                let nextIdx = idx;
+                let nextFi = e.shiftKey && e.key === 'Tab' ? fi - 1 : fi + 1;
+                if (nextFi >= MONTH_FIELDS.length) { nextFi = 0; nextIdx = idx + 1; }
+                else if (nextFi < 0) { nextFi = MONTH_FIELDS.length - 1; nextIdx = idx - 1; }
+                if (nextIdx >= 0 && nextIdx < appState.months.length) {
+                    pendingMonthCellFocus = { idx: nextIdx, field: MONTH_FIELDS[nextFi] };
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        e.target.blur();
+                        setTimeout(() => {
+                            if (pendingMonthCellFocus) {
+                                const el = document.querySelector(`[data-month-cell="${pendingMonthCellFocus.idx}:${pendingMonthCellFocus.field}"]`);
+                                pendingMonthCellFocus = null;
+                                if (el) { el.focus(); el.select(); }
+                            }
+                        }, 0);
+                        return;
+                    }
+                }
+                return;
+            }
+            currencyKeydown(e);
+        }
+
+        function renderEditableMonthCell(idx, field, value, extraClass = '') {
+            return `
+                <td class="py-1.5 px-1.5 text-right">
+                    <input type="text" inputmode="decimal" autocomplete="off" data-month-cell="${idx}:${field}" oninput="maskMoney(this)" onkeydown="handleMonthCellKeydown(event, ${idx}, '${field}')" value="${fmtIn(value)}"
+                        onchange="updateMonthField(${idx}, '${field}', this.value)"
+                        class="w-24 text-right font-mono text-xs px-2 py-1 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-indigo-500 focus:outline-none transition ${extraClass}">
+                </td>
+            `;
+        }
+
+        function renderLoansTable(m) {
+            document.getElementById('loans-kpi-principal').textContent = formatBRL(m.totalPrincipalLoaned);
+            document.getElementById('loans-kpi-interest').textContent = formatBRL(m.totalInterestExpected);
+            document.getElementById('loans-kpi-total').textContent = formatBRL(m.totalLoansGross);
+            document.getElementById('loans-kpi-paid').textContent = formatBRL(m.paidToday);
+            document.getElementById('loans-kpi-remaining').textContent = formatBRL(m.receivableToday);
+
+            if (m.computedLoans.length < 2) loanMergeMode = false;
+
+            renderLoansByPersonPanel(m);
+
+            document.querySelectorAll('.loan-filter-btn').forEach(btn => {
+                const active = btn.dataset.filter === loanFilter;
+                btn.className = active
+                    ? 'loan-filter-btn px-2.5 py-1 rounded-lg bg-indigo-600 text-white transition'
+                    : 'loan-filter-btn px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition';
+            });
+
+            let filtered = m.computedLoans.filter(l => {
+                if (loanFilter === 'open') return !l.isFuture && l.remainingToday > 0.005;
+                if (loanFilter === 'overdue') return l.status === 'Atrasado';
+                if (loanFilter === 'paid') return l.status === 'Quitado';
+                return true;
+            });
+
+            if (loanSort === 'due') {
+                filtered = [...filtered].sort((a, b) => (a.dueDate || '9999-12-31').localeCompare(b.dueDate || '9999-12-31'));
+            } else if (loanSort === 'remaining') {
+                filtered = [...filtered].sort((a, b) => (b.isFuture ? b.totalDue : b.remainingToday) - (a.isFuture ? a.totalDue : a.remainingToday));
+            } else if (loanSort === 'name') {
+                filtered = [...filtered].sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'pt-BR'));
+            }
+
+            const tbody = document.getElementById('loans-table-body');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="12" class="py-6 text-center text-slate-400 italic">${m.computedLoans.length === 0 ? 'Nenhum empréstimo cadastrado ainda. Use o formulário acima para adicionar.' : 'Nenhum empréstimo encontrado para este filtro.'}</td></tr>`;
+            } else {
+                tbody.innerHTML = filtered.map((loan) => {
+                    const idx = loan.origIdx;
+                    const shownPaid = loan.isFuture ? 0 : loan.paidAsOf;
+                    const shownRemaining = loan.isFuture ? loan.totalDue : loan.remainingToday;
+                    const hasNote = !!(loan.note && String(loan.note).trim());
+                    return `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                        <td class="py-2 px-1.5 font-bold text-slate-900 dark:text-white"><div class="flex items-center gap-1">
+                            ${loanMergeMode ? `<input type="checkbox" class="loan-sel w-3.5 h-3.5 rounded cursor-pointer shrink-0" value="${esc(loan.id)}" onchange="updateMergeBar()" title="Selecionar para unificar">` : ''}
+                            <input type="text" value="${esc(loan.name)}" onchange="updateLoanField(${idx}, 'name', this.value)" class="w-[70px] bg-transparent font-bold text-[11px] focus:outline-none focus:underline"></div>
+                        </td>
+                        <td class="py-2 px-1">
+                            <input type="date" value="${esc(loan.date || '')}" onchange="updateLoanField(${idx}, 'date', this.value)" class="w-[98px] bg-transparent text-[11px] text-slate-500 dark:text-slate-400 focus:outline-none">
+                        </td>
+                        <td class="py-2 px-1 text-right">
+                            <input type="text" inputmode="decimal" autocomplete="off" oninput="maskMoney(this)" onkeydown="currencyKeydown(event)" value="${fmtIn(loan.principal)}" onchange="updateLoanField(${idx}, 'principal', this.value)" class="w-[68px] text-right font-mono text-[11px] bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 px-1 py-0.5 rounded focus:outline-none">
+                        </td>
+                        <td class="py-2 px-1 text-right whitespace-nowrap">
+                            <div class="inline-flex items-center justify-end">
+                                <input type="number" step="0.1" min="0" value="${loan.interestRate}" onchange="updateLoanField(${idx}, 'interestRate', this.value)" class="w-9 text-right font-mono text-[11px] bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 px-0.5 py-0.5 rounded focus:outline-none"><span class="text-slate-400">%</span>
+                            </div>
+                        </td>
+                        <td class="py-2 px-1 text-right font-mono text-[11px] text-slate-500 whitespace-nowrap">${formatBRL(loan.interestAmount)}</td>
+                        <td class="py-2 px-1 text-right">
+                            <input type="text" inputmode="decimal" autocomplete="off" oninput="maskMoney(this)" onkeydown="currencyKeydown(event)" value="${fmtIn(loan.exceptional)}" onchange="updateLoanField(${idx}, 'exceptional', this.value)" class="w-[54px] text-right font-mono text-[11px] bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 px-1 py-0.5 rounded focus:outline-none">
+                        </td>
+                        <td class="py-2 px-1 text-right font-mono font-bold text-slate-800 dark:text-slate-200 whitespace-nowrap">${formatBRL(loan.totalDue)}</td>
+                        <td class="py-2 px-1 text-right font-mono font-semibold text-emerald-500 whitespace-nowrap">${formatBRL(shownPaid)}</td>
+                        <td class="py-2 px-1 text-right font-mono font-bold text-amber-500 whitespace-nowrap">${formatBRL(shownRemaining)}</td>
+                        <td class="py-2 px-1">
+                            <input type="date" value="${esc(loan.dueDate || '')}" onchange="updateLoanField(${idx}, 'dueDate', this.value)" class="w-[98px] bg-transparent text-[11px] text-slate-500 dark:text-slate-400 focus:outline-none">
+                        </td>
+                        <td class="py-2 px-1 text-center">
+                            <span class="inline-block px-1.5 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap ${loan.badgeClass}">${loan.status}</span>
+                        </td>
+                        <td class="py-2 px-1.5 text-right whitespace-nowrap">
+                            <div class="inline-flex items-center gap-0.5">
+                                ${loan.remaining > 0.005 && !loan.isFuture ? `
+                                    <button data-id="${esc(loan.id)}" onclick="openPaymentModal(this.dataset.id)" class="px-1.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-semibold transition" title="Registrar recebimento">+ Receber</button>
+                                    <button data-id="${esc(loan.id)}" onclick="openRenewModal(this.dataset.id)" class="p-1 text-slate-400 hover:text-amber-500 transition" title="Renovar / rolar prazo"><i class="ph-bold ph-arrows-clockwise text-sm"></i></button>
+                                ` : ''}
+                                <button data-id="${esc(loan.id)}" onclick="openNoteModal(this.dataset.id)" class="p-1 ${hasNote ? 'text-indigo-500' : 'text-slate-400 hover:text-indigo-500'} transition" title="${hasNote ? 'Nota: ' + esc(loan.note) : 'Adicionar observação'}"><i class="ph-bold ph-note-pencil text-sm"></i></button>
+                                <button data-id="${esc(loan.id)}" onclick="copyLoanSummary(this.dataset.id)" class="p-1 text-slate-400 hover:text-emerald-500 transition" title="Copiar resumo para cobrança"><i class="ph-bold ph-copy text-sm"></i></button>
+                                <button onclick="deleteLoan(${idx})" class="p-1 text-slate-400 hover:text-rose-500 transition" title="Excluir"><i class="ph-bold ph-trash text-sm"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `; }).join('');
+            }
+
+            const paymentsBox = document.getElementById('loan-payments-history');
+            if (!appState.loanPayments || appState.loanPayments.length === 0) {
+                paymentsBox.innerHTML = `<div class="text-slate-400 italic py-2">Nenhum pagamento de empréstimo registrado ainda.</div>`;
+            } else {
+                paymentsBox.innerHTML = appState.loanPayments.map(p => `
+                    <div class="flex items-center justify-between py-1.5 px-3 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+                        <div>
+                            <span class="font-bold text-slate-800 dark:text-slate-200">${esc(p.loanName)}</span>
+                            <span class="text-slate-400 ml-2">em ${formatDateBR(p.date)}</span>
+                            ${p.date > m.refDate ? '<span class="ml-2 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-sky-500/10 text-sky-500">Após Data Ref.</span>' : ''}
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="font-mono font-bold text-emerald-500">+${formatBRL(p.amount)}</span>
+                            <button data-id="${esc(p.id)}" onclick="deleteLoanPayment(this.dataset.id)" class="text-slate-400 hover:text-rose-500 transition" title="Remover pagamento"><i class="ph-bold ph-trash"></i></button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // =========================================================================
+        // 5. CONCILIAÇÃO E CONTROLE
+        // =========================================================================
+        function previewReconciliationDiff() {
+            const inputVal = document.getElementById('bank-actual-input').value;
+            const previewEl = document.getElementById('reconcile-diff-preview');
+            if (inputVal === '' || isNaN(num(inputVal))) {
+                previewEl.textContent = 'Diferença: R$ 0,00';
+                previewEl.className = 'text-[11px] font-bold text-slate-500';
+                return;
+            }
+            const m = calculateFinancialMetrics();
+            const diff = round2(round2(num(inputVal)) - m.cashToday);
+            previewEl.textContent = `Diferença: ${diff >= 0 ? '+' : ''}${formatBRL(diff)}${Math.abs(diff) > Math.max(100, Math.abs(m.cashToday) * 0.05) ? ' ⚠ grande, confira' : ''}`;
+            previewEl.className = `text-[11px] font-bold ${diff > 0 ? 'text-emerald-500' : diff < 0 ? 'text-rose-500' : 'text-slate-500'}`;
+        }
+
+        function applyBankReconciliation() {
+            const inputEl = document.getElementById('bank-actual-input');
+            const entryType = document.getElementById('reconcile-type-select').value;
+            const rawVal = num(inputEl.value);
+            if (isNaN(rawVal)) { showToast('Digite o saldo atual do aplicativo do banco.', 'error'); return; }
+
+            const m = calculateFinancialMetrics();
+            const bankBalance = round2(rawVal);
+            const prevCash = m.cashToday;
+            const diff = round2(bankBalance - prevCash);
+
+            if (Math.abs(diff) < 0.01) { showToast('O saldo do banco já está exatamente igual ao sistema!', 'info'); return; }
+
+            if (entryType === 'despesa' && diff > 0) { showToast('Despesa esquecida exige saldo do banco MENOR que o do sistema.', 'error'); return; }
+            if (!window.__reconOk) {
+                const warns = [];
+                if (Math.abs(diff) > Math.max(100, Math.abs(prevCash) * 0.05)) warns.push(`A diferença de ${formatBRL(diff)} é grande: confira se não há despesa, empréstimo ou recebimento não lançado.`);
+                if (entryType === 'rendimento' && diff < 0) warns.push('Rendimento negativo é incomum; pode ser uma despesa ou saque esquecido (tipo "Despesa / saque esquecido").');
+                if (warns.length) {
+                    openConfirmModal('Confirmar conciliação', warns.join(' ') + ' Registrar mesmo assim?', () => { window.__reconOk = true; try { applyBankReconciliation(); } finally { window.__reconOk = false; } });
+                    return;
+                }
+            }
+            pushUndoSnapshot();
+            let targetMonth = appState.months.find(item => item.id === m.refMonthId) || appState.months[appState.months.length - 1];
+            if (entryType === 'rendimento') targetMonth.rendimentos = round2(targetMonth.rendimentos + diff);
+            else if (entryType === 'despesa') targetMonth.despesas = round2(targetMonth.despesas + diff);
+            else targetMonth.adicional = round2(targetMonth.adicional + diff);
+            logChange(`Conciliação (${entryType}): ${formatBRL(prevCash)} → ${formatBRL(bankBalance)} em ${targetMonth.label}`);
+
+            appState.yieldHistory.unshift({
+                id: 'conc-' + Date.now(), date: appState.referenceDate, timestamp: formatDateTimeNowBR(),
+                monthId: targetMonth.id, monthLabel: targetMonth.label, entryType, prevBalance: prevCash, newBalance: bankBalance, diff
+            });
+
+            inputEl.value = '';
+            saveState();
+            renderAll();
+            showToast(`${entryType === 'aporte_ajuste' ? 'Ajuste/Aporte' : entryType === 'despesa' ? 'Despesa' : 'Rendimento'} de ${formatBRL(diff)} registrado em ${targetMonth.label}!`);
+        }
+
+        function addDirectYieldEntry(e) {
+            e.preventDefault();
+            const inputEl = document.getElementById('direct-yield-input');
+            const amount = round2(num(inputEl.value));
+            if (isNaN(amount) || amount === 0) { showToast('Informe um valor diferente de zero para o rendimento.', 'error'); return; }
+
+            const m = calculateFinancialMetrics();
+            pushUndoSnapshot();
+            let targetMonth = appState.months.find(item => item.id === m.refMonthId) || appState.months[appState.months.length - 1];
+            targetMonth.rendimentos = round2(targetMonth.rendimentos + amount);
+
+            appState.yieldHistory.unshift({
+                id: 'conc-' + Date.now(), date: appState.referenceDate, timestamp: formatDateTimeNowBR(),
+                monthId: targetMonth.id, monthLabel: targetMonth.label, entryType: 'rendimento',
+                prevBalance: m.cashToday, newBalance: round2(m.cashToday + amount), diff: amount
+            });
+
+            inputEl.value = '';
+            saveState();
+            renderAll();
+            showToast(`Rendimento de ${formatBRL(amount)} lançado em ${targetMonth.label}!`);
+        }
+
+        function handleReferenceDateChange(newDate) {
+            if (!newDate) return;
+            pushUndoSnapshot();
+            appState.referenceDate = newDate;
+            // Data diferente de hoje = modo manual (simulação); igual a hoje = volta ao automático
+            appState.autoReferenceDate = (newDate === getTodayISO());
+            saveState();
+            renderAll();
+            showToast(`Data de referência: ${formatDateBR(newDate)} (${appState.autoReferenceDate ? 'automática' : 'manual'}).`, 'info');
+        }
+
+        function setReferenceToday() {
+            pushUndoSnapshot();
+            appState.autoReferenceDate = true;
+            appState.referenceDate = getTodayISO();
+            saveState();
+            renderAll();
+            showToast('Data de referência voltou a acompanhar o dia atual.', 'info');
+        }
+
+        // Em modo automático, a Data Ref. acompanha o calendário (virada do dia, aba reaberta etc.)
+        function syncReferenceDate() {
+            if (appState.autoReferenceDate && appState.referenceDate !== getTodayISO()) {
+                appState.referenceDate = getTodayISO();
+                saveState({ trackChange: false });
+                renderAll();
+            }
+        }
+
+        function updateInitialBalance(val) {
+            pushUndoSnapshot();
+            logChange(`Saldo inicial: ${formatBRL(appState.initialBalance)} → ${formatBRL(round2(num(val) || 0))}`);
+            appState.initialBalance = round2(num(val) || 0);
+            saveState();
+            renderAll();
+        }
+
+        function updateMonthField(index, field, val) {
+            pushUndoSnapshot();
+            let nv = round2(num(val) || 0);
+            if (field === 'despesas' || field === 'retiradas') nv = -Math.abs(nv);
+            const old = appState.months[index][field];
+            if (old !== nv) logChange(`${appState.months[index].label} · ${field}: ${formatBRL(old)} → ${formatBRL(nv)}`);
+            appState.months[index][field] = nv;
+            saveState();
+            renderAll();
+        }
+
+        function addNewMonthRow() {
+            pushUndoSnapshot();
+            const monthNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+            let nextYear = new Date().getFullYear();
+            let nextMonthNum = new Date().getMonth() + 1;
+
+            if (appState.months.length > 0) {
+                const last = appState.months[appState.months.length - 1].id.split('-');
+                nextYear = parseInt(last[0], 10);
+                nextMonthNum = parseInt(last[1], 10) + 1;
+                if (nextMonthNum > 12) { nextMonthNum = 1; nextYear++; }
+            }
+
+            const id = `${nextYear}-${String(nextMonthNum).padStart(2, '0')}`;
+            const label = `${monthNames[nextMonthNum - 1]}/${nextYear}`;
+            appState.months.push({ id, label, parc1: 0, parc2: 0, adicional: 0, rendimentos: 0, despesas: 0, retiradas: 0 });
+            saveState();
+            renderAll();
+            showToast(`Mês ${label} adicionado.`);
+        }
+
+        function deleteMonthRow(index) {
+            if (appState.months.length <= 1) { showToast('É necessário manter pelo menos 1 mês na tabela.', 'error'); return; }
+            const label = appState.months[index].label;
+            openConfirmModal('Excluir Mês', `Deseja remover ${label} do controle mensal?`, () => {
+                pushUndoSnapshot();
+                logChange(`Mês removido: ${label}`);
+                appState.months.splice(index, 1);
+                saveState();
+                renderAll();
+                showToast(`Mês ${label} removido.`);
+            });
+        }
+
+        // =========================================================================
+        // 6. EMPRÉSTIMOS E EVENTOS FUTUROS
+        // =========================================================================
+        // Máscara de moeda: digite os reais (100 -> 100,00). Tecle vírgula para digitar os centavos.
+        // O ponto de milhar entra automaticamente (1.000,00).
+        function maskCurrencyInput(el) {
+            let raw = el.value;
+            const prev = el.dataset.prev || '';
+
+            // Apagou a vírgula: restaura o valor anterior e deixa o cursor antes dela
+            if (prev.includes(',') && !raw.includes(',') && raw === prev.replace(',', '')) {
+                el.value = prev;
+                const c = prev.indexOf(',');
+                el.setSelectionRange(c, c);
+                return;
+            }
+            // Colou algo como 1234.56 (ponto decimal)
+            if (!raw.includes(',') && /^\d+\.\d{1,2}$/.test(raw)) raw = raw.replace('.', ',');
+
+            const pos = el.selectionStart == null ? raw.length : el.selectionStart;
+            const ci = raw.indexOf(',');
+            const hasComma = ci !== -1;
+            const inDec = hasComma && pos > ci;
+            const digitsBefore = (raw.slice(0, pos).match(/\d/g) || []).length;
+
+            let intDigits = (hasComma ? raw.slice(0, ci) : raw).replace(/\D/g, '');
+            const decDigits = hasComma ? raw.slice(ci + 1).replace(/\D/g, '').slice(0, 2) : '';
+            intDigits = intDigits.replace(/^0+(?=\d)/, '').slice(0, 12);
+
+            if (!intDigits && !decDigits) { el.value = ''; el.dataset.prev = ''; return; }
+            if (!intDigits) intDigits = '0';
+
+            const intFmt = intDigits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            el.value = intFmt + ',' + decDigits.padEnd(2, '0');
+
+            let np = 0;
+            if (inDec) {
+                const decBefore = Math.min((raw.slice(ci + 1, pos).match(/\d/g) || []).length, 2);
+                np = intFmt.length + 1 + decBefore;
+            } else {
+                const target = Math.min(digitsBefore, intDigits.length);
+                let cnt = 0;
+                while (np < intFmt.length && cnt < target) { if (/\d/.test(intFmt[np])) cnt++; np++; }
+            }
+            el.setSelectionRange(np, np);
+            el.dataset.prev = el.value;
+        }
+
+        function currencyKeydown(e) {
+            if (e.key !== ',' && e.key !== '.') return;
+            e.preventDefault();
+            const el = e.target;
+            if (!el.value) { el.value = '0,00'; el.dataset.prev = el.value; el.setSelectionRange(2, 2); return; }
+            const c = el.value.indexOf(',') + 1;
+            el.setSelectionRange(c, c);
+        }
+
+        function parseCurrencyBR(str) {
+            const t = String(str || '').replace(/[^\d,]/g, '').replace(',', '.');
+            const v = parseFloat(t);
+            return isNaN(v) ? 0 : round2(v);
+        }
+
+        function addNewLoan(e) {
+            e.preventDefault();
+            const name = document.getElementById('loan-name').value.trim().toUpperCase();
+            const date = document.getElementById('loan-date').value;
+            const principal = parseCurrencyBR(document.getElementById('loan-principal').value);
+            const interestRate = parseFloat(document.getElementById('loan-interest-rate').value) || 0;
+            const dueDate = document.getElementById('loan-due-date').value;
+            const note = (document.getElementById('loan-note')?.value || '').trim();
+
+            if (!name) return;
+            if (principal < 0 || interestRate < 0) { showToast('Valor e juros não podem ser negativos.', 'error'); return; }
+            if (date && dueDate && dueDate < date) { showToast('O vencimento não pode ser anterior à data do empréstimo.', 'error'); return; }
+
+            pushUndoSnapshot();
+            appState.loans.push({ id: 'loan-' + Date.now(), name, date, principal, interestRate, exceptional: 0, paid: 0, dueDate, note });
+
+            e.target.reset();
+            document.getElementById('loan-interest-rate').value = '';
+            saveState();
+            renderAll();
+            const future = date && date > (appState.referenceDate || getTodayISO());
+            showToast(future ? `Empréstimo de ${name} agendado: só sai do caixa em ${formatDateBR(date)}.` : `Empréstimo para ${name} registrado!`);
+        }
+
+        function updateLoanField(index, field, value) {
+            const loan = appState.loans[index];
+            const numeric = ['principal', 'interestRate', 'exceptional'].includes(field);
+            const next = numeric ? (field === 'interestRate' ? (num(value) || 0) : round2(num(value) || 0)) : value;
+
+            if (numeric) {
+                if ((field === 'principal' || field === 'interestRate') && next < 0) {
+                    showToast('Valor não pode ser negativo.', 'error'); renderAll(); return;
+                }
+                // Não permite reduzir o total devido abaixo do que já foi recebido
+                const t = { ...loan, [field]: next };
+                const due = round2(t.principal + t.principal * (t.interestRate / 100) + (t.exceptional || 0));
+                if (round2(loan.paid || 0) > due + 0.005) {
+                    showToast(`Total devido (${formatBRL(due)}) ficaria menor que o já recebido (${formatBRL(loan.paid)}). Remova pagamentos antes.`, 'error');
+                    renderAll(); return;
+                }
+            }
+            if (field === 'date' && next) {
+                if (loan.dueDate && loan.dueDate < next) {
+                    showToast('A data do empréstimo não pode ser posterior ao vencimento.', 'error'); renderAll(); return;
+                }
+                const early = (appState.loanPayments || []).some(p => p.loanId === loan.id && p.date < next);
+                if (early) { showToast('Há pagamentos anteriores a essa data. Ajuste ou remova-os primeiro.', 'error'); renderAll(); return; }
+            }
+            if (field === 'dueDate' && next && loan.date && next < loan.date) {
+                showToast('O vencimento não pode ser anterior à data do empréstimo.', 'error'); renderAll(); return;
+            }
+
+            pushUndoSnapshot();
+            if (loan[field] !== next) {
+                const fm = v => numeric ? (field === 'interestRate' ? v + '%' : formatBRL(v)) : (v || '—');
+                logChange(`Empréstimo ${loan.name} · ${field}: ${fm(loan[field])} → ${fm(next)}`);
+            }
+            loan[field] = next;
+            saveState();
+            renderAll();
+        }
+
+        function deleteLoan(index) {
+            const loan = appState.loans[index];
+            openConfirmModal('Excluir Empréstimo', `Deseja excluir o registro de ${loan.name} e seus pagamentos?`, () => {
+                pushUndoSnapshot();
+                appState.loanPayments = (appState.loanPayments || []).filter(p => p.loanId !== loan.id);
+                logChange(`Empréstimo excluído: ${loan.name} (${formatBRL(loan.principal)}, ${formatDateBR(loan.date)})`);
+                appState.loans.splice(index, 1);
+                saveState();
+                renderAll();
+                showToast(`Registro de ${loan.name} excluído.`);
+            });
+        }
+
+        function openPaymentModal(loanId) {
+            const m = calculateFinancialMetrics();
+            const loan = m.computedLoans.find(l => l.id === loanId);
+            if (!loan) return;
+            if (loan.isFuture) { showToast('Este empréstimo ainda não ocorreu na data de referência.', 'error'); return; }
+
+            document.getElementById('payment-loan-id').value = loan.id;
+            document.getElementById('payment-modal-subtitle').textContent = `Devedor: ${loan.name}`;
+            document.getElementById('payment-modal-total').textContent = formatBRL(loan.totalDue);
+            document.getElementById('payment-modal-paid').textContent = formatBRL(loan.paid);
+            document.getElementById('payment-modal-remaining').textContent = formatBRL(loan.remaining);
+            const amountEl = document.getElementById('payment-amount');
+            amountEl.value = fmtIn(loan.remaining);
+            amountEl.max = loan.remaining.toFixed(2);
+            amountEl.dataset.remaining = fmtIn(loan.remaining);
+            const dateEl = document.getElementById('payment-date');
+            dateEl.value = m.refDate;
+            dateEl.min = loan.date || '';
+
+            const modal = document.getElementById('payment-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePaymentModal() {
+            const modal = document.getElementById('payment-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function fillFullLoanRemaining() {
+            const input = document.getElementById('payment-amount');
+            input.value = input.dataset.remaining || '';
+        }
+
+        function submitLoanPayment(e) {
+            e.preventDefault();
+            const loanId = document.getElementById('payment-loan-id').value;
+            const amount = round2(num(document.getElementById('payment-amount').value) || 0);
+            const date = document.getElementById('payment-date').value || appState.referenceDate || getTodayISO();
+            const loan = appState.loans.find(l => l.id === loanId);
+            if (!loan || amount <= 0) return;
+
+            const cl = calculateFinancialMetrics().computedLoans.find(l => l.id === loanId);
+            if (amount > cl.remaining + 0.005) {
+                showToast(`Valor acima do saldo devedor (${formatBRL(cl.remaining)}). Não é possível receber mais do que o devido.`, 'error');
+                return;
+            }
+            if (loan.date && date < loan.date) {
+                showToast(`A data do recebimento não pode ser anterior ao empréstimo (${formatDateBR(loan.date)}).`, 'error');
+                return;
+            }
+
+            pushUndoSnapshot();
+            appState.loanPayments = appState.loanPayments || [];
+            appState.loanPayments.unshift({ id: 'pay-' + Date.now(), loanId: loan.id, loanName: loan.name, date, amount });
+            loan.paid = round2(appState.loanPayments.filter(p => p.loanId === loan.id).reduce((a, p) => a + round2(p.amount), 0));
+
+            logChange(`Recebimento de ${formatBRL(amount)} (${loan.name}) em ${formatDateBR(date)}`);
+            closePaymentModal();
+            saveState();
+            renderAll();
+            showToast(`Recebimento de ${formatBRL(amount)} (${loan.name}) registrado em ${formatDateBR(date)}!`);
+        }
+
+        function deleteLoanPayment(paymentId) {
+            openConfirmModal('Remover Pagamento', 'Deseja excluir este pagamento do histórico?', () => {
+                pushUndoSnapshot();
+                const target = (appState.loanPayments || []).find(p => p.id === paymentId);
+                appState.loanPayments = (appState.loanPayments || []).filter(p => p.id !== paymentId);
+                if (target) {
+                    const loan = appState.loans.find(l => l.id === target.loanId);
+                    if (loan) loan.paid = round2(appState.loanPayments.filter(p => p.loanId === loan.id).reduce((a, p) => a + round2(p.amount), 0));
+                }
+                saveState();
+                renderAll();
+                showToast('Pagamento removido.', 'info');
+            });
+        }
+
+        function toggleFutureEvent(id) {
+            pushUndoSnapshot();
+            const evt = appState.futureEvents.find(e => e.id === id);
+            if (evt) { evt.active = !evt.active; saveState(); renderAll(); }
+        }
+
+        function addFutureEvent(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-event-name').value.trim();
+            const amount = round2(num(document.getElementById('new-event-amount').value) || 0);
+            if (!name || amount === 0) return;
+            pushUndoSnapshot();
+            appState.futureEvents.push({ id: 'evt-' + Date.now(), name, amount, active: true });
+            e.target.reset();
+            saveState();
+            renderAll();
+            showToast(`Evento futuro "${name}" incluído!`);
+        }
+
+        function deleteFutureEvent(id) {
+            pushUndoSnapshot();
+            appState.futureEvents = appState.futureEvents.filter(e => e.id !== id);
+            saveState();
+            renderAll();
+        }
+
+        // =========================================================================
+        // 7. GRÁFICOS
+        // =========================================================================
+        function renderCharts(m) {
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#cbd5e1' : '#334155';
+            const gridColor = isDark ? 'rgba(148, 163, 184, 0.1)' : 'rgba(148, 163, 184, 0.2)';
+
+            const ctx1 = document.getElementById('chart-monthly-evolution').getContext('2d');
+            if (charts.evolution) charts.evolution.destroy();
+            charts.evolution = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: m.computedMonths.map(x => x.label),
+                    datasets: [
+                        { type: 'line', label: 'Saldo Acumulado', data: m.computedMonths.map(x => x.accumulated), borderColor: '#6366f1', backgroundColor: '#6366f1', borderWidth: 3, tension: 0.3, yAxisID: 'y' },
+                        { label: 'Entradas + Rendimentos', data: m.computedMonths.map(x => x.totalIn), backgroundColor: 'rgba(16, 185, 129, 0.75)', borderRadius: 6 },
+                        { label: 'Despesas + Retiradas', data: m.computedMonths.map(x => x.totalOut), backgroundColor: 'rgba(244, 63, 94, 0.75)', borderRadius: 6 }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: textColor, font: { size: 11 } } },
+                        tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${formatBRL(ctx.parsed.y)}` } }
+                    },
+                    scales: {
+                        x: { ticks: { color: textColor, font: { size: 10 } }, grid: { display: false } },
+                        y: { ticks: { color: textColor, font: { size: 10 }, callback: (v) => formatBRL(v) }, grid: { color: gridColor } }
+                    }
+                }
+            });
+
+            const ctx2 = document.getElementById('chart-composition').getContext('2d');
+            if (charts.composition) charts.composition.destroy();
+            charts.composition = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Caixa Líquido Hoje', 'Empréstimos a Receber', 'Projeções Extras Ativas'],
+                    datasets: [{
+                        data: [Math.max(0, m.cashToday), Math.max(0, m.receivableToday), Math.max(0, m.activeFutureEventsTotal)],
+                        backgroundColor: ['#4f46e5', '#f59e0b', '#10b981'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, cutout: '65%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: textColor, padding: 16 } },
+                        tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${formatBRL(ctx.parsed)}` } }
+                    }
+                }
+            });
+
+            const ctx3 = document.getElementById('chart-loans').getContext('2d');
+            if (charts.loans) charts.loans.destroy();
+            const activeLoans = m.computedLoans.filter(l => l.totalDue > 0);
+            charts.loans = new Chart(ctx3, {
+                type: 'bar',
+                data: {
+                    labels: activeLoans.map(l => l.name),
+                    datasets: [
+                        { label: 'Já Recebido (R$)', data: activeLoans.map(l => l.paid), backgroundColor: '#10b981', borderRadius: 6 },
+                        { label: 'Saldo Pendente (R$)', data: activeLoans.map(l => l.remaining), backgroundColor: '#f59e0b', borderRadius: 6 }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: textColor } },
+                        tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${formatBRL(ctx.parsed.y)}` } }
+                    },
+                    scales: {
+                        x: { stacked: true, ticks: { color: textColor }, grid: { display: false } },
+                        y: { stacked: true, ticks: { color: textColor, callback: (v) => formatBRL(v) }, grid: { color: gridColor } }
+                    }
+                }
+            });
+        }
+
+        // =========================================================================
+        // 8. NAVEGAÇÃO, TEMA E EXPORTAÇÃO COMPLETA
+        // =========================================================================
+        function switchTab(tabName) {
+            if (tabName !== 'emprestimos' && loanMergeMode) {
+                loanMergeMode = false;
+                renderAll();
+            }
+            document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = 'tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition whitespace-nowrap';
+            });
+            document.getElementById(`tab-btn-${tabName}`).className = 'tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition whitespace-nowrap bg-indigo-600 text-white shadow-sm';
+            try { localStorage.setItem(TAB_KEY, tabName); } catch (e) {}
+            if (tabName === 'graficos') renderCharts(calculateFinancialMetrics());
+        }
+
+        function exportXLSX() {
+            if (typeof XLSX === 'undefined') { showToast('Biblioteca XLSX não carregada. Use a exportação CSV ou JSON.', 'error'); return; }
+            try {
+                const m = calculateFinancialMetrics();
+                const wb = XLSX.utils.book_new();
+                const add = (rows, name) => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), name);
+
+                add([
+                    ['Indicador', 'Valor (R$)'],
+                    ['Data de Referencia', appState.referenceDate],
+                    ['Saldo Inicial Base', appState.initialBalance],
+                    ['Acumulado Reserva ate Data Ref.', m.accUpToRef],
+                    ['Capital Emprestado (ate Data Ref.)', m.principalOutToday],
+                    ['Recebido de Emprestimos (ate Data Ref.)', m.paidToday],
+                    ['Caixa Liquido Hoje', m.cashToday],
+                    ['Saldo a Receber (Emprestimos)', m.receivableToday],
+                    ['Patrimonio Atual Real', m.netWorthToday],
+                    ['Lancamentos Futuros na Tabela Mensal', m.futureMonthsNet],
+                    ['Juros de Emprestimos Futuros', m.futureLoansGain],
+                    ['Projecoes Extras Ativas', m.activeFutureEventsTotal],
+                    ['Projecao Futura Total', m.projectedTotal]
+                ], 'PAINEL');
+
+                const controle = [['Mes/Ano', '1a Parc', '2a Parc', 'Adicional', 'Rendimentos', 'Despesas', 'Retiradas', 'Saldo Mes', 'Acumulado']];
+                m.computedMonths.forEach(r => controle.push([r.label, r.parc1, r.parc2, r.adicional, r.rendimentos, r.despesas, r.retiradas, r.monthBalance, r.accumulated]));
+                add(controle, 'CONTROLE');
+
+                const loans = [['Devedor', 'Data', 'Emprestado', 'Juros %', 'Juros R$', 'Excepcional', 'Total Devido', 'Recebido', 'Saldo', 'Vencimento', 'Situacao']];
+                m.computedLoans.forEach(l => loans.push([l.name, l.date, l.principal, l.interestRate, l.interestAmount, l.exceptional, l.totalDue, l.paid, l.remaining, l.dueDate, l.status]));
+                add(loans, 'EMPRESTIMOS');
+
+                const pays = [['Devedor', 'Data do Recebimento', 'Valor Recebido', 'ID Emprestimo']];
+                (appState.loanPayments || []).forEach(p => pays.push([p.loanName, p.date, p.amount, p.loanId]));
+                add(pays, 'PAGAMENTOS');
+
+                const evts = [['Evento', 'Valor', 'Ativo']];
+                (appState.futureEvents || []).forEach(ev => evts.push([ev.name, ev.amount, ev.active ? 'Sim' : 'Nao']));
+                add(evts, 'EVENTOS_FUTUROS');
+
+                const hist = [['Registro', 'Data Ref', 'Mes', 'Tipo', 'Saldo Anterior', 'Saldo Novo', 'Diferenca']];
+                (appState.yieldHistory || []).forEach(h => hist.push([h.timestamp || '', h.date || '', h.monthLabel || '', h.entryType || 'rendimento', h.prevBalance || 0, h.newBalance || 0, h.diff || 0]));
+                add(hist, 'HISTORICO_CAIXA');
+
+                XLSX.writeFile(wb, `controle_financeiro_${appState.referenceDate}.xlsx`);
+                markBackupDone();
+                showToast('Planilha Excel (.xlsx) exportada com sucesso!');
+            } catch (err) {
+                console.error(err);
+                showToast('Erro ao gerar arquivo .xlsx.', 'error');
+            }
+        }
+
+        function downloadBlob(content, type, filename) {
+            const blob = new Blob([content], { type });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function exportJSON() {
+            downloadBlob(JSON.stringify(appState, null, 2), 'application/json', `backup_financas_pro_${appState.referenceDate}.json`);
+            markBackupDone();
+            showToast('Backup JSON integral exportado com sucesso!');
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!Array.isArray(imported.months) || !Array.isArray(imported.loans)) throw new Error('Formato inválido');
+                    createAutoSnapshot(true);
+                    pushUndoSnapshot();
+                    appState = normalizeState({ ...createZeroData(), ...imported });
+                    window.appState = appState;
+                    saveState();
+                    renderAll();
+                    showToast('Backup importado com sucesso!');
+                } catch (err) {
+                    showToast('Arquivo JSON inválido ou corrompido.', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function exportCSV() {
+            const m = calculateFinancialMetrics();
+            const c = v => String(v ?? '').replace(/;/g, ',').replace(/[\r\n]+/g, ' ');
+            const n = v => (Number(v) || 0).toFixed(2);
+            let csv = '\uFEFF';
+
+            csv += 'RESUMO\nIndicador;Valor\n';
+            csv += `Data de Referencia;${c(appState.referenceDate)}\nCaixa Liquido Hoje;${n(m.cashToday)}\nSaldo a Receber;${n(m.receivableToday)}\nPatrimonio Atual;${n(m.netWorthToday)}\nJuros de Emprestimos Futuros;${n(m.futureLoansGain)}\nProjecoes Extras Ativas;${n(m.activeFutureEventsTotal)}\nProjecao Futura Total;${n(m.projectedTotal)}\n`;
+
+            csv += '\nCONTROLE MENSAL\nMes/Ano;1a Parc;2a Parc;Adicional;Rendimentos;Despesas;Retiradas;Saldo Mes;Acumulado\n';
+            m.computedMonths.forEach(r => {
+                csv += `${c(r.label)};${n(r.parc1)};${n(r.parc2)};${n(r.adicional)};${n(r.rendimentos)};${n(r.despesas)};${n(r.retiradas)};${n(r.monthBalance)};${n(r.accumulated)}\n`;
+            });
+
+            csv += '\nEMPRESTIMOS\nDevedor;Data;Emprestado;Juros %;Juros R$;Excepcional;Total Devido;Recebido;Saldo;Vencimento;Situacao\n';
+            m.computedLoans.forEach(l => {
+                csv += `${c(l.name)};${c(l.date)};${n(l.principal)};${l.interestRate};${n(l.interestAmount)};${n(l.exceptional)};${n(l.totalDue)};${n(l.paid)};${n(l.remaining)};${c(l.dueDate)};${l.status}\n`;
+            });
+
+            csv += '\nPAGAMENTOS RECEBIDOS\nDevedor;Data;Valor\n';
+            (appState.loanPayments || []).forEach(p => { csv += `${c(p.loanName)};${c(p.date)};${n(p.amount)}\n`; });
+
+            csv += '\nEVENTOS FUTUROS\nEvento;Valor;Ativo\n';
+            (appState.futureEvents || []).forEach(ev => { csv += `${c(ev.name)};${n(ev.amount)};${ev.active ? 'Sim' : 'Nao'}\n`; });
+
+            csv += '\nHISTORICO DE CAIXA\nRegistro;Data Ref;Mes;Tipo;Saldo Anterior;Saldo Novo;Diferenca\n';
+            (appState.yieldHistory || []).forEach(h => {
+                csv += `${c(h.timestamp)};${c(h.date)};${c(h.monthLabel)};${c(h.entryType)};${n(h.prevBalance)};${n(h.newBalance)};${n(h.diff)}\n`;
+            });
+
+            downloadBlob(csv, 'text/csv;charset=utf-8;', `relatorio_financeiro_${appState.referenceDate}.csv`);
+            markBackupDone();
+            showToast('Planilha CSV exportada!');
+        }
+
+        function confirmResetZero() {
+            openConfirmModal(
+                'Zerar Todos os Dados',
+                'Isso apagará todos os valores, empréstimos e históricos atuais. Uma cópia de segurança automática será mantida em "Backups". Deseja continuar?',
+                () => {
+                    createAutoSnapshot(true);
+                    pushUndoSnapshot();
+                    appState = createZeroData();
+                    window.appState = appState;
+                    saveState({ trackChange: false });
+                    renderAll();
+                    showToast('Sistema zerado e pronto para preenchimento manual!', 'info');
+                }
+            );
+        }
+
+        function syncThemeIcon() {
+            const icon = document.getElementById('theme-icon');
+            if (!icon) return;
+            icon.className = document.documentElement.classList.contains('dark')
+                ? 'ph-bold ph-sun text-base'
+                : 'ph-bold ph-moon text-base';
+        }
+
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            const html = document.documentElement;
+            const isDark = html.classList.toggle('dark');
+            try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
+            syncThemeIcon();
+            if (!document.getElementById('view-graficos').classList.contains('hidden')) {
+                renderCharts(calculateFinancialMetrics());
+            }
+        });
+
+        // =========================================================================
+        // 9. BACKUPS AUTOMÁTICOS E RESTAURAÇÃO
+        //    (a) cópias rotativas no navegador  (b) arquivo no disco (File System Access)
+        //    (c) armazenamento persistente      (d) lembrete por tempo/alterações
+        // =========================================================================
+        const BACKUPS_KEY = 'financas_pro_backups_v1';
+        const MAX_BACKUPS = 7;
+        const SNAPSHOT_MIN_INTERVAL = 10 * 60 * 1000;
+        let backupFileHandle = null;
+        let fileStatus = 'none'; // none | ok | needs-permission | error
+        let lastFileBackup = '';
+        let fileSyncReady = false;
+        let fileWriteTimer = null;
+
+        function getBackups() {
+            try { return JSON.parse(localStorage.getItem(BACKUPS_KEY) || '[]'); } catch (e) { return []; }
+        }
+
+        function createAutoSnapshot(force = false) {
+            try {
+                const list = getBackups();
+                if (!force && list[0] && Date.now() - list[0].ts < SNAPSHOT_MIN_INTERVAL) return;
+                list.unshift({ ts: Date.now(), label: formatDateTimeNowBR(), data: JSON.stringify(appState) });
+                while (list.length > MAX_BACKUPS) list.pop();
+                localStorage.setItem(BACKUPS_KEY, JSON.stringify(list));
+            } catch (err) { console.warn('Falha ao criar cópia automática:', err); }
+        }
+
+        function afterSaveHooks() {
+            createAutoSnapshot(false);
+            scheduleFileBackup();
+        }
+
+        // --- IndexedDB (guarda o "ponteiro" do arquivo vinculado) ---
+        function idbOpen() {
+            return new Promise((res, rej) => {
+                const r = indexedDB.open('financas_pro_meta', 1);
+                r.onupgradeneeded = () => r.result.createObjectStore('kv');
+                r.onsuccess = () => res(r.result);
+                r.onerror = () => rej(r.error);
+            });
+        }
+        async function idbGet(k) {
+            const db = await idbOpen();
+            return new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+        }
+        async function idbSet(k, v) {
+            const db = await idbOpen();
+            return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); });
+        }
+        async function idbDel(k) {
+            const db = await idbOpen();
+            return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').delete(k); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); });
+        }
+
+        // --- Arquivo de backup automático ---
+        async function writeBackupFile() {
+            if (!backupFileHandle || !fileSyncReady) return false;
+            try {
+                const perm = await backupFileHandle.queryPermission({ mode: 'readwrite' });
+                if (perm !== 'granted') { fileStatus = 'needs-permission'; updateBackupStatusUI(); return false; }
+                appState.changesSinceBackup = 0;
+                appState.lastBackupAt = Date.now();
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+                const w = await backupFileHandle.createWritable();
+                await w.write(JSON.stringify(appState, null, 2));
+                await w.close();
+                fileStatus = 'ok';
+                lastFileBackup = formatDateTimeNowBR();
+                updateBackupStatusUI();
+                return true;
+            } catch (err) {
+                console.warn('Falha ao gravar arquivo de backup:', err);
+                fileStatus = 'error';
+                updateBackupStatusUI();
+                return false;
+            }
+        }
+
+        function scheduleFileBackup() {
+            if (!backupFileHandle || !fileSyncReady) return;
+            clearTimeout(fileWriteTimer);
+            fileWriteTimer = setTimeout(writeBackupFile, 1500);
+        }
+
+        async function linkBackupFile() {
+            if (!window.showSaveFilePicker) { showToast('Este navegador não grava arquivos automaticamente. Use Chrome/Edge ou exporte o JSON.', 'info'); return; }
+            try {
+                const h = await window.showSaveFilePicker({
+                    suggestedName: 'financaspro_backup_automatico.json',
+                    types: [{ description: 'Backup JSON', accept: { 'application/json': ['.json'] } }]
+                });
+                backupFileHandle = h;
+                fileSyncReady = true;
+                await idbSet('backupHandle', h);
+                await writeBackupFile();
+                showToast(`Arquivo "${h.name}" vinculado. Backup automático ativo!`);
+            } catch (err) {
+                if (err && err.name !== 'AbortError') showToast('Não foi possível vincular o arquivo.', 'error');
+            }
+            updateBackupStatusUI();
+            renderBackupModal();
+        }
+
+        async function reauthorizeBackupFile() {
+            if (!backupFileHandle) return;
+            try {
+                const perm = await backupFileHandle.requestPermission({ mode: 'readwrite' });
+                if (perm === 'granted') { fileSyncReady = true; await writeBackupFile(); showToast('Backup automático reativado.'); }
+            } catch (err) { showToast('Permissão negada.', 'error'); }
+            renderBackupModal();
+        }
+
+        async function unlinkBackupFile() {
+            backupFileHandle = null; fileStatus = 'none'; fileSyncReady = false;
+            try { await idbDel('backupHandle'); } catch (e) {}
+            updateBackupStatusUI();
+            renderBackupModal();
+            showToast('Arquivo desvinculado.', 'info');
+        }
+
+        function updateBackupStatusUI() {
+            window.__fileBackupActive = (fileStatus === 'ok');
+            const badge = document.getElementById('sync-status-badge');
+            if (badge) {
+                const base = 'text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border ';
+                if (fileStatus === 'ok') {
+                    badge.textContent = 'Salvo + Arquivo';
+                    badge.className = base + 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20';
+                } else if (fileStatus === 'needs-permission' || fileStatus === 'error') {
+                    badge.textContent = 'Reativar Backup';
+                    badge.className = base + 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30';
+                } else {
+                    badge.textContent = 'Salvo Localmente';
+                    badge.className = base + 'bg-slate-500/10 text-slate-600 dark:text-slate-300 border-slate-500/20';
+                }
+            }
+            updateBackupReminderBanner();
+        }
+
+        // --- Modal ---
+        function openBackupModal() {
+            renderBackupModal();
+            const modal = document.getElementById('backup-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeBackupModal() {
+            const modal = document.getElementById('backup-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderBackupModal() {
+            const st = document.getElementById('backup-file-status');
+            const btn = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition ';
+            if (!window.showSaveFilePicker) {
+                st.innerHTML = `<span class="text-slate-500 dark:text-slate-400">Seu navegador não permite gravar arquivo automaticamente (use Chrome ou Edge no computador). Exporte o JSON regularmente.</span>`;
+            } else if (!backupFileHandle) {
+                st.innerHTML = `<div class="text-slate-500 dark:text-slate-400">Nenhum arquivo vinculado.</div>
+                    <button onclick="linkBackupFile()" class="${btn}bg-indigo-600 hover:bg-indigo-700 text-white">Escolher onde salvar o backup</button>`;
+            } else {
+                const label = fileStatus === 'ok' ? `<span class="text-emerald-500 font-semibold">Ativo</span>${lastFileBackup ? ' · último: ' + esc(lastFileBackup) : ''}`
+                    : fileStatus === 'needs-permission' ? '<span class="text-amber-500 font-semibold">Aguardando sua autorização</span>'
+                    : '<span class="text-rose-500 font-semibold">Erro ao gravar</span>';
+                st.innerHTML = `<div>Arquivo: <strong>${esc(backupFileHandle.name)}</strong> — ${label}</div>
+                    <div class="flex flex-wrap gap-2">
+                        ${fileStatus !== 'ok' ? `<button onclick="reauthorizeBackupFile()" class="${btn}bg-amber-500 hover:bg-amber-600 text-white">Reativar</button>` : `<button onclick="writeBackupFile().then(()=>renderBackupModal())" class="${btn}bg-emerald-600 hover:bg-emerald-700 text-white">Gravar agora</button>`}
+                        <button onclick="linkBackupFile()" class="${btn}bg-slate-200 dark:bg-slate-700 hover:opacity-90">Trocar arquivo</button>
+                        <button onclick="unlinkBackupFile()" class="${btn}bg-slate-200 dark:bg-slate-700 hover:opacity-90">Desvincular</button>
+                    </div>`;
+            }
+
+            const list = getBackups();
+            const box = document.getElementById('backup-snapshots-list');
+            box.innerHTML = list.length === 0
+                ? `<div class="text-slate-400 italic">Nenhuma cópia ainda. Elas são criadas automaticamente enquanto você usa o sistema.</div>`
+                : list.map((b, i) => `
+                    <div class="flex items-center justify-between py-1.5 px-3 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+                        <span class="text-slate-600 dark:text-slate-300">${esc(b.label)}</span>
+                        <button onclick="restoreSnapshot(${i})" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition">Restaurar</button>
+                    </div>`).join('');
+        }
+
+        function restoreSnapshot(i) {
+            const b = getBackups()[i];
+            if (!b) return;
+            openConfirmModal('Restaurar Cópia', `Substituir os dados atuais pela cópia de ${b.label}? Os dados atuais serão guardados como nova cópia antes.`, () => {
+                try {
+                    const restored = normalizeState({ ...createZeroData(), ...JSON.parse(b.data) });
+                    createAutoSnapshot(true);
+                    pushUndoSnapshot();
+                    appState = restored;
+                    window.appState = appState;
+                    saveState({ trackChange: false });
+                    renderAll();
+                    closeBackupModal();
+                    showToast('Cópia restaurada com sucesso!');
+                } catch (err) { showToast('Cópia corrompida.', 'error'); }
+            });
+        }
+
+        async function initBackupSystem() {
+            try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) {}
+            try {
+                if (window.showSaveFilePicker) {
+                    const h = await idbGet('backupHandle');
+                    if (h) {
+                        backupFileHandle = h;
+                        const perm = await h.queryPermission({ mode: 'readwrite' });
+                        if (perm === 'granted') {
+                            // Se os dados locais sumiram mas o arquivo existe, oferece restaurar em vez de sobrescrever
+                            if (!window.__loadedFromStorage) {
+                                try {
+                                    const text = await (await h.getFile()).text();
+                                    const fromFile = JSON.parse(text);
+                                    if (Array.isArray(fromFile.months) && Array.isArray(fromFile.loans)) {
+                                        openConfirmModal('Restaurar do Arquivo de Backup', `Os dados do navegador estão vazios, mas o arquivo "${h.name}" tem um backup. Restaurar agora?`, () => {
+                                            appState = normalizeState({ ...createZeroData(), ...fromFile });
+                                            window.appState = appState;
+                                            saveState({ trackChange: false });
+                                            renderAll();
+                                            fileSyncReady = true;
+                                            writeBackupFile();
+                                            showToast('Dados restaurados do arquivo de backup!');
+                                        });
+                                        fileStatus = 'needs-permission';
+                                        return;
+                                    }
+                                } catch (e) {}
+                            }
+                            fileSyncReady = true;
+                            await writeBackupFile();
+                        } else {
+                            fileStatus = 'needs-permission';
+                        }
+                    }
+                }
+            } catch (err) { console.warn(err); }
+            finally { updateBackupStatusUI(); }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            syncThemeIcon();
+            syncPrivacyIcon();
+            renderAll();
+            try {
+                const lastTab = localStorage.getItem(TAB_KEY);
+                if (lastTab && document.getElementById(`view-${lastTab}`)) switchTab(lastTab);
+            } catch (e) {}
+            initBackupSystem();
+            setInterval(syncReferenceDate, 60000);
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) syncReferenceDate(); });
+            window.addEventListener('focus', syncReferenceDate);
+
+            // Sincronização entre abas abertas
+            window.addEventListener('storage', (e) => {
+                if (e.key === STORAGE_KEY && e.newValue) {
+                    appState = loadState();
+                    window.appState = appState;
+                    renderAll();
+                    showToast('Dados sincronizados com outra aba aberta.', 'info');
+                }
+            });
+
+            // Atalhos: Esc fecha modais | Ctrl+Z desfaz última ação fora de campos de texto
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    if (!document.getElementById('confirm-modal').classList.contains('hidden')) closeConfirmModal();
+                    else if (!document.getElementById('payment-modal').classList.contains('hidden')) closePaymentModal();
+                    else if (!document.getElementById('backup-modal').classList.contains('hidden')) closeBackupModal();
+                    else if (!document.getElementById('note-modal').classList.contains('hidden')) closeNoteModal();
+                    else if (!document.getElementById('renew-modal').classList.contains('hidden')) closeRenewModal();
+                    return;
+                }
+                if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+                    const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+                    if (tag !== 'input' && tag !== 'textarea' && tag !== 'select' && undoStack.length > 0) {
+                        e.preventDefault();
+                        undoLastAction();
+                    }
+                }
+            });
+            [
+                ['confirm-modal', closeConfirmModal],
+                ['payment-modal', closePaymentModal],
+                ['backup-modal', closeBackupModal],
+                ['note-modal', closeNoteModal],
+                ['renew-modal', closeRenewModal]
+            ].forEach(([id, fn]) => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('click', (e) => { if (e.target === e.currentTarget) fn(); });
+            });
+        });
+    
+        // ===== Ajustes: máscara com sinal, alertas, histórico =====
+        function num(v) {
+            v = String(v == null ? '' : v).trim();
+            if (v.includes(',')) { const r = parseCurrencyBR(v); return v.startsWith('-') ? -r : r; }
+            return parseFloat(v);
+        }
+        function fmtIn(v) {
+            v = Number(v) || 0;
+            return (v < 0 ? '-' : '') + Math.abs(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+        function maskMoney(el) {
+            if (el.value.trim() === '-') { el.dataset.prev = '-'; return; }
+            const neg = el.value.trim().startsWith('-');
+            if (neg) {
+                const p = Math.max(0, (el.selectionStart || 1) - 1);
+                el.value = el.value.replace('-', '');
+                if (el.dataset.prev && el.dataset.prev.startsWith('-')) {
+                    el.dataset.prev = el.dataset.prev.slice(1);
+                }
+                el.setSelectionRange(p, p);
+            }
+            maskCurrencyInput(el);
+            if (neg && el.value) {
+                const p = (el.selectionStart || 0) + 1;
+                el.value = '-' + el.value;
+                el.setSelectionRange(p, p);
+                el.dataset.prev = el.value;
+            }
+        }
+        function logChange(text) {
+            appState.auditLog = appState.auditLog || [];
+            appState.auditLog.unshift({ ts: formatDateTimeNowBR(), text });
+            if (appState.auditLog.length > 300) appState.auditLog.length = 300;
+        }
+        function renderAuditLog() {
+            const el = document.getElementById('audit-log-list');
+            if (!el) return;
+            const q = (document.getElementById('audit-log-search')?.value || '').trim().toLowerCase();
+            const l = (appState.auditLog || []).filter(x => !q || String(x.text || '').toLowerCase().includes(q) || String(x.ts || '').toLowerCase().includes(q));
+            el.innerHTML = l.length ? l.map(x => `<div class="flex justify-between gap-3 py-1 px-2 rounded-lg bg-slate-50 dark:bg-slate-800/50"><span>${esc(x.text)}</span><span class="text-slate-400 shrink-0">${esc(x.ts)}</span></div>`).join('')
+                : `<div class="text-slate-400 italic">${q ? 'Nenhuma alteração encontrada para essa busca.' : 'Nenhuma alteração registrada ainda.'}</div>`;
+        }
+        function renderDueAlerts(m) {
+            const el = document.getElementById('due-alerts');
+            if (!el) return;
+            if (document.activeElement && (document.activeElement.id || '').startsWith('due-')) return;
+            const day = d => new Date(d + 'T00:00:00');
+            const items = m.computedLoans
+                .filter(l => !l.isFuture && l.remainingToday > 0.005 && l.dueDate)
+                .map(l => ({ l, d: Math.round((day(l.dueDate) - day(m.refDate)) / 864e5) }))
+                .filter(x => x.d <= 7).sort((a, b) => a.d - b.d);
+            if (!items.length) { el.innerHTML = ''; return; }
+            const tag = d => d < 0 ? ['Atrasado há ' + (-d) + ' dia(s)', 'bg-rose-500/10 text-rose-500 border-rose-500/30']
+                : d === 0 ? ['Vence hoje', 'bg-amber-500/10 text-amber-500 border-amber-500/30']
+                : ['Vence em ' + d + ' dia(s)', 'bg-sky-500/10 text-sky-500 border-sky-500/30'];
+            el.innerHTML = `<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-2">Vencimentos de Empréstimos</h3>
+                <div class="space-y-1.5">${items.map(({ l, d }) => { const [t, c] = tag(d); return `<div class="flex items-center justify-between gap-2 text-xs p-2 rounded-xl border ${c}">
+                    <div class="min-w-0"><span class="font-bold">${esc(l.name)}</span> · ${formatBRL(l.remainingToday)} · ${formatDateBR(l.dueDate)}</div>
+                    <div class="flex items-center gap-2 shrink-0"><span class="font-semibold">${t}</span><input type="date" id="due-${esc(l.id)}" value="${esc(l.dueDate)}" title="Novo vencimento" class="px-1.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200"><button data-id="${esc(l.id)}" onclick="changeDueFromAlert(this.dataset.id, this.previousElementSibling.value)" class="px-2 py-1 rounded-lg bg-indigo-600 text-white font-medium">Atualizar data</button><button data-id="${esc(l.id)}" onclick="openPaymentModal(this.dataset.id)" class="px-2 py-1 rounded-lg bg-emerald-600 text-white font-medium">Receber</button></div></div>`; }).join('')}</div></div>`;
+        }
+    
+        function changeDueFromAlert(id, v) {
+            const i = appState.loans.findIndex(x => x.id === id);
+            if (i < 0 || !v) return;
+            const loan = appState.loans[i];
+            if (loan.date && v < loan.date) { showToast('O vencimento não pode ser anterior à data do empréstimo.', 'error'); renderAll(); return; }
+            updateLoanField(i, 'dueDate', v);
+            showToast(`Vencimento de ${loan.name} alterado para ${formatDateBR(v)}.`);
+        }
+    
+        function startLoanMergeMode() {
+            if ((appState.loans || []).length < 2) {
+                showToast('É preciso ter pelo menos 2 empréstimos cadastrados para unificar.', 'info');
+                return;
+            }
+            loanMergeMode = true;
+            renderAll();
+        }
+        function cancelLoanMergeMode() {
+            loanMergeMode = false;
+            renderAll();
+        }
+        function updateMergeBar() {
+            const bar = document.getElementById('loan-merge-bar');
+            const toggleBtn = document.getElementById('btn-toggle-merge-mode');
+            const confirmBtn = document.getElementById('btn-confirm-merge');
+            const countEl = document.getElementById('loan-merge-count');
+            if (!bar) return;
+            if (toggleBtn) toggleBtn.classList.toggle('hidden', loanMergeMode);
+            if (!loanMergeMode) {
+                bar.classList.add('hidden');
+                bar.classList.remove('flex');
+                if (countEl) countEl.textContent = '';
+                return;
+            }
+            const n = document.querySelectorAll('.loan-sel:checked').length;
+            bar.classList.remove('hidden');
+            bar.classList.add('flex');
+            if (countEl) {
+                countEl.textContent = n === 0
+                    ? 'Selecione 2 ou mais empréstimos da mesma pessoa para unificar'
+                    : n === 1
+                        ? '1 empréstimo selecionado (selecione pelo menos mais 1 da mesma pessoa)'
+                        : `${n} empréstimos selecionados`;
+            }
+            if (confirmBtn) confirmBtn.disabled = n < 2;
+        }
+        function mergeSelectedLoans() {
+            const ids = [...document.querySelectorAll('.loan-sel:checked')].map(c => c.value);
+            const sel = appState.loans.filter(l => ids.includes(l.id));
+            if (sel.length < 2) return;
+            const nm = l => String(l.name || '').trim().toUpperCase();
+            if (new Set(sel.map(nm)).size > 1) { showToast('Só é possível unificar empréstimos da mesma pessoa.', 'error'); return; }
+            const ref = appState.referenceDate || getTodayISO();
+            if (sel.some(l => l.date && l.date > ref)) { showToast('Há empréstimo futuro na seleção. Unifique depois que ele ocorrer.', 'error'); return; }
+            const m = calculateFinancialMetrics();
+            const cl = sel.map(l => m.computedLoans.find(c => c.id === l.id));
+            const sum = k => round2(cl.reduce((a, c) => a + c[k], 0));
+            const principal = sum('principal'), totalDue = sum('totalDue'), interest = sum('interestAmount');
+            const rate = principal > 0 ? round2(interest / principal * 100) : 0;
+            let exceptional = round2(totalDue - principal - round2(principal * rate / 100));
+            if (Math.abs(exceptional) < 0.01) exceptional = 0;
+            const dates = sel.map(l => l.date).filter(Boolean).sort();
+            const dues = sel.map(l => l.dueDate).filter(Boolean).sort();
+            const base = appState.loans.find(l => ids.includes(l.id) && l.date === dates[0]) || sel[0];
+            const dueNew = dues.length ? dues[dues.length - 1] : '';
+            openConfirmModal('Unificar empréstimos',
+                `Unificar ${sel.length} empréstimos de ${base.name} em um só: principal ${formatBRL(principal)}, juros ${rate}%` + (exceptional ? `, ajuste ${formatBRL(exceptional)}` : '') + `, total devido ${formatBRL(totalDue)}, data ${formatDateBR(dates[0])}, vencimento ${dueNew ? formatDateBR(dueNew) : '—'} (o mais distante). Pagamentos já recebidos são mantidos.`,
+                () => {
+                    pushUndoSnapshot();
+                    (appState.loanPayments || []).forEach(p => { if (ids.includes(p.loanId)) { p.loanId = base.id; p.loanName = base.name; } });
+                    base.principal = principal; base.interestRate = rate; base.exceptional = exceptional;
+                    base.date = dates[0] || base.date; base.dueDate = dueNew;
+                    base.paid = round2((appState.loanPayments || []).filter(p => p.loanId === base.id).reduce((a, p) => a + round2(p.amount), 0)) || round2(cl.reduce((a, c) => a + c.paid, 0));
+                    appState.loans = appState.loans.filter(l => !ids.includes(l.id) || l.id === base.id);
+                    loanMergeMode = false;
+                    logChange(`Unificados ${sel.length} empréstimos de ${base.name}: principal ${formatBRL(principal)}, total ${formatBRL(totalDue)}`);
+                    saveState(); renderAll();
+                    showToast(`Empréstimos de ${base.name} unificados.`);
+                });
+        }
+
+        // ===== Melhorias v2: Privacidade, Meta, Estorno, Eventos, Empréstimos =====
+        function syncPrivacyIcon() {
+            const icon = document.getElementById('privacy-icon');
+            if (!icon) return;
+            const blurred = document.documentElement.classList.contains('privacy-blur');
+            icon.className = blurred ? 'ph-bold ph-eye-slash text-base text-indigo-500' : 'ph-bold ph-eye text-base';
+        }
+        function togglePrivacyMode() {
+            const blurred = document.documentElement.classList.toggle('privacy-blur');
+            try { localStorage.setItem(PRIVACY_KEY, blurred ? '1' : '0'); } catch (e) {}
+            syncPrivacyIcon();
+            showToast(blurred ? 'Modo privacidade ativado (valores ocultos).' : 'Valores visíveis novamente.', 'info');
+        }
+
+        function renderReserveGoal(m) {
+            const goal = round2(appState.reserveGoal || 0);
+            const summary = document.getElementById('goal-summary-text');
+            const badge = document.getElementById('goal-pct-badge');
+            const wrap = document.getElementById('goal-progress-wrap');
+            const bar = document.getElementById('goal-progress-bar');
+            const editBtn = document.getElementById('goal-edit-btn');
+            if (!summary) return;
+            if (goal <= 0) {
+                summary.textContent = 'Defina um objetivo de patrimônio para acompanhar seu progresso';
+                badge.classList.add('hidden');
+                wrap.classList.add('hidden');
+                if (editBtn) editBtn.textContent = 'Definir meta';
+                return;
+            }
+            const pct = Math.max(0, Math.min(100, (m.netWorthToday / goal) * 100));
+            const diff = round2(goal - m.netWorthToday);
+            summary.textContent = diff > 0
+                ? `${formatBRL(m.netWorthToday)} de ${formatBRL(goal)} · faltam ${formatBRL(diff)}`
+                : `${formatBRL(m.netWorthToday)} de ${formatBRL(goal)} · Meta atingida!`;
+            badge.textContent = `${pct.toFixed(1).replace('.', ',')}%`;
+            badge.classList.remove('hidden');
+            wrap.classList.remove('hidden');
+            bar.style.width = `${pct.toFixed(1)}%`;
+            if (editBtn) editBtn.textContent = 'Editar meta';
+        }
+        function toggleGoalEditor(show) {
+            const form = document.getElementById('goal-edit-form');
+            const btn = document.getElementById('goal-edit-btn');
+            const inp = document.getElementById('goal-input');
+            if (!form || !btn) return;
+            form.classList.toggle('hidden', !show);
+            form.classList.toggle('flex', show);
+            btn.classList.toggle('hidden', show);
+            if (show && inp) {
+                inp.value = appState.reserveGoal > 0 ? fmtIn(appState.reserveGoal) : '';
+                inp.focus();
+            }
+        }
+        function saveReserveGoal(e) {
+            e.preventDefault();
+            const val = round2(Math.max(0, num(document.getElementById('goal-input').value) || 0));
+            pushUndoSnapshot();
+            logChange(`Meta de reserva: ${formatBRL(appState.reserveGoal || 0)} → ${formatBRL(val)}`);
+            appState.reserveGoal = val;
+            toggleGoalEditor(false);
+            saveState();
+            renderAll();
+            showToast(val > 0 ? `Meta de reserva definida para ${formatBRL(val)}.` : 'Meta de reserva removida.');
+        }
+
+        function renderYieldHistoryList() {
+            const histList = document.getElementById('yield-history-list');
+            if (!histList) return;
+            const q = (document.getElementById('yield-history-search')?.value || '').trim().toLowerCase();
+            const typeLabel = t => t === 'despesa' ? 'Desp.' : t === 'aporte_ajuste' ? 'Ajuste' : 'Rend.';
+            const all = appState.yieldHistory || [];
+            const filtered = all.filter(item => {
+                if (!q) return true;
+                const hay = `${item.monthLabel || ''} ${item.timestamp || ''} ${item.date || ''} ${typeLabel(item.entryType)}`.toLowerCase();
+                return hay.includes(q);
+            });
+            if (filtered.length === 0) {
+                histList.innerHTML = `<div class="text-slate-400 italic py-2">${q ? 'Nenhum registro encontrado para esse filtro.' : 'Nenhuma conciliação ou rendimento registrado ainda.'}</div>`;
+            } else {
+                histList.innerHTML = filtered.map(item => `
+                    <div class="flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${item.entryType === 'despesa' ? 'bg-rose-500/10 text-rose-500' : item.entryType === 'aporte_ajuste' ? 'bg-indigo-500/10 text-indigo-500' : 'bg-emerald-500/10 text-emerald-500'}">${typeLabel(item.entryType)}</span>
+                            <span class="text-slate-500 dark:text-slate-400 truncate">${esc(item.timestamp || formatDateBR(item.date))} (${esc(item.monthLabel)})</span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="font-mono font-bold ${item.diff >= 0 ? 'text-emerald-500' : 'text-rose-500'}">${item.diff >= 0 ? '+' : ''}${formatBRL(item.diff)}</span>
+                            <button type="button" data-id="${esc(item.id)}" onclick="reverseYieldEntry(this.dataset.id)" class="p-1 text-slate-400 hover:text-rose-500 transition" title="Estornar este lançamento do mês"><i class="ph-bold ph-arrow-u-up-left"></i></button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+        function reverseYieldEntry(id) {
+            const item = (appState.yieldHistory || []).find(x => x.id === id);
+            if (!item) return;
+            openConfirmModal(
+                'Estornar Lançamento',
+                `Remover o lançamento de ${formatBRL(item.diff)} (${item.monthLabel}) do histórico e estornar o valor da tabela mensal?`,
+                () => {
+                    pushUndoSnapshot();
+                    const targetMonth = appState.months.find(m => (item.monthId && m.id === item.monthId) || m.label === item.monthLabel);
+                    if (targetMonth) {
+                        if (item.entryType === 'despesa') targetMonth.despesas = round2(targetMonth.despesas - item.diff);
+                        else if (item.entryType === 'aporte_ajuste') targetMonth.adicional = round2(targetMonth.adicional - item.diff);
+                        else targetMonth.rendimentos = round2(targetMonth.rendimentos - item.diff);
+                    }
+                    appState.yieldHistory = (appState.yieldHistory || []).filter(x => x.id !== id);
+                    logChange(`Estorno de conciliação (${item.entryType || 'rendimento'}): ${formatBRL(item.diff)} em ${item.monthLabel}`);
+                    saveState();
+                    renderAll();
+                    showToast(`Lançamento de ${formatBRL(item.diff)} estornado de ${item.monthLabel}.`, 'info');
+                }
+            );
+        }
+
+        function renderFutureEventsList() {
+            const eventsList = document.getElementById('future-events-list');
+            if (!eventsList) return;
+            if (!appState.futureEvents || appState.futureEvents.length === 0) {
+                eventsList.innerHTML = `<div class="text-xs text-slate-400 italic py-3">Nenhum evento futuro cadastrado. Adicione abaixo para simular cenários.</div>`;
+                return;
+            }
+            eventsList.innerHTML = appState.futureEvents.map(evt => {
+                if (editingFutureEventId === evt.id) {
+                    return `
+                        <form onsubmit="saveFutureEventEdit(event, this.dataset.id)" data-id="${esc(evt.id)}" class="flex flex-wrap sm:flex-nowrap items-center gap-2 p-2.5 rounded-xl border border-indigo-400 dark:border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/40">
+                            <input type="text" id="edit-evt-name" value="${esc(evt.name)}" required class="flex-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none">
+                            <input type="text" id="edit-evt-amount" inputmode="decimal" autocomplete="off" oninput="maskMoney(this)" onkeydown="currencyKeydown(event)" value="${fmtIn(evt.amount)}" required class="w-28 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono font-semibold text-right focus:outline-none">
+                            <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">OK</button>
+                            <button type="button" onclick="cancelFutureEventEdit()" class="px-2 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-[11px]">X</button>
+                        </form>
+                    `;
+                }
+                return `
+                    <div class="flex items-center justify-between gap-2 p-3 rounded-xl border ${evt.active ? 'bg-indigo-50/50 dark:bg-indigo-950/20 border-indigo-200 dark:border-indigo-800/60' : 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800 opacity-60'} transition">
+                        <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+                            <input type="checkbox" ${evt.active ? 'checked' : ''} data-id="${esc(evt.id)}" onchange="toggleFutureEvent(this.dataset.id)" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer">
+                            <span class="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">${esc(evt.name)}</span>
+                        </label>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="text-xs font-mono font-bold mr-1 ${evt.amount >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">${formatBRL(evt.amount)}</span>
+                            <button type="button" data-id="${esc(evt.id)}" onclick="realizeFutureEvent(this.dataset.id)" class="p-1 text-slate-400 hover:text-emerald-500 transition" title="Efetivar no mês atual"><i class="ph-bold ph-check-circle"></i></button>
+                            <button type="button" data-id="${esc(evt.id)}" onclick="startFutureEventEdit(this.dataset.id)" class="p-1 text-slate-400 hover:text-indigo-500 transition" title="Editar evento"><i class="ph-bold ph-pencil-simple"></i></button>
+                            <button type="button" data-id="${esc(evt.id)}" onclick="deleteFutureEvent(this.dataset.id)" class="p-1 text-slate-400 hover:text-rose-500 transition" title="Remover evento"><i class="ph-bold ph-trash"></i></button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        function startFutureEventEdit(id) {
+            editingFutureEventId = id;
+            renderFutureEventsList();
+            const inp = document.getElementById('edit-evt-name');
+            if (inp) inp.focus();
+        }
+        function cancelFutureEventEdit() {
+            editingFutureEventId = null;
+            renderFutureEventsList();
+        }
+        function saveFutureEventEdit(e, id) {
+            e.preventDefault();
+            const evt = (appState.futureEvents || []).find(x => x.id === id);
+            if (!evt) return;
+            const name = document.getElementById('edit-evt-name').value.trim();
+            const amount = round2(num(document.getElementById('edit-evt-amount').value) || 0);
+            if (!name || amount === 0) return;
+            pushUndoSnapshot();
+            logChange(`Evento futuro editado: ${evt.name} (${formatBRL(evt.amount)}) → ${name} (${formatBRL(amount)})`);
+            evt.name = name;
+            evt.amount = amount;
+            editingFutureEventId = null;
+            saveState();
+            renderAll();
+            showToast(`Evento "${name}" atualizado.`);
+        }
+        function realizeFutureEvent(id) {
+            const evt = (appState.futureEvents || []).find(x => x.id === id);
+            if (!evt) return;
+            const m = calculateFinancialMetrics();
+            const targetMonth = appState.months.find(item => item.id === m.refMonthId) || appState.months[appState.months.length - 1];
+            if (!targetMonth) return;
+            const fieldLabel = evt.amount >= 0 ? 'Adicional' : 'Despesas';
+            openConfirmModal(
+                'Efetivar Evento Futuro',
+                `Lançar "${evt.name}" (${formatBRL(evt.amount)}) em ${fieldLabel} de ${targetMonth.label} e remover da lista de projeções?`,
+                () => {
+                    pushUndoSnapshot();
+                    if (evt.amount >= 0) targetMonth.adicional = round2(targetMonth.adicional + evt.amount);
+                    else targetMonth.despesas = round2(targetMonth.despesas + evt.amount);
+                    appState.futureEvents = appState.futureEvents.filter(x => x.id !== id);
+                    logChange(`Evento efetivado: ${evt.name} (${formatBRL(evt.amount)}) lançado em ${targetMonth.label}`);
+                    saveState();
+                    renderAll();
+                    showToast(`"${evt.name}" efetivado em ${targetMonth.label}!`);
+                }
+            );
+        }
+
+        function setLoanFilter(f) {
+            loanFilter = f;
+            renderAll();
+        }
+        function setLoanSort(s) {
+            loanSort = s;
+            renderAll();
+        }
+        function toggleLoanGroupByPerson() {
+            loanGroupByPerson = !loanGroupByPerson;
+            const btn = document.getElementById('btn-group-person');
+            if (btn) {
+                btn.className = loanGroupByPerson
+                    ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white border border-indigo-600 transition'
+                    : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition';
+            }
+            renderLoansByPersonPanel(calculateFinancialMetrics());
+        }
+        function renderLoansByPersonPanel(m) {
+            const panel = document.getElementById('loans-by-person-panel');
+            if (!panel) return;
+            if (!loanGroupByPerson) { panel.classList.add('hidden'); return; }
+            panel.classList.remove('hidden');
+            const map = new Map();
+            m.computedLoans.forEach(l => {
+                const key = String(l.name || 'SEM NOME').trim().toUpperCase();
+                if (!map.has(key)) map.set(key, { name: key, count: 0, principal: 0, paid: 0, remaining: 0 });
+                const g = map.get(key);
+                g.count++;
+                g.principal = round2(g.principal + l.principal);
+                g.paid = round2(g.paid + (l.isFuture ? 0 : l.paidAsOf));
+                g.remaining = round2(g.remaining + (l.isFuture ? l.totalDue : l.remainingToday));
+            });
+            const groups = [...map.values()].sort((a, b) => b.remaining - a.remaining);
+            if (!groups.length) {
+                panel.innerHTML = '<div class="text-xs text-slate-400 italic">Nenhum empréstimo cadastrado.</div>';
+                return;
+            }
+            panel.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">${groups.map(g => `
+                <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-bold text-slate-900 dark:text-white truncate">${esc(g.name)}</span>
+                        <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-500">${g.count} reg.</span>
+                    </div>
+                    <div class="flex justify-between text-[11px] text-slate-500"><span>Emprestado:</span><span class="font-mono">${formatBRL(g.principal)}</span></div>
+                    <div class="flex justify-between text-[11px] text-emerald-500"><span>Recebido:</span><span class="font-mono">${formatBRL(g.paid)}</span></div>
+                    <div class="flex justify-between text-[11px] font-bold text-amber-500 pt-1 mt-1 border-t border-slate-100 dark:border-slate-800"><span>Saldo:</span><span class="font-mono">${formatBRL(g.remaining)}</span></div>
+                </div>
+            `).join('')}</div>`;
+        }
+
+        function openNoteModal(loanId) {
+            const loan = (appState.loans || []).find(l => l.id === loanId);
+            if (!loan) return;
+            document.getElementById('note-loan-id').value = loan.id;
+            document.getElementById('note-modal-subtitle').textContent = `Devedor: ${loan.name}`;
+            document.getElementById('note-loan-text').value = loan.note || '';
+            const modal = document.getElementById('note-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('note-loan-text').focus(), 30);
+        }
+        function closeNoteModal() {
+            const modal = document.getElementById('note-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        function submitLoanNote(e) {
+            e.preventDefault();
+            const id = document.getElementById('note-loan-id').value;
+            const text = document.getElementById('note-loan-text').value.trim();
+            const loan = (appState.loans || []).find(l => l.id === id);
+            if (!loan) return;
+            pushUndoSnapshot();
+            loan.note = text;
+            logChange(`Nota atualizada (${loan.name}): ${text || '(removida)'}`);
+            closeNoteModal();
+            saveState();
+            renderAll();
+            showToast('Observação salva.');
+        }
+
+        function copyLoanSummary(loanId) {
+            const m = calculateFinancialMetrics();
+            const loan = m.computedLoans.find(l => l.id === loanId);
+            if (!loan) return;
+            const rem = loan.isFuture ? loan.totalDue : loan.remainingToday;
+            const lines = [
+                `Resumo do empréstimo - ${loan.name}`,
+                `Valor emprestado: ${formatBRL(loan.principal)}${loan.interestRate ? ` (+ ${loan.interestRate}% juros)` : ''}`,
+                `Total devido: ${formatBRL(loan.totalDue)}`,
+                loan.paidAsOf > 0 ? `Já pago: ${formatBRL(loan.paidAsOf)}` : null,
+                `Saldo restante: ${formatBRL(rem)}`,
+                loan.dueDate ? `Vencimento: ${formatDateBR(loan.dueDate)}` : null,
+                loan.note ? `Obs: ${loan.note}` : null
+            ].filter(Boolean).join('\n');
+            const done = () => showToast(`Resumo de ${loan.name} copiado!`);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(lines).then(done).catch(() => fallbackCopy(lines, done));
+            } else {
+                fallbackCopy(lines, done);
+            }
+        }
+        function fallbackCopy(text, cb) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); cb(); } catch (e) { showToast('Não foi possível copiar automaticamente.', 'error'); }
+            ta.remove();
+        }
+
+        function addOneMonthISO(iso) {
+            const base = iso && iso.includes('-') ? iso : getTodayISO();
+            const [y, m, d] = base.split('-').map(Number);
+            const dt = new Date(y, m, d);
+            if (dt.getMonth() !== (m % 12)) dt.setDate(0);
+            return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        }
+        function openRenewModal(loanId) {
+            const m = calculateFinancialMetrics();
+            const loan = m.computedLoans.find(l => l.id === loanId);
+            if (!loan) return;
+            document.getElementById('renew-loan-id').value = loan.id;
+            document.getElementById('renew-modal-subtitle').textContent = `${loan.name} · Saldo atual: ${formatBRL(loan.remainingToday)}`;
+            document.getElementById('renew-due-date').value = addOneMonthISO(loan.dueDate || m.refDate);
+            document.getElementById('renew-due-date').min = loan.date || '';
+            document.getElementById('renew-extra-interest').value = fmtIn(loan.interestAmount);
+            document.getElementById('renew-pay-interest-now').checked = false;
+            const modal = document.getElementById('renew-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeRenewModal() {
+            const modal = document.getElementById('renew-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        function submitLoanRenew(e) {
+            e.preventDefault();
+            const id = document.getElementById('renew-loan-id').value;
+            const newDue = document.getElementById('renew-due-date').value;
+            const extra = round2(Math.max(0, num(document.getElementById('renew-extra-interest').value) || 0));
+            const payNow = document.getElementById('renew-pay-interest-now').checked;
+            const loan = (appState.loans || []).find(l => l.id === id);
+            if (!loan || !newDue) return;
+            if (loan.date && newDue < loan.date) {
+                showToast('O novo vencimento não pode ser anterior à data do empréstimo.', 'error');
+                return;
+            }
+            pushUndoSnapshot();
+            const oldDue = loan.dueDate;
+            loan.dueDate = newDue;
+            if (extra > 0) loan.exceptional = round2((loan.exceptional || 0) + extra);
+            if (payNow && extra > 0) {
+                const payDate = appState.referenceDate || getTodayISO();
+                appState.loanPayments = appState.loanPayments || [];
+                appState.loanPayments.unshift({ id: 'pay-' + Date.now(), loanId: loan.id, loanName: loan.name, date: payDate, amount: extra });
+                loan.paid = round2(appState.loanPayments.filter(p => p.loanId === loan.id).reduce((a, p) => a + round2(p.amount), 0));
+            }
+            logChange(`Renovação (${loan.name}): venc. ${formatDateBR(oldDue)} → ${formatDateBR(newDue)}${extra > 0 ? `, +${formatBRL(extra)} juros` : ''}${payNow && extra > 0 ? ' (pago)' : ''}`);
+            closeRenewModal();
+            saveState();
+            renderAll();
+            showToast(`Empréstimo de ${loan.name} renovado para ${formatDateBR(newDue)}!`);
+        }
+    </script>
+</body>
+</html>
