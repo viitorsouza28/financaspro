@@ -2,11 +2,13 @@
 <html lang="pt-BR" class="dark">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://unpkg.com https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://unpkg.com https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self' https://eyvblvntbeyrnzpiuaiq.supabase.co wss://eyvblvntbeyrnzpiuaiq.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'">
+    <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FinançasPro - Controle de Reserva, Caixa & Empréstimos</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <script>
@@ -1107,7 +1109,7 @@
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
-                    const parsed = JSON.parse(raw);
+                    const parsed = safeParseJSON(raw);
                     if (parsed && Array.isArray(parsed.months)) {
                         window.__loadedFromStorage = true;
                         return normalizeState({ ...createZeroData(), ...parsed });
@@ -1211,6 +1213,14 @@
 
         function formatDateTimeNowBR() {
             return new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        }
+
+        // Parse seguro de JSON importado: limite de tamanho e remoção de chaves perigosas
+        function safeParseJSON(text) {
+            if (typeof text !== 'string' || text.length > 5 * 1024 * 1024) throw new Error('Arquivo grande demais');
+            const data = JSON.parse(text, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
+            if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Formato inválido');
+            return data;
         }
 
         function esc(s) {
@@ -2268,7 +2278,7 @@
             const reader = new FileReader();
             reader.onload = function (e) {
                 try {
-                    const imported = JSON.parse(e.target.result);
+                    const imported = safeParseJSON(e.target.result);
                     if (!Array.isArray(imported.months) || imported.months.length === 0 || !Array.isArray(imported.loans)) throw new Error('Formato inválido');
                     createAutoSnapshot(true);
                     pushUndoSnapshot();
@@ -2549,7 +2559,7 @@
             if (!b) return;
             openConfirmModal('Restaurar Cópia', `Substituir os dados atuais pela cópia de ${b.label}? Os dados atuais serão guardados como nova cópia antes.`, () => {
                 try {
-                    const restored = normalizeState({ ...createZeroData(), ...JSON.parse(b.data) });
+                    const restored = normalizeState({ ...createZeroData(), ...safeParseJSON(b.data) });
                     createAutoSnapshot(true);
                     pushUndoSnapshot();
                     appState = restored;
@@ -2575,7 +2585,7 @@
                             if (!window.__loadedFromStorage) {
                                 try {
                                     const text = await (await h.getFile()).text();
-                                    const fromFile = JSON.parse(text);
+                                    const fromFile = safeParseJSON(text);
                                     if (Array.isArray(fromFile.months) && Array.isArray(fromFile.loans)) {
                                         openConfirmModal('Restaurar do Arquivo de Backup', `Os dados do navegador estão vazios, mas o arquivo "${h.name}" tem um backup. Restaurar agora?`, () => {
                                             appState = normalizeState({ ...createZeroData(), ...fromFile });
@@ -4052,7 +4062,7 @@
         }
     </script>
 <!-- Integração Supabase (Login + Sincronização Automática em Nuvem) -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <div id="supabase-auth-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
   <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl">
     <div class="flex items-center justify-between mb-4">
