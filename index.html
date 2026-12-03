@@ -965,28 +965,28 @@
                     </div>
                 </div>
 
-                <!-- Lançamento Manual Avulso no Cartão -->
-                <form onsubmit="addManualCardTransaction(event)" class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-3">
+                <!-- Lançamento de Gastos (com parcelamento) -->
+                <form onsubmit="addGasto(event)" class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-3">
                     <div>
-                        <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-0.5">Lançamento Avulso no Cartão</h3>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">Para compras pontuais sem precisar importar arquivo</p>
+                        <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-0.5">Lançamento de Gastos</h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">Aceita data futura e parcelamento. Entra em Despesas no Controle Mensal.</p>
                         <div class="space-y-2.5">
                             <div class="grid grid-cols-2 gap-2">
-                                <select id="manual-card-brand" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
-                                    <option value="Nubank">Nubank</option>
-                                    <option value="Mercado Pago">Mercado Pago</option>
+                                <input type="date" id="gasto-date" required class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" title="Data do gasto (pode ser futura)">
+                                <select id="gasto-tipo" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold" title="Tipo da despesa">
+                                    <option value="Cartão de Joana">Cartão de Joana</option>
+                                    <option value="Outros">Outros</option>
                                 </select>
-                                <select id="manual-card-month" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold"></select>
                             </div>
-                            <input type="text" id="manual-card-desc" placeholder="Descrição (ex: Supermercado, iFood...)" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                            <input type="text" id="gasto-desc" maxlength="120" placeholder="Descrição (opcional)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
                             <div class="grid grid-cols-2 gap-2">
-                                <input type="text" inputmode="decimal" autocomplete="off" id="manual-card-amount" placeholder="Valor (R$)" oninput="maskCurrencyInput(this)" onkeydown="currencyKeydown(event)" required class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
-                                <select id="manual-card-category" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></select>
+                                <input type="text" inputmode="decimal" autocomplete="off" id="gasto-amount" placeholder="Valor total (R$)" oninput="maskCurrencyInput(this); updateGastoHint()" onkeydown="currencyKeydown(event)" required class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                                <input type="number" id="gasto-parcelas" min="1" max="120" step="1" value="1" oninput="updateGastoHint()" placeholder="Nº de parcelas" required class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold" title="Número de parcelas (1 = à vista)">
                             </div>
-                            <input type="date" id="manual-card-date" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                            <p id="gasto-hint" class="text-[11px] text-slate-400">1x — à vista</p>
                         </div>
                     </div>
-                    <button type="submit" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">+ Adicionar Compra</button>
+                    <button type="submit" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">+ Lançar Gasto</button>
                 </form>
             </div>
 
@@ -1001,9 +1001,11 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <select id="cards-filter-month" onchange="syncCardFilters('month', this.value)" class="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold"></select>
                             <select id="cards-filter-brand" onchange="syncCardFilters('brand', this.value)" class="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
-                                <option value="ALL">Todos os Cartões</option>
+                                <option value="ALL">Todos os Gastos</option>
                                 <option value="Nubank">Nubank</option>
                                 <option value="Mercado Pago">Mercado Pago</option>
+                                <option value="Cartão de Joana">Cartão de Joana</option>
+                                <option value="Outros">Outros</option>
                             </select>
                             <select id="cards-filter-category" onchange="syncCardFilters('category', this.value)" class="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
                                 <option value="ALL">Todas as Categorias</option>
@@ -1031,9 +1033,11 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <select id="cards-detail-brand" onchange="syncCardFilters('brand', this.value)" title="Filtrar por cartão" class="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-purple-500">
-                            <option value="ALL">Todos os Cartões</option>
+                            <option value="ALL">Todos os Gastos</option>
                             <option value="Nubank">Nubank</option>
                             <option value="Mercado Pago">Mercado Pago</option>
+                            <option value="Cartão de Joana">Cartão de Joana</option>
+                            <option value="Outros">Outros</option>
                         </select>
                         <select id="cards-detail-month" onchange="syncCardFilters('month', this.value)" title="Filtrar por mês de competência" class="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-purple-500"></select>
                         <select id="cards-detail-category" onchange="syncCardFilters('category', this.value)" title="Filtrar por categoria" class="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-purple-500">
@@ -3565,7 +3569,7 @@
             const searchEl = document.getElementById('cards-search-input');
             if (searchEl) searchEl.value = '';
             renderCardsTab();
-            showToast('Filtros limpos — exibindo todos os cartões e competências.', 'info');
+            showToast('Filtros limpos — exibindo todos os gastos e competências.', 'info');
         }
 
         var lastSyncedRefMonthId = null; // var: pode ser lido antes desta linha no carregamento
@@ -3586,6 +3590,8 @@
                 else if (prev && months.some(m => m.id === prev)) sel.value = prev;
             });
             lastSyncedRefMonthId = refMonthId;
+            const gd = document.getElementById('gasto-date');
+            if (gd && !gd.value) gd.value = appState.referenceDate || getTodayISO();
 
             ['cards-filter-month', 'cards-detail-month'].forEach(selId => {
                 const sel = document.getElementById(selId);
@@ -3603,8 +3609,10 @@
 
             ['cards-filter-category', 'cards-detail-category'].forEach(selId => {
                 const sel = document.getElementById(selId);
-                if (sel && sel.options.length <= 1) {
-                    sel.innerHTML = `<option value="ALL">Todas as Categorias</option>` + CARD_CATEGORIES.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+                if (sel && !Array.from(sel.options).some(o => o.value === 'LANCAMENTOS')) {
+                    const prevCat = sel.value;
+                    sel.innerHTML = `<option value="ALL">Todas as Categorias</option><option value="LANCAMENTOS">Lançamentos</option>` + CARD_CATEGORIES.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+                    if (prevCat && Array.from(sel.options).some(o => o.value === prevCat)) sel.value = prevCat;
                 }
             });
         }
@@ -4115,36 +4123,110 @@
             }).join('');
         }
 
-        function addManualCardTransaction(e) {
-            e.preventDefault();
-            const card = document.getElementById('manual-card-brand').value;
-            const monthId = document.getElementById('manual-card-month').value;
-            const description = document.getElementById('manual-card-desc').value.trim();
-            const amount = parseCurrencyBR(document.getElementById('manual-card-amount').value);
-            const category = document.getElementById('manual-card-category').value || detectCardCategory(description);
-            const date = document.getElementById('manual-card-date').value || `${monthId}-01`;
+        // ===== Lançamento de Gastos (data futura + parcelamento) =====
+        // Cada parcela vira um lançamento datado (entries, campo "despesas"), então
+        // aparece automaticamente em Despesas no Controle Mensal do mês de sua data.
+        const GASTO_TIPOS = ['Cartão de Joana', 'Outros'];
 
-            if (!description || amount <= 0) { showToast('Informe descrição e valor maior que zero.', 'error'); return; }
-            const monthObj = appState.months.find(m => m.id === monthId);
-            if (!monthObj) return;
+        function addMonthsClamped(iso, k) {
+            const [y, m, d] = iso.split('-').map(Number);
+            const total = (m - 1) + k;
+            const ny = y + Math.floor(total / 12);
+            const nm = ((total % 12) + 12) % 12;
+            const last = new Date(ny, nm + 1, 0).getDate();
+            return `${ny}-${String(nm + 1).padStart(2, '0')}-${String(Math.min(d, last)).padStart(2, '0')}`;
+        }
+
+        function splitInstallments(total, n) {
+            const cents = Math.round(total * 100);
+            const base = Math.floor(cents / n);
+            const arr = Array(n).fill(base);
+            arr[n - 1] += cents - base * n; // sobra de centavos na última parcela
+            return arr.map(c => c / 100);
+        }
+
+        function updateGastoHint() {
+            const hint = document.getElementById('gasto-hint');
+            if (!hint) return;
+            const total = parseCurrencyBR(document.getElementById('gasto-amount').value) || 0;
+            const n = Math.max(1, Math.min(120, parseInt(document.getElementById('gasto-parcelas').value, 10) || 1));
+            if (n === 1) { hint.textContent = total > 0 ? `1x de ${formatBRL(total)} — à vista` : '1x — à vista'; return; }
+            const parts = splitInstallments(total, n);
+            hint.textContent = total > 0 ? `${n}x de ${formatBRL(parts[0])} (uma por mês, a partir da data)` : `${n}x — uma parcela por mês`;
+        }
+
+        function addGasto(e) {
+            e.preventDefault();
+            const date = document.getElementById('gasto-date').value;
+            const tipo = document.getElementById('gasto-tipo').value;
+            const desc = document.getElementById('gasto-desc').value.trim() || 'Sem descrição';
+            const total = parseCurrencyBR(document.getElementById('gasto-amount').value);
+            const n = parseInt(document.getElementById('gasto-parcelas').value, 10) || 1;
+
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { showToast('Informe a data do gasto.', 'error'); return; }
+            if (!GASTO_TIPOS.includes(tipo)) { showToast('Tipo de despesa inválido.', 'error'); return; }
+            if (!(total > 0)) { showToast('Informe um valor maior que zero.', 'error'); return; }
+            if (n < 1 || n > 120) { showToast('Número de parcelas deve ser entre 1 e 120.', 'error'); return; }
 
             pushUndoSnapshot();
-            const key = normalizeMerchantKey(description);
-            if (key) { appState.cardRules = appState.cardRules || {}; appState.cardRules[key] = category; }
-
-            appState.cardTransactions = appState.cardTransactions || [];
-            appState.cardTransactions.unshift({
-                id: `ctx-${Date.now()}`,
-                monthId, card, date, description, category, amount
+            appState.entries = appState.entries || [];
+            const group = 'gasto-' + Date.now();
+            const parts = splitInstallments(total, n);
+            parts.forEach((val, k) => {
+                const d = addMonthsClamped(date, k);
+                ensureMonthExists(d.slice(0, 7));
+                appState.entries.push({
+                    id: `${group}-${k + 1}`,
+                    date: d,
+                    field: 'despesas',
+                    amount: -Math.abs(val),
+                    note: `${desc}${n > 1 ? ` (${k + 1}/${n})` : ''} · ${tipo}`,
+                    kind: 'gasto', desc, tipo, group, parcela: k + 1, total: n
+                });
             });
 
-            syncMonthCardTotals();
-            logChange(`Compra ${card} (${monthObj.label}): ${description} - ${formatBRL(amount)}`);
-            document.getElementById('manual-card-desc').value = '';
-            document.getElementById('manual-card-amount').value = '';
+            logChange(`Gasto (${tipo}): ${desc} — ${formatBRL(total)}${n > 1 ? ` em ${n}x` : ''} a partir de ${formatDateBR(date)}`);
+            document.getElementById('gasto-desc').value = '';
+            const amt = document.getElementById('gasto-amount'); amt.value = ''; amt.dataset.prev = '';
+            document.getElementById('gasto-parcelas').value = 1;
+            updateGastoHint();
             saveState();
             renderAll();
-            showToast(`Compra de ${formatBRL(amount)} (${card}) lançada em ${monthObj.label}!`);
+            showToast(n > 1 ? `Gasto parcelado em ${n}x lançado em Despesas.` : `Gasto de ${formatBRL(total)} lançado em Despesas.`);
+        }
+
+        function deleteGastoEntry(id, wholeGroup) {
+            const en = (appState.entries || []).find(x => x.id === id);
+            if (!en || en.kind !== 'gasto') return;
+            const targets = wholeGroup ? appState.entries.filter(x => x.group && x.group === en.group) : [en];
+            const sum = round2(targets.reduce((a, x) => a + Math.abs(x.amount), 0));
+            const msg = wholeGroup
+                ? `Excluir TODAS as ${targets.length} parcelas de "${en.desc}" (${formatBRL(sum)})?`
+                : `Excluir ${en.total > 1 ? `a parcela ${en.parcela}/${en.total}` : 'o gasto'} "${en.desc}" (${formatBRL(sum)})?`;
+            openConfirmModal('Excluir gasto', msg, () => {
+                pushUndoSnapshot();
+                const ids = new Set(targets.map(x => x.id));
+                appState.entries = appState.entries.filter(x => !ids.has(x.id));
+                logChange(`Gasto excluído (${en.tipo}): ${en.desc} — ${formatBRL(sum)}`);
+                saveState();
+                renderAll();
+                showToast('Gasto excluído.', 'info');
+            });
+        }
+
+        function getFilteredGastos() {
+            const monthVal = document.getElementById('cards-filter-month')?.value || document.getElementById('cards-detail-month')?.value || 'ALL';
+            const brandVal = document.getElementById('cards-filter-brand')?.value || document.getElementById('cards-detail-brand')?.value || 'ALL';
+            const catVal = document.getElementById('cards-filter-category')?.value || document.getElementById('cards-detail-category')?.value || 'ALL';
+            const search = (document.getElementById('cards-search-input')?.value || '').trim().toLowerCase();
+            if (catVal !== 'ALL' && catVal !== 'LANCAMENTOS') return []; // gastos só aparecem em Todas ou Lançamentos
+            return (appState.entries || []).filter(en => {
+                if (en.kind !== 'gasto') return false;
+                if (monthVal !== 'ALL' && en.date.slice(0, 7) !== monthVal) return false;
+                if (brandVal !== 'ALL' && en.tipo !== brandVal) return false;
+                if (search && !String(en.desc || '').toLowerCase().includes(search)) return false;
+                return true;
+            }).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (a.id < b.id ? 1 : -1)));
         }
 
         function updateCardTransactionAmount(id, rawVal) {
@@ -4191,6 +4273,7 @@
             const catVal = document.getElementById('cards-filter-category')?.value || document.getElementById('cards-detail-category')?.value || 'ALL';
             const search = (document.getElementById('cards-search-input')?.value || '').trim().toLowerCase();
 
+            if (catVal === 'LANCAMENTOS') return []; // só gastos lançados manualmente
             return (appState.cardTransactions || []).filter(t => {
                 if (monthVal !== 'ALL' && t.monthId !== monthVal) return false;
                 if (brandVal !== 'ALL' && t.card !== brandVal) return false;
@@ -4204,9 +4287,17 @@
             populateCardSelectors();
             renderImportedBatchesList();
             const list = getFilteredCardTransactions();
+            const gastos = getFilteredGastos();
+            const GASTO_COLORS = { 'Gastos · Cartão de Joana': '#f59e0b', 'Gastos · Outros': '#14b8a6' };
 
             let total = 0, nuTotal = 0, nuCount = 0, mpTotal = 0, mpCount = 0;
             const byCat = new Map();
+            gastos.forEach(g => {
+                const amt = round2(Math.abs(g.amount));
+                total = round2(total + amt);
+                const key = 'Gastos · ' + g.tipo;
+                byCat.set(key, round2((byCat.get(key) || 0) + amt));
+            });
 
             list.forEach(t => {
                 const amt = round2(t.amount || 0);
@@ -4217,7 +4308,7 @@
             });
 
             document.getElementById('cards-kpi-total').textContent = formatBRL(total);
-            document.getElementById('cards-kpi-total-sub').textContent = `${list.length} lançamento(s)`;
+            document.getElementById('cards-kpi-total-sub').textContent = `${list.length + gastos.length} lançamento(s)`;
             document.getElementById('cards-kpi-nubank').textContent = formatBRL(nuTotal);
             document.getElementById('cards-kpi-nubank-sub').textContent = `${nuCount} compra(s)`;
             document.getElementById('cards-kpi-mp').textContent = formatBRL(mpTotal);
@@ -4239,7 +4330,7 @@
                 breakdownEl.innerHTML = `<div class="text-xs text-slate-400 italic py-4">Nenhum gasto de cartão encontrado para o filtro selecionado.</div>`;
             } else {
                 breakdownEl.innerHTML = sortedCats.map(([catName, val]) => {
-                    const catMeta = CARD_CATEGORIES.find(c => c.name === catName) || { color: '#64748b' };
+                    const catMeta = CARD_CATEGORIES.find(c => c.name === catName) || { color: GASTO_COLORS[catName] || '#64748b' };
                     const pct = total > 0 ? Math.max(0, (val / total) * 100) : 0;
                     return `
                         <div class="space-y-1">
@@ -4262,13 +4353,34 @@
             }
 
             const countBadge = document.getElementById('cards-list-count-badge');
-            if (countBadge) countBadge.textContent = `${list.length} itens`;
+            if (countBadge) countBadge.textContent = `${list.length + gastos.length} itens`;
             const tbody = document.getElementById('cards-transactions-body');
-            if (list.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400 italic">Nenhum lançamento registrado neste filtro. Importe uma fatura CSV/OFX/XLSX acima.</td></tr>`;
+            if (list.length === 0 && gastos.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400 italic">Nenhum lançamento registrado neste filtro. Importe uma fatura ou lance um gasto acima.</td></tr>`;
             } else {
                 const monthMap = new Map((appState.months || []).map(m => [m.id, m.label]));
-                tbody.innerHTML = list.map(t => {
+                const gastoRows = gastos.map(g => {
+                    const isJ = g.tipo === 'Cartão de Joana';
+                    const badge = isJ
+                        ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'
+                        : 'bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20';
+                    const fut = g.date > (appState.referenceDate || '');
+                    const parcLabel = g.total > 1 ? `Parcela ${g.parcela}/${g.total}` : 'À vista';
+                    return `
+                        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                            <td class="py-2 px-3 font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300">${esc(monthMap.get(g.date.slice(0, 7)) || g.date.slice(0, 7))}</td>
+                            <td class="py-2 px-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badge}">${esc(g.tipo)}</span></td>
+                            <td class="py-2 px-2 whitespace-nowrap text-slate-500">${formatDateBR(g.date)}${fut ? ' <span class="px-1.5 py-0.5 text-[9px] font-medium uppercase rounded bg-sky-500/10 text-sky-500">Futuro</span>' : ''}</td>
+                            <td class="py-2 px-3 font-medium text-slate-900 dark:text-white">${esc(g.desc)}</td>
+                            <td class="py-2 px-2 text-[11px] text-slate-500">${esc(parcLabel)}</td>
+                            <td class="py-2 px-3 text-right whitespace-nowrap font-mono font-bold text-rose-500 money-val">${formatBRL(Math.abs(g.amount))}</td>
+                            <td class="py-2 px-2 text-center whitespace-nowrap">
+                                <button type="button" data-id="${esc(g.id)}" onclick="deleteGastoEntry(this.dataset.id, false)" class="p-1 text-slate-400 hover:text-rose-500 transition" title="${g.total > 1 ? 'Excluir esta parcela' : 'Excluir gasto'}"><i class="ph-bold ph-trash"></i></button>
+                                ${g.total > 1 ? `<button type="button" data-id="${esc(g.id)}" onclick="deleteGastoEntry(this.dataset.id, true)" class="p-1 text-slate-400 hover:text-rose-500 transition" title="Excluir todas as parcelas"><i class="ph-bold ph-stack"></i></button>` : ''}
+                            </td>
+                        </tr>`;
+                }).join('');
+                tbody.innerHTML = gastoRows + list.map(t => {
                     const isNu = t.card === 'Nubank';
                     const cardBadge = isNu
                         ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20'
@@ -4307,7 +4419,7 @@
                             labels: sortedCats.map(x => x[0]),
                             datasets: [{
                                 data: sortedCats.map(x => x[1]),
-                                backgroundColor: sortedCats.map(x => (CARD_CATEGORIES.find(c => c.name === x[0]) || { color: '#64748b' }).color),
+                                backgroundColor: sortedCats.map(x => (CARD_CATEGORIES.find(c => c.name === x[0]) || { color: GASTO_COLORS[x[0]] || '#64748b' }).color),
                                 borderWidth: 0
                             }]
                         },
