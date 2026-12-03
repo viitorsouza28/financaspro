@@ -2,7 +2,7 @@
 <html lang="pt-BR" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://unpkg.com https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://unpkg.com https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self' https://eyvblvntbeyrnzpiuaiq.supabase.co wss://eyvblvntbeyrnzpiuaiq.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://unpkg.com https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://unpkg.com https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self' https://eyvblvntbeyrnzpiuaiq.supabase.co wss://eyvblvntbeyrnzpiuaiq.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
     <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#0f172a">
@@ -15,9 +15,9 @@
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <title>FinançasPro - Controle de Reserva, Caixa & Empréstimos</title>
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-    <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
-    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.1" integrity="sha384-cPFV+/abYd3INVFHPmSKpBmcnH+Q+bTZW7dv/EiuShUNPkHyFmRF8PsL7Ibfvunk" crossorigin="anonymous"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <script>
         (function () {
@@ -606,22 +606,6 @@
 
         <!-- ABA 2: CONTROLE MENSAL -->
         <div id="view-controle" class="tab-view hidden space-y-5">
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-base font-bold text-slate-900 dark:text-white">Controle Mensal — Evolução da Reserva</h2>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">Clique em qualquer célula numérica para editar (despesas e retiradas são descontadas automaticamente). Para valores que só entram em uma data específica, use os lançamentos com data abaixo.</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-3">
-                    <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-800 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700">
-                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Saldo Inicial (R$):</span>
-                        <input type="text" inputmode="decimal" autocomplete="off" oninput="maskMoney(this)" onkeydown="currencyKeydown(event)" id="initial-balance-input" onchange="updateInitialBalance(this.value)" class="w-28 bg-transparent text-sm font-bold text-right text-slate-900 dark:text-white focus:outline-none">
-                    </div>
-                    <button onclick="addNewMonthRow()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
-                        <i class="ph-bold ph-plus"></i><span>Adicionar Mês</span>
-                    </button>
-                </div>
-            </div>
-
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs">
@@ -1209,7 +1193,14 @@
                     appState.updatedAt = new Date().toISOString();
                 }
                 window.appState = appState;
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                } catch (quotaErr) {
+                    // Armazenamento cheio: libera espaço (cópias antigas e histórico) e tenta de novo
+                    freeLocalStorageSpace();
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                    showToast('Armazenamento do navegador quase cheio: cópias antigas e parte do histórico foram removidas. Exporte um backup.', 'info');
+                }
                 if (typeof afterSaveHooks === 'function') afterSaveHooks();
                 if (typeof window.scheduleSupabasePush === 'function' && trackChange) {
                     window.scheduleSupabasePush();
@@ -1217,8 +1208,19 @@
                 updateBackupReminderBanner();
             } catch (err) {
                 console.error('Erro ao salvar no navegador:', err);
-                showToast('Não foi possível salvar localmente no navegador.', 'error');
+                showToast('Não foi possível salvar: o armazenamento do navegador está cheio. Exporte um backup e exclua faturas antigas.', 'error');
             }
+        }
+
+        // Libera espaço no navegador: mantém só as 2 cópias mais recentes e os 200 últimos registros do histórico
+        function freeLocalStorageSpace() {
+            try {
+                const list = JSON.parse(localStorage.getItem('financas_pro_backups_v1') || '[]');
+                if (Array.isArray(list) && list.length > 2) {
+                    localStorage.setItem('financas_pro_backups_v1', JSON.stringify(list.slice(0, 2)));
+                }
+            } catch (e) { localStorage.removeItem('financas_pro_backups_v1'); }
+            if (Array.isArray(appState.auditLog) && appState.auditLog.length > 200) appState.auditLog.length = 200;
         }
 
         function pushUndoSnapshot() {
@@ -1484,7 +1486,7 @@
                 refBtn.title = 'Data manual (simulação). Clique para voltar ao dia atual';
                 refBtn.className = 'px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wide transition bg-amber-500 hover:bg-amber-600 text-white';
             }
-            document.getElementById('initial-balance-input').value = fmtIn(appState.initialBalance || 0);
+            const initBalEl = document.getElementById('initial-balance-input'); if (initBalEl) initBalEl.value = fmtIn(appState.initialBalance || 0);
             document.getElementById('badge-loans-count').textContent = m.computedLoans.filter(l => !l.isFuture && l.remainingToday > 0.005).length;
 
             renderDashboard(m);
@@ -2598,7 +2600,8 @@
         function updateBackupStatusUI() {
             window.__fileBackupActive = (fileStatus === 'ok');
             const badge = document.getElementById('sync-status-badge');
-            if (badge) {
+            // Quando a sincronização na nuvem está ativa, ela é a dona do indicador (evita os dois sistemas se sobrescreverem)
+            if (badge && !window.__cloudOwnsBadge) {
                 const base = 'text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border ';
                 if (fileStatus === 'ok') {
                     badge.textContent = 'Salvo + Arquivo';
@@ -4360,7 +4363,7 @@
         }
     </script>
 <!-- Integração Supabase (Login + Sincronização Automática em Nuvem) -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 <div id="supabase-auth-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
   <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl">
     <div class="flex items-center justify-between mb-4">
@@ -4408,6 +4411,19 @@
   </div>
 </div>
 
+<div id="sync-conflict-modal" class="fixed inset-0 z-[110] hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="sync-conflict-title">
+  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+    <h3 id="sync-conflict-title" class="text-base font-bold text-slate-900 dark:text-white mb-2">Dados diferentes na nuvem</h3>
+    <p class="text-sm text-slate-600 dark:text-slate-400 mb-2">Outro aparelho salvou alterações na nuvem e este aparelho também tem alterações que ainda não subiram.</p>
+    <p id="sync-conflict-detail" class="text-xs text-slate-500 dark:text-slate-400 mb-4"></p>
+    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">A versão que você não escolher fica guardada em "Cópias de segurança" e pode ser restaurada.</p>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      <button type="button" id="sync-conflict-use-cloud" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition">Usar dados da nuvem</button>
+      <button type="button" id="sync-conflict-keep-local" class="py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">Manter os deste aparelho</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (function initSupabaseCloudSync() {
   const SUPABASE_URL = 'https://eyvblvntbeyrnzpiuaiq.supabase.co';
@@ -4422,6 +4438,7 @@
   function setCloudBadge(text, state = 'local') {
     const badge = document.getElementById('sync-status-badge');
     if (!badge) return;
+    window.__cloudOwnsBadge = true;
     badge.textContent = text;
     badge.onclick = openSupabaseAuthModal;
     badge.title = 'Clique para gerenciar login e sincronização na nuvem';
@@ -4482,7 +4499,8 @@
     }
     currentUser = data.user;
     closeSupabaseAuthModal();
-    await syncFromSupabaseNow(true);
+    await syncFromSupabaseNow(false);
+    if (typeof showToast === 'function') showToast('Conectado à nuvem.', 'success');
   };
 
   window.handleSupabaseLogout = async function () {
@@ -4493,115 +4511,274 @@
     if (typeof showToast === 'function') showToast('Desconectado da nuvem.', 'info');
   };
 
-  window.pushToSupabaseNow = async function (notify = false) {
-    if (!currentUser || isApplyingRemote || isSyncing) return;
+  // ---------------------------------------------------------------------------
+  // Sincronização segura:
+  //  - CLOUD_TS_KEY guarda a versão da nuvem que este aparelho viu por último.
+  //  - DIRTY_KEY marca que há alterações locais ainda não enviadas.
+  //  - O envio só grava se a nuvem ainda estiver nessa mesma versão; se outro
+  //    aparelho gravou antes, abre a escolha de conflito em vez de sobrescrever.
+  //  - Antes de trocar os dados locais, a versão atual vira uma cópia de segurança.
+  // ---------------------------------------------------------------------------
+  const CLOUD_TS_KEY = 'financas_pro_cloud_updated_at';
+  const DIRTY_KEY = 'financas_pro_cloud_dirty';
+  let pendingPush = false;
+  let changeSeq = 0;
+  let conflictOpen = false;
+
+  function getCloudTs() { try { return localStorage.getItem(CLOUD_TS_KEY); } catch (e) { return null; } }
+  function setCloudTs(v) { try { if (v) localStorage.setItem(CLOUD_TS_KEY, v); } catch (e) {} }
+  function setDirty(v) { try { localStorage.setItem(DIRTY_KEY, v ? '1' : '0'); } catch (e) {} }
+  function sameTs(x, y) {
+    if (!x || !y) return false;
+    if (x === y) return true;
+    const px = Date.parse(x), py = Date.parse(y);
+    return !isNaN(px) && px === py;
+  }
+  function isDirty() {
+    let flag = null;
+    try { flag = localStorage.getItem(DIRTY_KEY); } catch (e) {}
+    if (flag === '1') return true;
+    if (flag === '0') return false;
+    // Primeira execução após a atualização: usa a data da última alteração local
+    const localTs = Date.parse(window.appState?.updatedAt || 0) || 0;
+    const baseTs = Date.parse(getCloudTs() || 0) || 0;
+    return Boolean(window.__loadedFromStorage && localTs > baseTs + 2000);
+  }
+
+  function persistLocal() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(window.appState)); }
+    catch (e) { console.warn('Não foi possível gravar localmente:', e); }
+  }
+
+  function saveStateAsBackup(stateObj, label) {
+    try {
+      const list = typeof getBackups === 'function' ? getBackups() : [];
+      list.unshift({ ts: Date.now(), label: label + ' — ' + new Date().toLocaleString('pt-BR'), data: JSON.stringify(stateObj) });
+      while (list.length > 7) list.pop();
+      localStorage.setItem('financas_pro_backups_v1', JSON.stringify(list));
+      return true;
+    } catch (e) {
+      console.warn('Falha ao guardar cópia de segurança:', e);
+      return false;
+    }
+  }
+
+  function applyRemoteState(remote, notify, message) {
+    isApplyingRemote = true;
+    try {
+      saveStateAsBackup(window.appState, 'Antes de baixar da nuvem');
+      const merged = typeof normalizeState === 'function'
+        ? normalizeState({ ...createZeroData(), ...remote.state })
+        : remote.state;
+      merged.updatedAt = remote.updated_at || merged.updatedAt || new Date().toISOString();
+      if (typeof window.setGlobalAppState === 'function') {
+        window.setGlobalAppState(merged);
+      } else {
+        window.appState = merged;
+      }
+      persistLocal();
+      setCloudTs(remote.updated_at || merged.updatedAt);
+      setDirty(false);
+      if (typeof renderAll === 'function') renderAll();
+      setCloudBadge('Nuvem Sincronizada', 'synced');
+      if (notify && typeof showToast === 'function') showToast(message || 'Dados sincronizados da nuvem!', 'success');
+    } finally {
+      isApplyingRemote = false;
+    }
+  }
+
+  async function fetchRemote() {
+    const { data, error } = await sb
+      .from('user_finances')
+      .select('state, updated_at')
+      .eq('user_id', currentUser.id)
+      .maybeSingle();
+    if (error) throw error;
+    return data;
+  }
+
+  function isValidRemote(remote) {
+    return Boolean(remote && remote.state && Array.isArray(remote.state.months));
+  }
+
+  function openConflictModal(remote) {
+    if (conflictOpen) return;
+    conflictOpen = true;
+    setCloudBadge('Conflito • Resolver', 'error');
+    const modal = document.getElementById('sync-conflict-modal');
+    const detail = document.getElementById('sync-conflict-detail');
+    const fmt = (v) => { const d = new Date(v); return isNaN(d.getTime()) ? 'data desconhecida' : d.toLocaleString('pt-BR'); };
+    detail.textContent = 'Nuvem: ' + fmt(remote.updated_at) + ' • Este aparelho: ' + fmt(window.appState?.updatedAt);
+    const close = () => {
+      conflictOpen = false;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+    document.getElementById('sync-conflict-use-cloud').onclick = () => {
+      close();
+      applyRemoteState(remote, true, 'Dados da nuvem aplicados. A versão deste aparelho ficou nas cópias de segurança.');
+    };
+    document.getElementById('sync-conflict-keep-local').onclick = async () => {
+      close();
+      saveStateAsBackup(remote.state, 'Versão da nuvem substituída');
+      await writeToCloud({ notify: true, force: true });
+    };
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  // Grava na nuvem. Sem "force", só grava se a nuvem ainda estiver na versão conhecida.
+  async function writeToCloud({ notify = false, force = false } = {}) {
+    if (!currentUser || isApplyingRemote) return;
+    if (conflictOpen && !force) return;
+    if (isSyncing) { pendingPush = true; return; }
     if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
     isSyncing = true;
     setCloudBadge('Sincronizando...', 'syncing');
+    const seqAtStart = changeSeq;
+    let conflictRemote = null;
     try {
       const nowIso = new Date().toISOString();
       window.appState.updatedAt = nowIso;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(window.appState));
-      const payload = {
-        user_id: currentUser.id,
-        state: window.appState,
-        updated_at: nowIso
-      };
-      const { error } = await sb.from('user_finances').upsert(payload, { onConflict: 'user_id' });
-      if (error) throw error;
-      localStorage.setItem('financas_pro_cloud_updated_at', payload.updated_at);
-      setCloudBadge('Nuvem Sincronizada', 'synced');
-      if (notify && typeof showToast === 'function') showToast('Dados salvos na nuvem com sucesso!', 'success');
+      persistLocal();
+      const payload = { user_id: currentUser.id, state: window.appState, updated_at: nowIso };
+      const base = getCloudTs();
+      let saved = null;
+
+      if (force) {
+        const { data, error } = await sb.from('user_finances').upsert(payload, { onConflict: 'user_id' }).select('updated_at');
+        if (error) throw error;
+        saved = data && data[0];
+      } else {
+        if (base) {
+          // Atualiza somente se ninguém gravou depois da versão que este aparelho conhece
+          const { data, error } = await sb.from('user_finances')
+            .update({ state: payload.state, updated_at: payload.updated_at })
+            .eq('user_id', currentUser.id)
+            .eq('updated_at', base)
+            .select('updated_at');
+          if (error) throw error;
+          saved = data && data[0];
+        }
+        if (!saved) {
+          const remote = await fetchRemote();
+          if (!remote) {
+            const { data, error } = await sb.from('user_finances').insert(payload).select('updated_at');
+            if (error) throw error;
+            saved = data && data[0];
+          } else if (isValidRemote(remote)) {
+            conflictRemote = remote;
+          } else {
+            // Linha existente sem dados válidos: pode ser substituída com segurança
+            const { data, error } = await sb.from('user_finances').upsert(payload, { onConflict: 'user_id' }).select('updated_at');
+            if (error) throw error;
+            saved = data && data[0];
+          }
+        }
+      }
+
+      if (conflictRemote) {
+        setDirty(true);
+      } else {
+        setCloudTs((saved && saved.updated_at) || payload.updated_at);
+        if (changeSeq === seqAtStart) { setDirty(false); } else { pendingPush = true; }
+        setCloudBadge('Nuvem Sincronizada', 'synced');
+        if (notify && typeof showToast === 'function') showToast('Dados salvos na nuvem com sucesso!', 'success');
+      }
     } catch (error) {
-      console.error('Erro Supabase upsert:', error);
+      console.error('Erro Supabase gravação:', error);
+      setDirty(true);
       setCloudBadge('Erro na Nuvem', 'error');
-      if (notify && typeof showToast === 'function') showToast('Erro ao enviar para nuvem: ' + error.message, 'error');
+      if (notify && typeof showToast === 'function') showToast('Erro ao enviar para nuvem: ' + (error.message || 'falha de conexão'), 'error');
     } finally {
       isSyncing = false;
     }
+    if (conflictRemote) { pendingPush = false; openConflictModal(conflictRemote); return; }
+    if (pendingPush) { pendingPush = false; window.scheduleSupabasePush(); }
+  }
+
+  window.pushToSupabaseNow = function (notify = false) {
+    return writeToCloud({ notify, force: false });
   };
 
+  // notify = true: pedido manual ("Baixar da Nuvem") — aplica a nuvem, guardando a versão local como cópia.
   window.syncFromSupabaseNow = async function (notify = false) {
-    if (!currentUser || isSyncing) return;
+    if (!currentUser || isSyncing || conflictOpen) return;
     isSyncing = true;
     setCloudBadge('Buscando Nuvem...', 'syncing');
+    let next = null;
+    let remote = null;
     try {
-      const { data, error } = await sb
-        .from('user_finances')
-        .select('state, updated_at')
-        .eq('user_id', currentUser.id)
-        .maybeSingle();
-
-      if (error) {
-        console.error('Erro Supabase select:', error);
-        setCloudBadge('Erro na Nuvem', 'error');
-        if (notify && typeof showToast === 'function') showToast('Erro ao buscar da nuvem: ' + error.message, 'error');
-        return;
-      }
-
-      if (data && data.state && Array.isArray(data.state.months)) {
-        const remoteTs = Date.parse(data.updated_at || data.state.updatedAt || 0) || 0;
-        const localTs = Date.parse(window.appState?.updatedAt || 0) || 0;
-        const hasLocalData = Boolean(window.__loadedFromStorage && localTs > 0);
-
-        // Se o armazenamento local tiver alterações mais recentes do que a nuvem, envia em vez de sobrescrever
-        if (!notify && hasLocalData && localTs > remoteTs + 2000) {
-          isSyncing = false;
-          await pushToSupabaseNow(false);
-          return;
-        }
-
-        isApplyingRemote = true;
-        try {
-          const merged = typeof normalizeState === 'function'
-            ? normalizeState({ ...createZeroData(), ...data.state })
-            : data.state;
-          merged.updatedAt = data.updated_at || merged.updatedAt || new Date().toISOString();
-          if (typeof window.setGlobalAppState === 'function') {
-            window.setGlobalAppState(merged);
-          } else {
-            window.appState = merged;
-          }
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-          localStorage.setItem('financas_pro_cloud_updated_at', merged.updatedAt);
-          if (typeof renderAll === 'function') renderAll();
-          setCloudBadge('Nuvem Sincronizada', 'synced');
-          if (notify && typeof showToast === 'function') showToast('Dados sincronizados da nuvem!', 'success');
-        } finally {
-          isApplyingRemote = false;
-        }
+      remote = await fetchRemote();
+      if (!isValidRemote(remote)) {
+        next = 'push'; // primeira vez na nuvem: envia os dados locais
       } else {
-        // Primeira vez na nuvem: envia os dados locais atuais para o Supabase
-        isSyncing = false;
-        await pushToSupabaseNow(notify);
-        return;
+        const remoteChanged = !sameTs(remote.updated_at, getCloudTs());
+        const dirty = isDirty();
+        if (notify) {
+          next = 'apply';
+        } else if (remoteChanged && dirty) {
+          next = 'conflict';
+        } else if (remoteChanged) {
+          next = 'apply';
+        } else if (dirty) {
+          next = 'push';
+        } else {
+          setCloudBadge('Nuvem Sincronizada', 'synced');
+        }
       }
+    } catch (error) {
+      console.error('Erro Supabase select:', error);
+      setCloudBadge('Erro na Nuvem', 'error');
+      if (notify && typeof showToast === 'function') showToast('Erro ao buscar da nuvem: ' + (error.message || 'falha de conexão'), 'error');
     } finally {
       isSyncing = false;
     }
+    if (next === 'apply') {
+      applyRemoteState(remote, notify, 'Dados baixados da nuvem. A versão anterior deste aparelho ficou nas cópias de segurança.');
+    } else if (next === 'conflict') {
+      openConflictModal(remote);
+    } else if (next === 'push') {
+      await writeToCloud({ notify, force: false });
+    }
+    if (pendingPush && !conflictOpen) { pendingPush = false; window.scheduleSupabasePush(); }
   };
 
   window.scheduleSupabasePush = function () {
-    if (!currentUser || isApplyingRemote) return;
+    if (isApplyingRemote) return;
+    changeSeq++;
+    setDirty(true); // marca mesmo sem login, para subir quando entrar
+    if (!currentUser || conflictOpen) return;
     if (syncTimer) clearTimeout(syncTimer);
     setCloudBadge('Salvando na Nuvem...', 'syncing');
     syncTimer = setTimeout(() => {
       syncTimer = null;
-      pushToSupabaseNow(false);
+      writeToCloud({ notify: false, force: false });
     }, 900);
   };
 
-  // Garante envio imediato caso a aba seja ocultada ou fechada antes dos 900ms
+  // Envia imediatamente quando a aba é ocultada ou fechada antes dos 900ms.
+  // (O navegador pode encerrar antes de concluir; nesse caso a alteração fica marcada
+  //  como pendente e sobe na próxima abertura.)
+  function flushPendingPush() {
+    if (syncTimer && currentUser) writeToCloud({ notify: false, force: false });
+  }
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden' && syncTimer && currentUser) {
-      pushToSupabaseNow(false);
-    }
+    if (document.visibilityState === 'hidden') flushPendingPush();
   });
-  window.addEventListener('beforeunload', () => {
-    if (syncTimer && currentUser) {
-      pushToSupabaseNow(false);
-    }
-  });
+  window.addEventListener('pagehide', flushPendingPush);
+  window.addEventListener('beforeunload', flushPendingPush);
+
+  // Ao voltar para a aba ou recuperar a conexão, confere se outro aparelho alterou algo
+  let lastAutoCheck = 0;
+  function autoCheckCloud() {
+    if (!currentUser || document.visibilityState !== 'visible') return;
+    if (Date.now() - lastAutoCheck < 15000) return;
+    lastAutoCheck = Date.now();
+    window.syncFromSupabaseNow(false);
+  }
+  document.addEventListener('visibilitychange', autoCheckCloud);
+  window.addEventListener('online', autoCheckCloud);
 
   // Verifica sessão ao abrir a página
   sb.auth.getSession().then(async ({ data }) => {
