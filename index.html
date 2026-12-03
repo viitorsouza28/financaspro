@@ -4,7 +4,15 @@
     <meta charset="UTF-8">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://unpkg.com https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://unpkg.com https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self' https://eyvblvntbeyrnzpiuaiq.supabase.co wss://eyvblvntbeyrnzpiuaiq.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'">
     <meta name="referrer" content="no-referrer">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FinançasPro">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <title>FinançasPro - Controle de Reserva, Caixa & Empréstimos</title>
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -26,6 +34,18 @@
         }
     </script>
     <style>
+        /* App instalado / celular */
+        html { -webkit-tap-highlight-color: transparent; }
+        body { padding-bottom: env(safe-area-inset-bottom, 0px); }
+        header.sticky { padding-top: env(safe-area-inset-top, 0px); }
+        #toast-container { bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)); }
+        @media (max-width: 640px) {
+            main { padding-left: 0.75rem; padding-right: 0.75rem; }
+            .tab-btn { padding: 0.5rem 0.75rem; }
+            table { font-size: 11px; }
+            #payment-modal > div, #confirm-modal > div, #backup-modal > div { max-height: 92vh; overflow-y: auto; }
+        }
+        @media (display-mode: standalone) { body { overscroll-behavior-y: contain; } }
         input[type="number"]::-webkit-inner-spin-button,
         input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
         input[type="number"] { -moz-appearance: textfield; }
@@ -283,6 +303,9 @@
                     </button>
                     <button id="privacy-toggle" type="button" onclick="togglePrivacyMode()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition" title="Modo Privacidade (ocultar valores)">
                         <i id="privacy-icon" class="ph-bold ph-eye text-base"></i>
+                    </button>
+                    <button id="install-app-btn" onclick="installApp()" class="hidden p-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition" title="Instalar como aplicativo">
+                        <i class="ph-bold ph-device-mobile text-base"></i>
                     </button>
                     <button id="theme-toggle" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition" title="Alternar Tema">
                         <i id="theme-icon" class="ph-bold ph-sun text-base"></i>
@@ -569,7 +592,7 @@
             <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h2 class="text-base font-bold text-slate-900 dark:text-white">Controle Mensal — Evolução da Reserva</h2>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">Clique em qualquer célula numérica para editar. Despesas e retiradas devem ser lançadas com sinal negativo (ex: -150.00).</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Clique em qualquer célula numérica para editar (despesas e retiradas são descontadas automaticamente). Para valores que só entram em uma data específica, use os lançamentos com data abaixo.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
                     <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-800 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700">
@@ -604,6 +627,23 @@
                         <tfoot id="monthly-table-foot" class="bg-slate-100/80 dark:bg-slate-800/90 font-bold border-t-2 border-slate-200 dark:border-slate-700"></tfoot>
                     </table>
                 </div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                <div>
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">Lançamentos com Data</h3>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">O caixa de hoje soma apenas lançamentos com data até a Data Ref.; os posteriores entram só na projeção (e também aparecem na tabela do mês).</p>
+                </div>
+                <form onsubmit="addDatedEntry(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                    <input type="date" id="ent-date" required class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                    <select id="ent-type" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+                        <option value="parc1">1ª Parcela</option><option value="parc2">2ª Parcela</option><option value="adicional">Adicional</option>
+                        <option value="rendimentos">Rendimento</option><option value="despesas">Despesa (−)</option><option value="retiradas">Retirada (−)</option>
+                    </select>
+                    <input type="text" inputmode="decimal" autocomplete="off" id="ent-amount" placeholder="Valor (R$)" required oninput="maskMoney(this)" onkeydown="currencyKeydown(event)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                    <input type="text" id="ent-note" placeholder="Observação (opcional)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">+ Adicionar</button>
+                </form>
+                <div id="dated-entries-list" class="max-h-56 overflow-y-auto space-y-1.5 text-xs"></div>
             </div>
         </div>
 
@@ -1071,6 +1111,7 @@
                 futureEvents: [],
                 yieldHistory: [],
                 auditLog: [],
+                entries: [],
                 autoReferenceDate: true,
                 changesSinceBackup: 0,
                 lastBackupAt: Date.now()
@@ -1087,6 +1128,7 @@
             st.futureEvents = st.futureEvents || [];
             st.yieldHistory = st.yieldHistory || [];
             st.auditLog = st.auditLog || [];
+            st.entries = st.entries || [];
             migrateCardCategories(st);
             (st.months || []).forEach(m => { if (typeof m.cartao !== 'number' || isNaN(m.cartao)) m.cartao = 0; });
             (st.months || []).forEach(m => {
@@ -1163,6 +1205,7 @@
             if (undoStack.length === 0) return;
             appState = JSON.parse(undoStack.pop());
             window.appState = appState;
+            logChange('Ação desfeita (Desfazer)');
             saveState({ trackChange: false });
             renderAll();
             showToast('Última ação desfeita.', 'info');
@@ -1281,14 +1324,25 @@
             let foundRefOrPast = false;
             let totalYieldAll = 0;
 
+            // Lançamentos datados: contam no caixa de hoje só se a data for <= Data Ref.
+            const datedMap = {};
+            let datedAfterRefInPast = 0;
+            (appState.entries || []).forEach(en => {
+                const mid = (en.date || '').slice(0, 7);
+                const amt = round2(en.amount || 0);
+                datedMap[mid + '|' + en.field] = round2((datedMap[mid + '|' + en.field] || 0) + amt);
+                if ((en.date || '') > refDate && mid <= refMonthId) datedAfterRefInPast = round2(datedAfterRefInPast + amt);
+            });
+            const dated = (id, f) => datedMap[id + '|' + f] || 0;
+
             const computedMonths = appState.months.map(m => {
-                const parc1 = round2(m.parc1 || 0);
-                const parc2 = round2(m.parc2 || 0);
-                const adicional = round2(m.adicional || 0);
-                const rendimentos = round2(m.rendimentos || 0);
-                const despesas = round2(m.despesas || 0);
+                const parc1 = round2((m.parc1 || 0) + dated(m.id, 'parc1'));
+                const parc2 = round2((m.parc2 || 0) + dated(m.id, 'parc2'));
+                const adicional = round2((m.adicional || 0) + dated(m.id, 'adicional'));
+                const rendimentos = round2((m.rendimentos || 0) + dated(m.id, 'rendimentos'));
+                const despesas = round2((m.despesas || 0) + dated(m.id, 'despesas'));
                 const cartao = round2(m.cartao || 0);
-                const retiradas = round2(m.retiradas || 0);
+                const retiradas = round2((m.retiradas || 0) + dated(m.id, 'retiradas'));
 
                 const totalIn = round2(parc1 + parc2 + adicional + rendimentos);
                 const totalOut = round2(Math.abs(despesas) + Math.abs(cartao) + Math.abs(retiradas));
@@ -1306,6 +1360,7 @@
             });
 
             if (!foundRefOrPast && computedMonths.length > 0) accUpToRef = round2(appState.initialBalance || 0);
+            accUpToRef = round2(accUpToRef - datedAfterRefInPast);
             const futureMonthsNet = round2(runningAcc - accUpToRef);
 
             // ---- Empréstimos: considera a data do empréstimo e a data de cada pagamento ----
@@ -1410,6 +1465,7 @@
             renderDueAlerts(m);
             renderAuditLog();
             renderMonthlyTable(m);
+            renderDatedEntries(m);
             renderLoansTable(m);
             updateMergeBar();
             updateUndoButton();
@@ -1723,6 +1779,8 @@
             if (entryType === 'despesa' && diff > 0) { showToast('Despesa esquecida exige saldo do banco MENOR que o do sistema.', 'error'); return; }
             if (!skipConfirm) {
                 const warns = [];
+                if (m.refDate !== getTodayISO()) warns.push(`A Data Ref. (${formatDateBR(m.refDate)}) não é hoje: empréstimos e lançamentos posteriores a ela ainda não entram no caixa.`);
+                if (diff < 0) appState.loans.filter(l => Math.abs(round2(l.principal) - Math.abs(diff)) < 0.01).forEach(l => warns.push(`O valor bate com o empréstimo de ${l.name} (${formatBRL(l.principal)}, ${formatDateBR(l.date)}); confira se já foi lançado.`));
                 if (Math.abs(diff) > Math.max(100, Math.abs(prevCash) * 0.05)) warns.push(`A diferença de ${formatBRL(diff)} é grande: confira se não há despesa, empréstimo ou recebimento não lançado.`);
                 if (entryType === 'rendimento' && diff < 0) warns.push('Rendimento negativo é incomum; pode ser uma despesa ou saque esquecido (tipo "Despesa / saque esquecido").');
                 if (warns.length) {
@@ -1758,6 +1816,7 @@
             pushUndoSnapshot();
             let targetMonth = appState.months.find(item => item.id === m.refMonthId) || appState.months[appState.months.length - 1];
             targetMonth.rendimentos = round2(targetMonth.rendimentos + amount);
+            logChange(`Rendimento lançado: ${formatBRL(amount)} em ${targetMonth.label}`);
 
             appState.yieldHistory.unshift({
                 id: 'conc-' + Date.now(), date: appState.referenceDate, timestamp: formatDateTimeNowBR(),
@@ -1777,6 +1836,7 @@
             appState.referenceDate = newDate;
             // Data diferente de hoje = modo manual (simulação); igual a hoje = volta ao automático
             appState.autoReferenceDate = (newDate === getTodayISO());
+            logChange(`Data de referência: ${formatDateBR(newDate)} (${appState.autoReferenceDate ? 'automática' : 'manual'})`);
             saveState();
             renderAll();
             showToast(`Data de referência: ${formatDateBR(newDate)} (${appState.autoReferenceDate ? 'automática' : 'manual'}).`, 'info');
@@ -1812,9 +1872,10 @@
             pushUndoSnapshot();
             let nv = round2(num(val) || 0);
             if (field === 'despesas' || field === 'retiradas') nv = -Math.abs(nv);
-            const old = appState.months[index][field];
+            const ds = datedSum(appState.months[index].id, field);
+            const old = round2((appState.months[index][field] || 0) + ds);
             if (old !== nv) logChange(`${appState.months[index].label} · ${field}: ${formatBRL(old)} → ${formatBRL(nv)}`);
-            appState.months[index][field] = nv;
+            appState.months[index][field] = round2(nv - ds);
             saveState();
             renderAll();
         }
@@ -1835,6 +1896,7 @@
             const id = `${nextYear}-${String(nextMonthNum).padStart(2, '0')}`;
             const label = `${monthNames[nextMonthNum - 1]}/${nextYear}`;
             appState.months.push({ id, label, parc1: 0, parc2: 0, adicional: 0, rendimentos: 0, despesas: 0, cartao: 0, retiradas: 0 });
+            logChange(`Mês adicionado: ${label}`);
             saveState();
             renderAll();
             showToast(`Mês ${label} adicionado.`);
@@ -1843,9 +1905,12 @@
         function deleteMonthRow(index) {
             if (appState.months.length <= 1) { showToast('É necessário manter pelo menos 1 mês na tabela.', 'error'); return; }
             const label = appState.months[index].label;
-            openConfirmModal('Excluir Mês', `Deseja remover ${label} do controle mensal?`, () => {
+            const monthIdDel = appState.months[index].id;
+            const nDated = (appState.entries || []).filter(e => (e.date || '').startsWith(monthIdDel)).length;
+            openConfirmModal('Excluir Mês', `Deseja remover ${label} do controle mensal?${nDated ? ` Os ${nDated} lançamentos com data desse mês também serão excluídos.` : ''}`, () => {
                 pushUndoSnapshot();
-                logChange(`Mês removido: ${label}`);
+                appState.entries = (appState.entries || []).filter(e => !(e.date || '').startsWith(monthIdDel));
+                logChange(`Mês removido: ${label}${nDated ? ' (' + nDated + ' lançamentos datados)' : ''}`);
                 appState.months.splice(index, 1);
                 saveState();
                 renderAll();
@@ -1931,6 +1996,7 @@
 
             pushUndoSnapshot();
             appState.loans.push({ id: 'loan-' + Date.now(), name, date, principal, interestRate, exceptional: 0, paid: 0, dueDate, note });
+            logChange(`Empréstimo criado: ${name} — ${formatBRL(principal)} a ${interestRate}%${dueDate ? ', vence ' + formatDateBR(dueDate) : ''}`);
 
             e.target.reset();
             document.getElementById('loan-interest-rate').value = '';
@@ -2062,6 +2128,7 @@
                 const target = (appState.loanPayments || []).find(p => p.id === paymentId);
                 appState.loanPayments = (appState.loanPayments || []).filter(p => p.id !== paymentId);
                 if (target) {
+                    logChange(`Recebimento removido: ${target.loanName} — ${formatBRL(target.amount)} de ${formatDateBR(target.date)}`);
                     const loan = appState.loans.find(l => l.id === target.loanId);
                     if (loan) loan.paid = round2(appState.loanPayments.filter(p => p.loanId === loan.id).reduce((a, p) => a + round2(p.amount), 0));
                 }
@@ -2074,7 +2141,8 @@
         function toggleFutureEvent(id) {
             pushUndoSnapshot();
             const evt = appState.futureEvents.find(e => e.id === id);
-            if (evt) { evt.active = !evt.active; saveState(); renderAll(); }
+            if (evt) { evt.active = !evt.active;
+                logChange(`Evento futuro ${evt.active ? 'ativado' : 'desativado'}: ${evt.name}`); saveState(); renderAll(); }
         }
 
         function addFutureEvent(e) {
@@ -2084,6 +2152,7 @@
             if (!name || amount === 0) return;
             pushUndoSnapshot();
             appState.futureEvents.push({ id: 'evt-' + Date.now(), name, amount, active: true });
+            logChange(`Evento futuro criado: ${name} (${formatBRL(amount)})`);
             e.target.reset();
             saveState();
             renderAll();
@@ -2092,6 +2161,8 @@
 
         function deleteFutureEvent(id) {
             pushUndoSnapshot();
+            const delEvt = appState.futureEvents.find(e => e.id === id);
+            if (delEvt) logChange(`Evento futuro excluído: ${delEvt.name} (${formatBRL(delEvt.amount)})`);
             appState.futureEvents = appState.futureEvents.filter(e => e.id !== id);
             saveState();
             renderAll();
@@ -2247,6 +2318,13 @@
                 (appState.yieldHistory || []).forEach(h => hist.push([h.timestamp || '', h.date || '', h.monthLabel || '', h.entryType || 'rendimento', h.prevBalance || 0, h.newBalance || 0, h.diff || 0]));
                 add(hist, 'HISTORICO_CAIXA');
 
+                const movD = [['Data', 'Tipo', 'Valor', 'Observacao']];
+                (appState.entries || []).slice().sort((a, b) => (a.date < b.date ? -1 : 1)).forEach(en => movD.push([en.date, DATED_LABELS[en.field] || en.field, en.amount, en.note || '']));
+                add(movD, 'LANCAMENTOS_DATADOS');
+                const audit = [['Data/Hora', 'Descricao']];
+                (appState.auditLog || []).forEach(h => audit.push([h.ts, h.text]));
+                add(audit, 'HISTORICO_ALTERACOES');
+
                 XLSX.writeFile(wb, `controle_financeiro_${appState.referenceDate}.xlsx`);
                 markBackupDone();
                 showToast('Planilha Excel (.xlsx) exportada com sucesso!');
@@ -2284,6 +2362,7 @@
                     pushUndoSnapshot();
                     appState = normalizeState({ ...createZeroData(), ...imported });
                     window.appState = appState;
+                    logChange('Backup JSON importado');
                     saveState();
                     renderAll();
                     showToast('Backup importado com sucesso!');
@@ -2331,6 +2410,11 @@
                 csv += `${c(h.timestamp)};${c(h.date)};${c(h.monthLabel)};${c(h.entryType)};${n(h.prevBalance)};${n(h.newBalance)};${n(h.diff)}\n`;
             });
 
+            csv += '\nLANCAMENTOS DATADOS\nData;Tipo;Valor;Observacao\n';
+            (appState.entries || []).slice().sort((a, b) => (a.date < b.date ? -1 : 1)).forEach(en => { csv += `${c(en.date)};${c(DATED_LABELS[en.field] || en.field)};${n(en.amount)};${c(en.note)}\n`; });
+            csv += '\nHISTORICO DE ALTERACOES\nData/Hora;Descricao\n';
+            (appState.auditLog || []).forEach(h => { csv += `${c(h.ts)};${c(h.text)}\n`; });
+
             downloadBlob(csv, 'text/csv;charset=utf-8;', `relatorio_financeiro_${appState.referenceDate}.csv`);
             markBackupDone();
             showToast('Planilha CSV exportada!');
@@ -2343,7 +2427,10 @@
                 () => {
                     createAutoSnapshot(true);
                     pushUndoSnapshot();
+                    const keepLog = appState.auditLog || [];
                     appState = createZeroData();
+                    appState.auditLog = keepLog;
+                    logChange('Sistema zerado (cópia de segurança mantida em Backups)');
                     window.appState = appState;
                     saveState({ trackChange: false });
                     renderAll();
@@ -2564,6 +2651,7 @@
                     pushUndoSnapshot();
                     appState = restored;
                     window.appState = appState;
+                    logChange(`Cópia restaurada (${b.label})`);
                     saveState({ trackChange: false });
                     renderAll();
                     closeBackupModal();
@@ -2694,10 +2782,95 @@
                 el.dataset.prev = el.value;
             }
         }
+        // ===== Lançamentos com data (ponto 5: caixa por data) =====
+        const DATED_LABELS = { parc1: '1ª Parcela', parc2: '2ª Parcela', adicional: 'Adicional', rendimentos: 'Rendimento', despesas: 'Despesa (−)', retiradas: 'Retirada (−)' };
+
+        function datedSum(monthId, field) {
+            return round2((appState.entries || []).filter(e => (e.date || '').startsWith(monthId) && e.field === field).reduce((a, e) => a + round2(e.amount || 0), 0));
+        }
+
+        function ensureMonthExists(id) {
+            if (appState.months.some(m => m.id === id)) return;
+            const names = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+            const [y, mo] = id.split('-');
+            appState.months.push({ id, label: `${names[parseInt(mo, 10) - 1]}/${y}`, parc1: 0, parc2: 0, adicional: 0, rendimentos: 0, despesas: 0, cartao: 0, retiradas: 0 });
+            appState.months.sort((a, b) => (a.id < b.id ? -1 : 1));
+        }
+
+        function addDatedEntry(e) {
+            e.preventDefault();
+            const date = document.getElementById('ent-date').value || appState.referenceDate;
+            const field = document.getElementById('ent-type').value;
+            const note = document.getElementById('ent-note').value.trim();
+            let amount = round2(num(document.getElementById('ent-amount').value) || 0);
+            if (!amount) { showToast('Informe um valor diferente de zero.', 'error'); return; }
+            if (field === 'despesas' || field === 'retiradas') amount = -Math.abs(amount);
+            pushUndoSnapshot();
+            appState.entries = appState.entries || [];
+            ensureMonthExists(date.slice(0, 7));
+            appState.entries.push({ id: 'ent-' + Date.now(), date, field, amount, note });
+            logChange(`Lançamento datado: ${DATED_LABELS[field]} ${formatBRL(amount)} em ${formatDateBR(date)}${note ? ' — ' + note : ''}`);
+            const amt = document.getElementById('ent-amount'); amt.value = ''; amt.dataset.prev = '';
+            document.getElementById('ent-note').value = '';
+            saveState();
+            renderAll();
+            showToast(`${DATED_LABELS[field]} de ${formatBRL(amount)} lançada em ${formatDateBR(date)}.`);
+        }
+
+        function updateDatedEntryDate(id, value) {
+            const en = (appState.entries || []).find(x => x.id === id);
+            if (!en || !value || value === en.date) return;
+            pushUndoSnapshot();
+            logChange(`Lançamento datado (${DATED_LABELS[en.field]} ${formatBRL(en.amount)}): data ${formatDateBR(en.date)} → ${formatDateBR(value)}`);
+            en.date = value;
+            ensureMonthExists(value.slice(0, 7));
+            saveState();
+            renderAll();
+        }
+
+        function deleteDatedEntry(id) {
+            const en = (appState.entries || []).find(x => x.id === id);
+            if (!en) return;
+            openConfirmModal('Excluir lançamento', `Excluir ${DATED_LABELS[en.field]} de ${formatBRL(en.amount)} em ${formatDateBR(en.date)}?`, () => {
+                pushUndoSnapshot();
+                appState.entries = appState.entries.filter(x => x.id !== id);
+                logChange(`Lançamento datado excluído: ${DATED_LABELS[en.field]} ${formatBRL(en.amount)} (${formatDateBR(en.date)})${en.note ? ' — ' + en.note : ''}`);
+                saveState();
+                renderAll();
+                showToast('Lançamento excluído.', 'info');
+            });
+        }
+
+        function renderDatedEntries(m) {
+            const box = document.getElementById('dated-entries-list');
+            if (!box) return;
+            const dateEl = document.getElementById('ent-date');
+            if (dateEl && !dateEl.value) dateEl.value = m.refDate;
+            const list = (appState.entries || []).slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (a.id < b.id ? 1 : -1)));
+            box.innerHTML = list.length === 0
+                ? `<div class="text-slate-400 italic py-2">Nenhum lançamento datado ainda.</div>`
+                : list.map(en => {
+                    const neg = en.amount < 0;
+                    const fut = en.date > m.refDate;
+                    return `<div class="flex items-center justify-between gap-2 py-1.5 px-3 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 ${fut ? 'opacity-75' : ''}">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <input type="date" value="${esc(en.date)}" onchange="updateDatedEntryDate('${en.id}', this.value)" class="bg-transparent text-xs focus:outline-none">
+                            ${fut ? '<span class="px-1.5 py-0.5 text-[9px] font-medium uppercase rounded bg-sky-500/10 text-sky-500">Futuro</span>' : ''}
+                            <span class="font-semibold ${neg ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'}">${DATED_LABELS[en.field] || esc(en.field)}</span>
+                            <span class="text-slate-400 truncate">${esc(en.note || '')}</span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="money-val font-mono font-bold ${neg ? 'text-rose-500' : 'text-emerald-500'}">${formatBRL(en.amount)}</span>
+                            <button onclick="deleteDatedEntry('${en.id}')" class="p-1 text-slate-400 hover:text-rose-500 transition" title="Excluir"><i class="ph-bold ph-trash"></i></button>
+                        </div>
+                    </div>`;
+                }).join('');
+        }
+
         function logChange(text) {
             appState.auditLog = appState.auditLog || [];
             appState.auditLog.unshift({ ts: formatDateTimeNowBR(), text });
-            if (appState.auditLog.length > 300) appState.auditLog.length = 300;
+            if (appState.auditLog.length > 1000) appState.auditLog.length = 1000;
         }
         function renderAuditLog() {
             const el = document.getElementById('audit-log-list');
@@ -4320,6 +4493,31 @@
     if (!currentUser) setCloudBadge('Nuvem Offline • Entrar', 'local');
   });
 })();
+</script>
+<script>
+    // PWA: service worker e botão "Instalar app"
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const b = document.getElementById('install-app-btn');
+        if (b) b.classList.remove('hidden');
+    });
+    window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        const b = document.getElementById('install-app-btn');
+        if (b) b.classList.add('hidden');
+    });
+    async function installApp() {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        document.getElementById('install-app-btn').classList.add('hidden');
+    }
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch((err) => console.warn('Service worker:', err)));
+    }
 </script>
 </body>
 </html>

@@ -1,0 +1,8 @@
+# Nunca suba backups com dados financeiros reais
+backup_*.json
+*.backup.json
+financaspro_backup_automatico.json
+financaspro_backup*.json
+controle_financeiro_*.xlsx
+relatorio_financeiro_*.csv
+*.csv
