@@ -82,8 +82,7 @@
         .privacy-blur #kpi-loans-receivable,
         .privacy-blur #kpi-net-worth-today,
         .privacy-blur #kpi-projected-total,
-        .privacy-blur #reconcile-system-cash,
-        .privacy-blur #total-yield-accumulated-badge,
+            .privacy-blur #total-yield-accumulated-badge,
         .privacy-blur #comp-monthly-acc,
         .privacy-blur #comp-loans-out,
         .privacy-blur #comp-loans-in,
@@ -449,87 +448,50 @@
                 </div>
             </div>
 
-            <!-- Meta de Reserva -->
-            <div id="reserve-goal-card" class="bg-white dark:bg-slate-900 rounded-2xl px-5 py-3.5 border border-slate-200 dark:border-slate-800 shadow-sm">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <i class="ph-bold ph-target text-emerald-500 text-base"></i>
-                        <span class="text-xs font-bold text-slate-800 dark:text-slate-200">Meta de Reserva</span>
-                        <span id="goal-summary-text" class="text-xs text-slate-500 dark:text-slate-400 money-val">Nenhuma meta definida</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span id="goal-pct-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">0%</span>
-                        <form id="goal-edit-form" onsubmit="saveReserveGoal(event)" class="hidden items-center gap-1.5">
-                            <input type="text" inputmode="decimal" autocomplete="off" id="goal-input" oninput="maskMoney(this)" onkeydown="currencyKeydown(event)" placeholder="Ex: 20.000,00" class="w-32 px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                            <button type="submit" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">Salvar</button>
-                            <button type="button" onclick="toggleGoalEditor(false)" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 text-[11px]">Cancelar</button>
-                        </form>
-                        <button id="goal-edit-btn" type="button" onclick="toggleGoalEditor(true)" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">Definir meta</button>
-                    </div>
-                </div>
-                <div id="goal-progress-wrap" class="hidden mt-2.5 w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                    <div id="goal-progress-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300" style="width: 0%"></div>
-                </div>
-            </div>
-
             <div class="grid grid-cols-1 gap-6">
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-indigo-200 dark:border-indigo-500/30 shadow-sm flex flex-col justify-between">
                     <div>
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                            <div class="flex items-center gap-2.5">
-                                <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center"><i class="ph-fill ph-arrows-clockwise text-xl"></i></div>
-                                <div>
-                                    <h2 class="text-base font-bold text-slate-900 dark:text-white">Conciliar Saldo Bancário / Lançar Rendimento Manual</h2>
-                                    <p class="text-xs text-slate-500 dark:text-slate-400">Informe o saldo atual do app do banco ou lance o rendimento variável do dia</p>
+                        <div class="grid grid-cols-1 lg:grid-cols-[2fr_1fr_auto] gap-3 items-stretch">
+                            <!-- Meta de Reserva -->
+                            <div id="reserve-goal-card" class="min-h-[3rem] px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-800 flex flex-col justify-center min-w-0">
+                                <div class="flex items-center justify-between gap-2 min-w-0">
+                                    <div class="flex items-center gap-1.5 min-w-0">
+                                        <i class="ph-bold ph-target text-emerald-500 text-sm shrink-0"></i>
+                                        <span class="text-[11px] font-bold text-slate-800 dark:text-slate-200 whitespace-nowrap">Meta de Reserva</span>
+                                        <span id="goal-summary-text" class="text-[11px] text-slate-500 dark:text-slate-400 money-val truncate">Nenhuma meta definida</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        <span id="goal-pct-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">0%</span>
+                                        <form id="goal-edit-form" onsubmit="saveReserveGoal(event)" class="hidden items-center gap-1">
+                                            <input type="text" inputmode="decimal" autocomplete="off" id="goal-input" oninput="maskMoney(this)" onkeydown="currencyKeydown(event)" placeholder="Ex: 20.000,00" class="w-24 px-2 py-0.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                            <button type="submit" class="px-2 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-semibold">Salvar</button>
+                                            <button type="button" onclick="toggleGoalEditor(false)" class="px-1.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 text-[10px]">Cancelar</button>
+                                        </form>
+                                        <button id="goal-edit-btn" type="button" onclick="toggleGoalEditor(true)" class="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-slate-200/70 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-200 transition">Definir meta</button>
+                                    </div>
+                                </div>
+                                <div id="goal-progress-wrap" class="hidden mt-1 w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                                    <div id="goal-progress-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300" style="width: 0%"></div>
                                 </div>
                             </div>
-                            <span id="reconcile-target-month-badge" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">Mês</span>
-                        </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
-                            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-800">
-                                <span class="text-xs font-medium text-slate-500 dark:text-slate-400 block mb-1">Caixa Registrado no Sistema</span>
-                                <span id="reconcile-system-cash" class="text-xl font-bold text-slate-900 dark:text-white">R$ 0,00</span>
-                                <span class="text-[11px] text-slate-400 block mt-1">Inclui rendimentos já conciliados</span>
-                            </div>
+                            <!-- Novo Caixa Líquido Hoje -->
+                            <label for="bank-actual-input" class="min-h-[3rem] px-3 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60 flex items-center gap-2 cursor-text focus-within:ring-2 focus-within:ring-indigo-500">
+                                <span class="text-sm font-bold text-slate-400">R$</span>
+                                <input type="text" inputmode="decimal" autocomplete="off" id="bank-actual-input" aria-label="Caixa Líquido Hoje (R$)" onkeydown="if(event.key==='Enter'){event.preventDefault();applyBankReconciliation();return;}currencyKeydown(event)" oninput="maskMoney(this)" placeholder="Caixa Líquido Hoje (R$)" class="w-full bg-transparent text-sm font-semibold text-slate-900 dark:text-white placeholder:font-normal placeholder:text-slate-400 focus:outline-none">
+                            </label>
 
-                            <div class="p-4 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60">
-                                <label for="bank-actual-input" class="text-xs font-semibold text-indigo-700 dark:text-indigo-300 block mb-1">Saldo Real no App do Banco Hoje (R$)</label>
-                                <div class="relative flex items-center">
-                                    <span class="text-sm font-bold text-slate-400 mr-1.5">R$</span>
-                                    <input type="text" inputmode="decimal" autocomplete="off" id="bank-actual-input" onkeydown="if(event.key==='Enter'){event.preventDefault();applyBankReconciliation();return;}currencyKeydown(event)" oninput="maskMoney(this);previewReconciliationDiff()" placeholder="0,00" class="w-full bg-white dark:bg-slate-900 px-3 py-1.5 rounded-lg border border-indigo-300 dark:border-indigo-700 text-base font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                                </div>
-                                <div class="mt-2 flex items-center justify-between gap-2">
-                                    <select id="reconcile-type-select" class="bg-white dark:bg-slate-900 text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-indigo-200 dark:border-indigo-800 text-slate-700 dark:text-slate-200 focus:outline-none">
-                                        <option value="rendimento">Tipo: Rendimento da Aplicação</option>
-                                        <option value="aporte_ajuste">Tipo: Ajuste / Aporte não lançado</option>
-                                        <option value="despesa">Tipo: Despesa / saque esquecido</option>
-                                    </select>
-                                    <span id="reconcile-diff-preview" class="text-[11px] font-bold text-slate-500">Diferença: R$ 0,00</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-wrap items-center justify-between gap-3">
-                            <form onsubmit="addDirectYieldEntry(event)" class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
-                                <input type="text" inputmode="decimal" autocomplete="off" oninput="maskMoney(this)" onkeydown="currencyKeydown(event)" id="direct-yield-input" placeholder="Rendimento do dia (R$)" required class="flex-1 sm:w-44 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                                <button type="submit" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition whitespace-nowrap">
-                                    <i class="ph-bold ph-plus"></i><span>Lançar Rendimento</span>
-                                </button>
-                            </form>
-                            <button onclick="applyBankReconciliation()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-500/20 transition">
-                                <i class="ph-bold ph-check-circle text-lg"></i><span>Atualizar & Registrar Diferença</span>
+                            <button onclick="applyBankReconciliation()" class="min-h-[3rem] inline-flex items-center justify-center gap-2 px-5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-500/20 transition whitespace-nowrap">
+                                <i class="ph-bold ph-check-circle text-lg"></i><span>Aplicar Ajuste no Caixa</span>
                             </button>
                         </div>
                     </div>
 
-                    <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
+                    <div class="mt-3">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Últimas Conferências & Rendimentos</span>
+                            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Histórico de Ajustes do Caixa</span>
                             <div class="flex flex-wrap items-center gap-2">
                                 <input type="text" id="yield-history-search" oninput="renderYieldHistoryList()" placeholder="Filtrar mês ou tipo..." class="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] w-40 focus:outline-none focus:ring-1 focus:ring-indigo-500">
-                                <span id="month-yield-pct-badge" class="hidden px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"></span>
-                                <span id="total-yield-accumulated-badge" class="text-xs font-semibold text-emerald-500">Rendimento Acumulado: R$ 0,00</span>
                             </div>
                         </div>
                         <div id="yield-history-list" class="max-h-40 overflow-y-auto space-y-1.5 text-xs"></div>
@@ -545,7 +507,7 @@
                         <div class="flex items-start justify-between gap-3 py-2 border-b border-slate-100 dark:border-slate-800">
                             <div>
                                 <div class="font-semibold text-slate-800 dark:text-slate-200" id="comp-reserve-title">Acumulado Reserva</div>
-                                <div class="text-[11px] text-slate-500 dark:text-slate-400">Saldo inicial + entradas + rendimentos - despesas/retiradas</div>
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400">Saldo inicial + entradas - despesas/retiradas</div>
                             </div>
                             <span id="comp-monthly-acc" class="font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">R$ 0,00</span>
                         </div>
@@ -669,7 +631,6 @@
                                 <th class="py-3 px-2 text-right">1ª Parc</th>
                                 <th class="py-3 px-2 text-right">2ª Parc</th>
                                 <th class="py-3 px-2 text-right">Adicional</th>
-                                <th class="py-3 px-2 text-right text-emerald-600 dark:text-emerald-400">Rendimentos</th>
                                 <th class="py-3 px-2 text-right text-rose-600 dark:text-rose-400">Despesas (−)</th>
                                 <th class="py-3 px-2 text-right text-purple-600 dark:text-purple-400" title="Total automático das faturas Nubank + Mercado Pago importadas">Cartão (−)</th>
                                 <th class="py-3 px-2 text-right text-amber-600 dark:text-amber-400">Retiradas (−)</th>
@@ -692,7 +653,7 @@
                     <input type="date" id="ent-date" required class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
                     <select id="ent-type" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
                         <option value="parc1">1ª Parcela</option><option value="parc2">2ª Parcela</option><option value="adicional">Adicional</option>
-                        <option value="rendimentos">Rendimento</option><option value="despesas">Despesa (−)</option><option value="retiradas">Retirada (−)</option>
+                        <option value="despesas">Despesa (−)</option><option value="retiradas">Retirada (−)</option>
                     </select>
                     <input type="text" inputmode="decimal" autocomplete="off" id="ent-amount" placeholder="Valor (R$)" required oninput="maskMoney(this)" onkeydown="currencyKeydown(event)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
                     <input type="text" id="ent-note" placeholder="Observação (opcional)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
@@ -1073,7 +1034,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
                     <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">Evolução Mensal da Reserva</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Entradas + Rendimentos vs. Saídas e Saldo Acumulado</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Entradas vs. Saídas e Saldo Acumulado</p>
                     <div class="h-72 relative"><canvas id="chart-monthly-evolution"></canvas></div>
                 </div>
                 <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
@@ -1102,8 +1063,8 @@
                         <p class="text-slate-600 dark:text-slate-300">Na aba <strong>Controle Mensal</strong>, informe quanto você já tinha guardado antes do primeiro mês da tabela no campo <strong>Saldo Inicial (R$)</strong>. Depois preencha entradas (<em>1ª Parc, 2ª Parc, Adicional</em>) e saídas com sinal negativo (<em>Despesas, Retiradas</em>).</p>
                     </div>
                     <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-1.5">
-                        <div class="font-bold text-sm text-emerald-500">2. Rendimentos Diários Variáveis</div>
-                        <p class="text-slate-600 dark:text-slate-300">No <strong>Painel & Caixa</strong>, digite o rendimento exato do dia e clique em <strong>Lançar Rendimento</strong>, ou digite o saldo total do app do banco e clique em <strong>Atualizar & Registrar Diferença</strong>.</p>
+                        <div class="font-bold text-sm text-emerald-500">2. Ajuste do Caixa Líquido</div>
+                        <p class="text-slate-600 dark:text-slate-300">No <strong>Painel & Caixa</strong>, digite o valor correto do <strong>Caixa Líquido Hoje</strong> e clique em <strong>Aplicar Ajuste no Caixa</strong>. O sistema calcula a diferença (para mais ou para menos) e a registra no campo <strong>Adicional</strong> do mês da Data Ref.</p>
                     </div>
                     <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-1.5">
                         <div class="font-bold text-sm text-amber-500">3. Empréstimos e Caixa Real</div>
@@ -1189,6 +1150,12 @@
             st.auditLog = st.auditLog || [];
             st.entries = st.entries || [];
             migrateCardCategories(st);
+            // Coluna Rendimentos removida: valores existentes passam para Adicional (o caixa não muda)
+            (st.months || []).forEach(m => {
+                if (m.rendimentos) { m.adicional = round2((m.adicional || 0) + m.rendimentos); }
+                m.rendimentos = 0;
+            });
+            (st.entries || []).forEach(en => { if (en.field === 'rendimentos') en.field = 'adicional'; });
             (st.months || []).forEach(m => { if (typeof m.cartao !== 'number' || isNaN(m.cartao)) m.cartao = 0; });
             (st.months || []).forEach(m => {
                 const sum = round2(st.cardTransactions.filter(t => t.monthId === m.id).reduce((acc, t) => acc + round2(t.amount || 0), 0));
@@ -1549,18 +1516,6 @@
             document.getElementById('kpi-net-worth-today').textContent = formatBRL(m.netWorthToday);
             document.getElementById('kpi-projected-total').textContent = formatBRL(m.projectedTotal);
 
-            document.getElementById('reconcile-target-month-badge').textContent = `Mês: ${refLabel}`;
-            document.getElementById('reconcile-system-cash').textContent = formatBRL(m.cashToday);
-            document.getElementById('total-yield-accumulated-badge').textContent = `Rendimento Acumulado: ${formatBRL(m.totalYieldAll)}`;
-            const pctBadge = document.getElementById('month-yield-pct-badge');
-            if (pctBadge) {
-                if (refMonthObj && refMonthObj.yieldPct !== null) {
-                    pctBadge.textContent = `${refMonthObj.yieldPct >= 0 ? '+' : ''}${refMonthObj.yieldPct.toFixed(2).replace('.', ',')}% em ${refLabel}`;
-                    pctBadge.classList.remove('hidden');
-                } else {
-                    pctBadge.classList.add('hidden');
-                }
-            }
             renderReserveGoal(m);
 
             document.getElementById('comp-reserve-title').textContent = `Acumulado Reserva (até ${refLabel})`;
@@ -1586,13 +1541,12 @@
 
         function renderMonthlyTable(m) {
             const tbody = document.getElementById('monthly-table-body');
-            let sumParc1 = 0, sumParc2 = 0, sumAdic = 0, sumRend = 0, sumDesp = 0, sumCard = 0, sumRet = 0, sumNet = 0;
+            let sumParc1 = 0, sumParc2 = 0, sumAdic = 0, sumDesp = 0, sumCard = 0, sumRet = 0, sumNet = 0;
 
             tbody.innerHTML = m.computedMonths.map((row, idx) => {
                 sumParc1 = round2(sumParc1 + row.parc1);
                 sumParc2 = round2(sumParc2 + row.parc2);
                 sumAdic = round2(sumAdic + row.adicional);
-                sumRend = round2(sumRend + row.rendimentos);
                 sumDesp = round2(sumDesp + row.despesas);
                 sumCard = round2(sumCard + row.cartao);
                 sumRet = round2(sumRet + row.retiradas);
@@ -1614,7 +1568,6 @@
                         ${renderEditableMonthCell(idx, 'parc1', row.parc1)}
                         ${renderEditableMonthCell(idx, 'parc2', row.parc2)}
                         ${renderEditableMonthCell(idx, 'adicional', row.adicional)}
-                        ${renderEditableMonthCell(idx, 'rendimentos', row.rendimentos, 'text-emerald-600 dark:text-emerald-400 font-semibold')}
                         ${renderEditableMonthCell(idx, 'despesas', row.despesas, 'text-rose-600 dark:text-rose-400')}
                         <td class="py-1.5 px-1.5 text-right whitespace-nowrap">
                             <button type="button" onclick="openMonthCardDetails('${esc(row.id)}')" title="Clique para ver ou importar faturas de ${esc(row.label)}" class="inline-flex items-center justify-end gap-1 w-24 font-mono text-xs px-2 py-1 rounded-lg bg-purple-500/5 hover:bg-purple-500/15 text-purple-600 dark:text-purple-400 font-semibold transition">
@@ -1646,7 +1599,6 @@
                     <td class="py-3 px-2 text-right font-mono text-xs">${formatBRL(sumParc1)}</td>
                     <td class="py-3 px-2 text-right font-mono text-xs">${formatBRL(sumParc2)}</td>
                     <td class="py-3 px-2 text-right font-mono text-xs">${formatBRL(sumAdic)}</td>
-                    <td class="py-3 px-2 text-right font-mono text-xs text-emerald-600 dark:text-emerald-400">${formatBRL(sumRend)}</td>
                     <td class="py-3 px-2 text-right font-mono text-xs text-rose-600 dark:text-rose-400">${formatBRL(sumDesp)}</td>
                     <td class="py-3 px-2 text-right font-mono text-xs text-purple-600 dark:text-purple-400">${formatBRL(sumCard)}</td>
                     <td class="py-3 px-2 text-right font-mono text-xs text-amber-600 dark:text-amber-400">${formatBRL(sumRet)}</td>
@@ -1657,7 +1609,7 @@
             `;
         }
 
-        const MONTH_FIELDS = ['parc1', 'parc2', 'adicional', 'rendimentos', 'despesas', 'retiradas'];
+        const MONTH_FIELDS = ['parc1', 'parc2', 'adicional', 'despesas', 'retiradas'];
 
         function handleMonthCellKeydown(e, idx, field) {
             if (e.key === 'Enter' || e.key === 'Tab') {
@@ -1809,6 +1761,7 @@
         function previewReconciliationDiff() {
             const inputVal = document.getElementById('bank-actual-input').value;
             const previewEl = document.getElementById('reconcile-diff-preview');
+            if (!previewEl) return;
             if (inputVal === '' || isNaN(num(inputVal))) {
                 previewEl.textContent = 'Diferença: R$ 0,00';
                 previewEl.className = 'text-[11px] font-bold text-slate-500';
@@ -1822,69 +1775,40 @@
 
         function applyBankReconciliation(skipConfirm = false) {
             const inputEl = document.getElementById('bank-actual-input');
-            const entryType = document.getElementById('reconcile-type-select').value;
             const rawVal = num(inputEl.value);
-            if (isNaN(rawVal)) { showToast('Digite o saldo atual do aplicativo do banco.', 'error'); return; }
+            if (inputEl.value.trim() === '' || isNaN(rawVal)) { showToast('Digite o novo valor do Caixa Líquido Hoje.', 'error'); return; }
 
             const m = calculateFinancialMetrics();
-            const bankBalance = round2(rawVal);
+            const newCash = round2(rawVal);
             const prevCash = m.cashToday;
-            const diff = round2(bankBalance - prevCash);
+            const diff = round2(newCash - prevCash);
 
-            if (Math.abs(diff) < 0.01) { showToast('O saldo do banco já está exatamente igual ao sistema!', 'info'); return; }
+            if (Math.abs(diff) < 0.01) { showToast('O caixa já está exatamente nesse valor.', 'info'); return; }
 
-            if (entryType === 'despesa' && diff > 0) { showToast('Despesa esquecida exige saldo do banco MENOR que o do sistema.', 'error'); return; }
             if (!skipConfirm) {
                 const warns = [];
-                if (m.refDate !== getTodayISO()) warns.push(`A Data Ref. (${formatDateBR(m.refDate)}) não é hoje: empréstimos e lançamentos posteriores a ela ainda não entram no caixa.`);
-                if (diff < 0) appState.loans.filter(l => Math.abs(round2(l.principal) - Math.abs(diff)) < 0.01).forEach(l => warns.push(`O valor bate com o empréstimo de ${l.name} (${formatBRL(l.principal)}, ${formatDateBR(l.date)}); confira se já foi lançado.`));
-                if (Math.abs(diff) > Math.max(100, Math.abs(prevCash) * 0.05)) warns.push(`A diferença de ${formatBRL(diff)} é grande: confira se não há despesa, empréstimo ou recebimento não lançado.`);
-                if (entryType === 'rendimento' && diff < 0) warns.push('Rendimento negativo é incomum; pode ser uma despesa ou saque esquecido (tipo "Despesa / saque esquecido").');
+                if (m.refDate !== getTodayISO()) warns.push(`A Data Ref. (${formatDateBR(m.refDate)}) não é hoje: o ajuste vale para o caixa nessa data.`);
+                if (Math.abs(diff) > Math.max(100, Math.abs(prevCash) * 0.05)) warns.push(`O ajuste de ${diff >= 0 ? '+' : ''}${formatBRL(diff)} é grande (caixa vai de ${formatBRL(prevCash)} para ${formatBRL(newCash)}).`);
                 if (warns.length) {
-                    openConfirmModal('Confirmar conciliação', warns.join(' ') + ' Registrar mesmo assim?', () => applyBankReconciliation(true));
+                    openConfirmModal('Confirmar ajuste do caixa', warns.join(' ') + ' Aplicar mesmo assim?', () => applyBankReconciliation(true));
                     return;
                 }
             }
             pushUndoSnapshot();
-            let targetMonth = appState.months.find(item => item.id === m.refMonthId) || appState.months[appState.months.length - 1];
-            if (entryType === 'rendimento') targetMonth.rendimentos = round2(targetMonth.rendimentos + diff);
-            else if (entryType === 'despesa') targetMonth.despesas = round2(targetMonth.despesas + diff);
-            else targetMonth.adicional = round2(targetMonth.adicional + diff);
-            logChange(`Conciliação (${entryType}): ${formatBRL(prevCash)} → ${formatBRL(bankBalance)} em ${targetMonth.label}`);
+            // O ajuste (positivo ou negativo) entra no campo Adicional do mês da Data Ref.
+            const targetMonth = appState.months.find(item => item.id === m.refMonthId) || appState.months[appState.months.length - 1];
+            targetMonth.adicional = round2(targetMonth.adicional + diff);
+            logChange(`Ajuste do caixa: ${formatBRL(prevCash)} → ${formatBRL(newCash)} (${diff >= 0 ? '+' : ''}${formatBRL(diff)}) em ${targetMonth.label}`);
 
             appState.yieldHistory.unshift({
                 id: 'conc-' + Date.now(), date: appState.referenceDate, timestamp: formatDateTimeNowBR(),
-                monthId: targetMonth.id, monthLabel: targetMonth.label, entryType, prevBalance: prevCash, newBalance: bankBalance, diff
+                monthId: targetMonth.id, monthLabel: targetMonth.label, entryType: 'aporte_ajuste', prevBalance: prevCash, newBalance: newCash, diff
             });
 
-            inputEl.value = '';
+            inputEl.value = ''; inputEl.dataset.prev = '';
             saveState();
             renderAll();
-            showToast(`${entryType === 'aporte_ajuste' ? 'Ajuste/Aporte' : entryType === 'despesa' ? 'Despesa' : 'Rendimento'} de ${formatBRL(diff)} registrado em ${targetMonth.label}!`);
-        }
-
-        function addDirectYieldEntry(e) {
-            e.preventDefault();
-            const inputEl = document.getElementById('direct-yield-input');
-            const amount = round2(num(inputEl.value));
-            if (isNaN(amount) || amount === 0) { showToast('Informe um valor diferente de zero para o rendimento.', 'error'); return; }
-
-            const m = calculateFinancialMetrics();
-            pushUndoSnapshot();
-            let targetMonth = appState.months.find(item => item.id === m.refMonthId) || appState.months[appState.months.length - 1];
-            targetMonth.rendimentos = round2(targetMonth.rendimentos + amount);
-            logChange(`Rendimento lançado: ${formatBRL(amount)} em ${targetMonth.label}`);
-
-            appState.yieldHistory.unshift({
-                id: 'conc-' + Date.now(), date: appState.referenceDate, timestamp: formatDateTimeNowBR(),
-                monthId: targetMonth.id, monthLabel: targetMonth.label, entryType: 'rendimento',
-                prevBalance: m.cashToday, newBalance: round2(m.cashToday + amount), diff: amount
-            });
-
-            inputEl.value = '';
-            saveState();
-            renderAll();
-            showToast(`Rendimento de ${formatBRL(amount)} lançado em ${targetMonth.label}!`);
+            showToast(`Caixa ajustado de ${formatBRL(prevCash)} para ${formatBRL(newCash)} (${diff >= 0 ? '+' : ''}${formatBRL(diff)}).`);
         }
 
         function handleReferenceDateChange(newDate) {
@@ -2241,7 +2165,7 @@
                     labels: m.computedMonths.map(x => x.label),
                     datasets: [
                         { type: 'line', label: 'Saldo Acumulado', data: m.computedMonths.map(x => x.accumulated), borderColor: '#6366f1', backgroundColor: '#6366f1', borderWidth: 3, tension: 0.3, yAxisID: 'y' },
-                        { label: 'Entradas + Rendimentos', data: m.computedMonths.map(x => x.totalIn), backgroundColor: 'rgba(16, 185, 129, 0.75)', borderRadius: 6 },
+                        { label: 'Entradas', data: m.computedMonths.map(x => x.totalIn), backgroundColor: 'rgba(16, 185, 129, 0.75)', borderRadius: 6 },
                         { label: 'Despesas + Retiradas', data: m.computedMonths.map(x => x.totalOut), backgroundColor: 'rgba(244, 63, 94, 0.75)', borderRadius: 6 }
                     ]
                 },
@@ -2348,8 +2272,8 @@
                     ['Projecao Futura Total', m.projectedTotal]
                 ], 'PAINEL');
 
-                const controle = [['Mes/Ano', '1a Parc', '2a Parc', 'Adicional', 'Rendimentos', 'Despesas', 'Cartao', 'Retiradas', 'Saldo Mes', 'Acumulado']];
-                m.computedMonths.forEach(r => controle.push([r.label, r.parc1, r.parc2, r.adicional, r.rendimentos, r.despesas, r.cartao, r.retiradas, r.monthBalance, r.accumulated]));
+                const controle = [['Mes/Ano', '1a Parc', '2a Parc', 'Adicional', 'Despesas', 'Cartao', 'Retiradas', 'Saldo Mes', 'Acumulado']];
+                m.computedMonths.forEach(r => controle.push([r.label, r.parc1, r.parc2, r.adicional, r.despesas, r.cartao, r.retiradas, r.monthBalance, r.accumulated]));
                 add(controle, 'CONTROLE');
 
                 const cardsSheet = [['Fatura (Mes)', 'Cartao', 'Data', 'Descricao', 'Categoria', 'Valor']];
@@ -2440,9 +2364,9 @@
             csv += 'RESUMO\nIndicador;Valor\n';
             csv += `Data de Referencia;${c(appState.referenceDate)}\nMeta de Reserva;${n(appState.reserveGoal || 0)}\nCaixa Liquido Hoje;${n(m.cashToday)}\nSaldo a Receber;${n(m.receivableToday)}\nPatrimonio Atual;${n(m.netWorthToday)}\nJuros de Emprestimos Futuros;${n(m.futureLoansGain)}\nProjecoes Extras Ativas;${n(m.activeFutureEventsTotal)}\nProjecao Futura Total;${n(m.projectedTotal)}\n`;
 
-            csv += '\nCONTROLE MENSAL\nMes/Ano;1a Parc;2a Parc;Adicional;Rendimentos;Despesas;Cartao;Retiradas;Saldo Mes;Acumulado\n';
+            csv += '\nCONTROLE MENSAL\nMes/Ano;1a Parc;2a Parc;Adicional;Despesas;Cartao;Retiradas;Saldo Mes;Acumulado\n';
             m.computedMonths.forEach(r => {
-                csv += `${c(r.label)};${n(r.parc1)};${n(r.parc2)};${n(r.adicional)};${n(r.rendimentos)};${n(r.despesas)};${n(r.cartao)};${n(r.retiradas)};${n(r.monthBalance)};${n(r.accumulated)}\n`;
+                csv += `${c(r.label)};${n(r.parc1)};${n(r.parc2)};${n(r.adicional)};${n(r.despesas)};${n(r.cartao)};${n(r.retiradas)};${n(r.monthBalance)};${n(r.accumulated)}\n`;
             });
 
             csv += '\nCARTOES E GASTOS\nFatura;Cartao;Data;Descricao;Categoria;Valor\n';
@@ -3179,7 +3103,7 @@
                     if (targetMonth) {
                         if (item.entryType === 'despesa') targetMonth.despesas = round2(targetMonth.despesas - item.diff);
                         else if (item.entryType === 'aporte_ajuste') targetMonth.adicional = round2(targetMonth.adicional - item.diff);
-                        else targetMonth.rendimentos = round2(targetMonth.rendimentos - item.diff);
+                        else targetMonth.adicional = round2(targetMonth.adicional - item.diff);
                     }
                     appState.yieldHistory = (appState.yieldHistory || []).filter(x => x.id !== id);
                     logChange(`Estorno de conciliação (${item.entryType || 'rendimento'}): ${formatBRL(item.diff)} em ${item.monthLabel}`);
