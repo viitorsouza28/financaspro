@@ -11,10 +11,7 @@
     <meta name="apple-mobile-web-app-title" content="FinançasPro">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-    <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
-    <link rel="apple-touch-icon" href="icons/icon-192.png">
-    <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM2MzY2RjEiLz48c3RvcCBvZmZzZXQ9IjAuNSIgc3RvcC1jb2xvcj0iIzRGNDZFNSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzkzMzNFQSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiByeD0iMjIuNSIgZmlsbD0idXJsKCNnKSIvPjxyZWN0IHg9IjIzIiB5PSI1NCIgd2lkdGg9IjE0IiBoZWlnaHQ9IjIwIiByeD0iMy41IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuNTUiLz48cmVjdCB4PSI0MyIgeT0iNDEiIHdpZHRoPSIxNCIgaGVpZ2h0PSIzMyIgcng9IjMuNSIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIwLjc4Ii8+PHJlY3QgeD0iNjMiIHk9IjI0IiB3aWR0aD0iMTQiIGhlaWdodD0iNTAiIHJ4PSIzLjUiIGZpbGw9IiNmZmYiLz48L3N2Zz4=">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <title>FinançasPro - Controle de Reserva, Caixa & Empréstimos</title>
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -24,19 +21,43 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <script>
         (function () {
+            // Temas: 'default' (Padrão), 'light' (Claro) e 'black' (Dark, preto puro)
+            window.__applyTheme = function (t) {
+                const h = document.documentElement;
+                h.classList.toggle('dark', t !== 'light');
+                h.classList.toggle('theme-black', t === 'black');
+                const m = document.querySelector('meta[name="theme-color"]');
+                if (m) m.setAttribute('content', t === 'light' ? '#f8fafc' : t === 'black' ? '#000000' : '#0f172a');
+            };
             try {
-                const saved = localStorage.getItem('financas_pro_theme_v1');
-                if (saved === 'light') document.documentElement.classList.remove('dark');
-                else if (saved === 'dark') document.documentElement.classList.add('dark');
+                let saved = localStorage.getItem('financas_pro_theme_v2');
+                if (!saved) saved = localStorage.getItem('financas_pro_theme_v1') === 'light' ? 'light' : 'default';
+                window.__applyTheme(saved);
                 if (localStorage.getItem('financas_pro_privacy_v1') === '1') document.documentElement.classList.add('privacy-blur');
             } catch (e) {}
         })();
+        const slatePalette = {};
+        [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].forEach(k => {
+            slatePalette[k] = 'rgb(var(--s-' + k + ') / <alpha-value>)';
+        });
         tailwind.config = {
             darkMode: 'class',
-            theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } } }
+            theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] }, colors: { slate: slatePalette } } }
         }
     </script>
     <style>
+        /* Paleta base (Padrão e Claro) = slate padrão do Tailwind */
+        :root {
+            --s-50: 248 250 252; --s-100: 241 245 249; --s-200: 226 232 240; --s-300: 203 213 225;
+            --s-400: 148 163 184; --s-500: 100 116 139; --s-600: 71 85 105; --s-700: 51 65 85;
+            --s-800: 30 41 59; --s-900: 15 23 42; --s-950: 2 6 23;
+        }
+        /* Tema Dark: fundo preto puro e cinzas neutros */
+        html.theme-black {
+            --s-50: 250 250 250; --s-100: 244 244 245; --s-200: 228 228 231; --s-300: 212 212 216;
+            --s-400: 161 161 170; --s-500: 113 113 122; --s-600: 82 82 91; --s-700: 46 46 52;
+            --s-800: 28 28 32; --s-900: 14 14 16; --s-950: 0 0 0;
+        }
         /* App instalado / celular */
         html { -webkit-tap-highlight-color: transparent; }
         body { padding-bottom: env(safe-area-inset-bottom, 0px); }
@@ -261,8 +282,20 @@
     <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
-                    <i class="ph-bold ph-vault text-xl"></i>
+                <div class="w-10 h-10 shrink-0 rounded-[22.5%] shadow-lg shadow-indigo-500/20">
+                    <svg class="block w-full h-full" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FinançasPro">
+                        <defs>
+                            <linearGradient id="fp-logo-grad" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0" stop-color="#6366F1"/>
+                                <stop offset="0.5" stop-color="#4F46E5"/>
+                                <stop offset="1" stop-color="#9333EA"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="100" height="100" rx="22.5" fill="url(#fp-logo-grad)"/>
+                        <rect x="23" y="54" width="14" height="20" rx="3.5" fill="#fff" fill-opacity="0.55"/>
+                        <rect x="43" y="41" width="14" height="33" rx="3.5" fill="#fff" fill-opacity="0.78"/>
+                        <rect x="63" y="24" width="14" height="50" rx="3.5" fill="#fff"/>
+                    </svg>
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
@@ -310,9 +343,29 @@
                     <button id="install-app-btn" onclick="installApp()" class="hidden p-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition" title="Instalar como aplicativo">
                         <i class="ph-bold ph-device-mobile text-base"></i>
                     </button>
-                    <button id="theme-toggle" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition" title="Alternar Tema">
-                        <i id="theme-icon" class="ph-bold ph-sun text-base"></i>
-                    </button>
+                    <div id="theme-picker" class="relative">
+                        <button id="theme-toggle" type="button" aria-haspopup="menu" aria-expanded="false" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition" title="Alternar Tema">
+                            <i id="theme-icon" class="ph-bold ph-moon text-base"></i>
+                        </button>
+                        <div id="theme-menu" role="menu" class="hidden absolute right-0 top-full mt-2 w-48 z-50 p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl">
+                            <p class="px-2.5 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Tema</p>
+                            <button type="button" role="menuitemradio" aria-checked="false" data-theme="default" onclick="setTheme('default')" class="theme-opt w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
+                                <span class="w-4 h-4 rounded-full border border-slate-300 dark:border-slate-600 shrink-0" style="background:#0f172a"></span>
+                                <span class="flex-1">Padrão</span>
+                                <i class="theme-check ph-bold ph-check text-indigo-500 hidden"></i>
+                            </button>
+                            <button type="button" role="menuitemradio" aria-checked="false" data-theme="light" onclick="setTheme('light')" class="theme-opt w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
+                                <span class="w-4 h-4 rounded-full border border-slate-300 dark:border-slate-600 shrink-0" style="background:#ffffff"></span>
+                                <span class="flex-1">Claro</span>
+                                <i class="theme-check ph-bold ph-check text-indigo-500 hidden"></i>
+                            </button>
+                            <button type="button" role="menuitemradio" aria-checked="false" data-theme="black" onclick="setTheme('black')" class="theme-opt w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
+                                <span class="w-4 h-4 rounded-full border border-slate-300 dark:border-slate-600 shrink-0" style="background:#000000"></span>
+                                <span class="flex-1">Dark</span>
+                                <i class="theme-check ph-bold ph-check text-indigo-500 hidden"></i>
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -329,7 +382,6 @@
                 </button>
                 <button onclick="switchTab('cartoes')" id="tab-btn-cartoes" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition whitespace-nowrap">
                     <i class="ph-bold ph-credit-card"></i><span>Cartões & Gastos</span>
-                    <span id="badge-cards-count" class="ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-purple-500/20 text-purple-600 dark:text-purple-400">0</span>
                 </button>
                 <button onclick="switchTab('graficos')" id="tab-btn-graficos" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition whitespace-nowrap">
                     <i class="ph-bold ph-chart-line-up"></i><span>Gráficos & Análise</span>
@@ -1068,7 +1120,7 @@
         // 1. ESTADO E PERSISTÊNCIA
         // =========================================================================
         const STORAGE_KEY = 'financas_pro_local_v1';
-        const THEME_KEY = 'financas_pro_theme_v1';
+        const THEME_KEY = 'financas_pro_theme_v2';
         const PRIVACY_KEY = 'financas_pro_privacy_v1';
         const TAB_KEY = 'financas_pro_tab_v1';
         let undoStack = [];
@@ -1462,7 +1514,7 @@
                 refBtn.className = 'px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wide transition bg-amber-500 hover:bg-amber-600 text-white';
             }
             document.getElementById('initial-balance-input').value = fmtIn(appState.initialBalance || 0);
-            document.getElementById('badge-loans-count').textContent = m.computedLoans.filter(l => (l.isFuture ? l.remaining : l.remainingToday) > 0.005).length;
+            document.getElementById('badge-loans-count').textContent = m.computedLoans.filter(l => !l.isFuture && l.remainingToday > 0.005).length;
 
             renderDashboard(m);
             renderDueAlerts(m);
@@ -1474,8 +1526,6 @@
             updateUndoButton();
             updateBackupReminderBanner();
 
-            const cardBadge = document.getElementById('badge-cards-count');
-            if (cardBadge) cardBadge.textContent = (appState.cardTransactions || []).length;
             if (typeof renderCardsTab === 'function') renderCardsTab();
             if (!document.getElementById('view-graficos').classList.contains('hidden')) renderCharts(m);
         }
@@ -2442,22 +2492,58 @@
             );
         }
 
-        function syncThemeIcon() {
-            const icon = document.getElementById('theme-icon');
-            if (!icon) return;
-            icon.className = document.documentElement.classList.contains('dark')
-                ? 'ph-bold ph-sun text-base'
-                : 'ph-bold ph-moon text-base';
+        function getTheme() {
+            const h = document.documentElement;
+            if (!h.classList.contains('dark')) return 'light';
+            return h.classList.contains('theme-black') ? 'black' : 'default';
         }
 
-        document.getElementById('theme-toggle').addEventListener('click', () => {
-            const html = document.documentElement;
-            const isDark = html.classList.toggle('dark');
-            try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
+        function syncThemeIcon() {
+            const t = getTheme();
+            const icon = document.getElementById('theme-icon');
+            if (icon) {
+                icon.className = 'ph-bold ' + (t === 'light' ? 'ph-sun' : t === 'black' ? 'ph-moon-stars' : 'ph-moon') + ' text-base';
+            }
+            document.querySelectorAll('#theme-menu .theme-opt').forEach(btn => {
+                const on = btn.dataset.theme === t;
+                btn.setAttribute('aria-checked', on ? 'true' : 'false');
+                btn.classList.toggle('bg-indigo-500/10', on);
+                btn.querySelector('.theme-check').classList.toggle('hidden', !on);
+            });
+        }
+
+        function closeThemeMenu() {
+            document.getElementById('theme-menu').classList.add('hidden');
+            document.getElementById('theme-toggle').setAttribute('aria-expanded', 'false');
+        }
+
+        function toggleThemeMenu() {
+            const menu = document.getElementById('theme-menu');
+            const open = menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !open);
+            document.getElementById('theme-toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+
+        function setTheme(t) {
+            if (window.__applyTheme) window.__applyTheme(t);
+            try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
             syncThemeIcon();
+            closeThemeMenu();
             if (!document.getElementById('view-graficos').classList.contains('hidden')) {
                 renderCharts(calculateFinancialMetrics());
             }
+        }
+
+        document.getElementById('theme-toggle').addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleThemeMenu();
+        });
+        document.addEventListener('click', (e) => {
+            const picker = document.getElementById('theme-picker');
+            if (picker && !picker.contains(e.target)) closeThemeMenu();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeThemeMenu();
         });
 
         // =========================================================================
