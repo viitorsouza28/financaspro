@@ -284,11 +284,9 @@
         #monthly-table-wrap tfoot td:first-child { background: rgb(var(--s-100)); }
         html.dark #monthly-table-wrap tfoot td:first-child { background: rgb(var(--s-800)); }
 
-        /* ===== 5. DENSIDADE DAS TABELAS (COMPACTO / CONFORTÁVEL) ===== */
-        body.table-compact table th,
-        body.table-compact table td { padding-top: 0.3rem !important; padding-bottom: 0.3rem !important; }
-        body:not(.table-compact) table th,
-        body:not(.table-compact) table td { padding-top: 0.65rem !important; padding-bottom: 0.65rem !important; }
+        /* ===== 5. ESPAÇAMENTO DAS TABELAS (fixo, meio-termo entre compacto e confortável) ===== */
+        table th,
+        table td { padding-top: 0.475rem !important; padding-bottom: 0.475rem !important; }
 
         /* ===== 6. MODAIS COMO BOTTOM SHEET NO CELULAR ===== */
         @media (max-width: 640px) {
@@ -646,9 +644,6 @@
                         </div>
                     </div>
                     <button type="button" onclick="openBackupModal()" id="sync-status-badge" aria-live="polite" class="whitespace-nowrap text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">Salvo Localmente</button>
-                    <button type="button" id="density-toggle" onclick="toggleTableDensity()" aria-pressed="false" title="Alternar densidade das tabelas (Compacto / Confortável)" class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition">
-                        <i class="ph-bold ph-rows"></i><span id="density-label">Confortável</span>
-                    </button>
                 </div>
             </div>
 
@@ -6097,26 +6092,6 @@
         if (!e.target.closest('#quick-add-menu') && !e.target.closest('#mobile-fab-btn')) window.closeQuickAddMenu();
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') window.closeQuickAddMenu(); });
-
-    // 3. Densidade das tabelas (Compacto / Confortável)
-    const DENSITY_KEY = 'financas_pro_density_v1';
-    window.toggleTableDensity = function () {
-        const compact = document.body.classList.toggle('table-compact');
-        storageSet(DENSITY_KEY, compact ? '1' : '0');
-        const lbl = document.getElementById('density-label');
-        const btn = document.getElementById('density-toggle');
-        if (lbl) lbl.textContent = compact ? 'Compacto' : 'Confortável';
-        if (btn) btn.setAttribute('aria-pressed', String(compact));
-    };
-    try {
-        if (localStorage.getItem(DENSITY_KEY) === '1') {
-            document.body.classList.add('table-compact');
-            const lbl = document.getElementById('density-label');
-            const btn = document.getElementById('density-toggle');
-            if (lbl) lbl.textContent = 'Compacto';
-            if (btn) btn.setAttribute('aria-pressed', 'true');
-        }
-    } catch (e) { reportError('Densidade das tabelas', e); }
 
     // 4. Microanimação nos KPIs + sincronização do caixa no cabeçalho + variação mensal
     const origRenderDashboard = window.renderDashboard;
