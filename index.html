@@ -1518,9 +1518,7 @@
             const RATIO_LIMIT = 10;        // ou quando passa de 10x a média
             const RATIO_FLOOR = 1000;      // (só avisa por média a partir de R$ 1.000)
             const MIN_SAMPLES = 5;
-            const LS_CENTS = 'financas_pro_money_cents_first_v1';
-            let centsFirst = false;
-            try { centsFirst = localStorage.getItem(LS_CENTS) === '1'; } catch (e) { /* sem armazenamento */ }
+            const centsFirst = true;       // padrão fixo em todos os valores: digitar 150000 mostra 1.500,00
 
             const kindOf = el => (!el || !el.matches) ? '' : el.matches('[data-money]') ? 'money' : el.matches('[data-pct]') ? 'pct' : el.matches('[data-int]') ? 'int' : '';
             const isSigned = el => el.getAttribute('data-money') === 'signed';
@@ -1935,21 +1933,13 @@
                     b('*', '×', 'Multiplicar', 'data-op') + b('/', '÷', 'Dividir', 'data-op') +
                     b('mil', 'mil', 'Mil (2mil = 2.000)', 'data-op') +
                     '<span class="mi-sp"></span>' +
-                    b('clear', '<i class="ph-bold ph-x-circle"></i>', 'Limpar campo') +
-                    b('cents', '¢', 'Digitar centavos primeiro (150000 vira 1.500,00)');
+                    b('clear', '<i class="ph-bold ph-x-circle"></i>', 'Limpar campo');
                 const keepFocus = ev => ev.preventDefault();
                 bar.addEventListener('pointerdown', keepFocus);
                 bar.addEventListener('mousedown', keepFocus);
                 bar.addEventListener('click', onBarClick);
                 document.body.appendChild(bar);
-                syncCentsBtn();
                 return bar;
-            }
-
-            function syncCentsBtn() {
-                if (!bar) return;
-                const c = bar.querySelector('[data-act="cents"]');
-                if (c) c.setAttribute('aria-pressed', centsFirst ? 'true' : 'false');
             }
 
             function showBar(el) {
@@ -2000,19 +1990,11 @@
                 fire(el);
             }
 
-            function setCentsFirst(on) {
-                centsFirst = !!on;
-                try { localStorage.setItem(LS_CENTS, centsFirst ? '1' : '0'); } catch (e) { /* ok */ }
-                syncCentsBtn();
-                toast(centsFirst ? 'Centavos primeiro: digite 150000 e o campo mostra 1.500,00.' : 'Digitação normal: 1500 vira 1.500,00; a vírgula vai para os centavos.', 'info');
-            }
-
             function onBarClick(e) {
                 const b = e.target.closest('[data-act]');
                 if (!b || !active) return;
                 const el = active, act = b.getAttribute('data-act');
-                if (act === 'cents') setCentsFirst(!centsFirst);
-                else if (act === 'clear') { el.value = ''; el._mPrev = ''; el._mExpr = false; clearInvalid(el); fire(el); }
+                if (act === 'clear') { el.value = ''; el._mPrev = ''; el._mExpr = false; clearInvalid(el); fire(el); }
                 else if (act === 'sign') toggleSign(el);
                 else insertAt(el, act);
                 if (document.activeElement !== el) el.focus({ preventScroll: true });
@@ -2142,7 +2124,7 @@
             }
 
             init();
-            return { parse, format: fmt, commit, setCentsFirst, isCentsFirst: () => centsFirst, _test: { classify, maskText, maskCents, evalExpression, parsePlain, outlierMessage } };
+            return { parse, format: fmt, commit, _test: { classify, maskText, maskCents, evalExpression, parsePlain, outlierMessage } };
         })();
 
         // Juros em %: aceita vírgula ou ponto
