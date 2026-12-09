@@ -34,7 +34,7 @@
                 if (!saved) saved = localStorage.getItem('financas_pro_theme_v1') === 'light' ? 'light' : 'default';
                 window.__applyTheme(saved);
                 if (localStorage.getItem('financas_pro_privacy_v1') === '1') document.documentElement.classList.add('privacy-blur');
-            } catch (e) {}
+            } catch (e) { /* armazenamento indisponível (modo privado): usa o tema padrão */ }
         })();
         const slatePalette = {};
         [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].forEach(k => {
@@ -342,15 +342,24 @@
             border-radius: 9999px; animation: spinSlow 0.75s linear infinite;
             vertical-align: -1px; margin-right: 0.35rem;
         }
+
+        /* Botão de vencimentos: sino <-> X com transição suave (o X é um "+" girado 45°, igual ao botão de adicionar) */
+        #due-alert-toggle .due-ico { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; transition: transform .25s ease, opacity .2s ease; }
+        #due-alert-toggle .due-ico-bell { opacity: 1; transform: rotate(0deg) scale(1); }
+        #due-alert-toggle .due-ico-x { opacity: 0; transform: rotate(0deg) scale(.5); }
+        #due-alert-toggle[data-open="true"] .due-ico-bell { opacity: 0; transform: rotate(90deg) scale(.4); }
+        #due-alert-toggle[data-open="true"] .due-ico-x { opacity: 1; transform: rotate(45deg) scale(1); }
+        #due-alert-count { transition: transform .2s ease, opacity .2s ease; }
+        #due-alert-toggle[data-open="true"] #due-alert-count { transform: scale(0); opacity: 0; }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans transition-colors duration-200 min-h-screen flex flex-col">
-    <script>try { if (localStorage.getItem('financas_pro_sidebar') === '1') document.body.classList.add('sb-collapsed'); } catch (e) {}</script>
+    <script>try { if (localStorage.getItem('financas_pro_sidebar') === '1') document.body.classList.add('sb-collapsed'); } catch (e) { /* armazenamento indisponível: menu expandido */ }</script>
 
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- Modal de Confirmação -->
-    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div id="confirm-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
             <div class="flex items-center gap-3 text-amber-500 mb-3">
                 <i class="ph-fill ph-warning-circle text-3xl"></i>
@@ -404,7 +413,7 @@
                 <div>
                     <label for="payment-amount" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Valor Recebido (R$)</label>
                     <div class="flex gap-2">
-                        <input type="text" inputmode="decimal" autocomplete="off" oninput="maskMoney(this)" onkeydown="currencyKeydown(event)" id="payment-amount" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <input data-money type="text" inputmode="decimal" autocomplete="off" id="payment-amount" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
                         <button type="button" onclick="fillFullLoanRemaining()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 whitespace-nowrap transition">Quitar Tudo</button>
                     </div>
                 </div>
@@ -500,7 +509,7 @@
                 </div>
                 <div>
                     <label for="renew-extra-interest" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Juros adicionais do novo período (R$)</label>
-                    <input type="text" inputmode="decimal" autocomplete="off" id="renew-extra-interest" oninput="maskMoney(this)" onkeydown="currencyKeydown(event)" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <input data-money type="text" inputmode="decimal" autocomplete="off" id="renew-extra-interest" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
                     <p class="text-[11px] text-slate-400 mt-1">Será somado ao campo Excepcional. Deixe 0,00 se quiser apenas adiar a data.</p>
                 </div>
                 <label for="renew-pay-interest-now" class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer pt-1">
@@ -585,7 +594,7 @@
     <div id="due-alert-float" class="fixed right-4 z-[60] hidden" style="bottom: calc(4.75rem + 4.25rem + env(safe-area-inset-bottom, 0px))">
         <button type="button" id="due-alert-toggle" onclick="toggleDueAlertsPopup()" aria-label="Ver vencimentos de empréstimos" aria-expanded="false" aria-controls="due-alert-popup"
             class="relative w-12 h-12 rounded-full bg-amber-500 hover:bg-amber-600 active:scale-95 text-white shadow-xl shadow-amber-600/30 flex items-center justify-center transition-transform">
-            <i class="ph-bold ph-bell-ringing text-xl"></i>
+            <span class="due-ico due-ico-bell"><i class="ph-bold ph-bell-ringing text-xl"></i></span><span class="due-ico due-ico-x"><i class="ph-bold ph-plus text-2xl"></i></span>
             <span id="due-alert-count" class="absolute -top-1 -right-1 min-w-[1.25rem] h-5 px-1 rounded-full bg-rose-600 border-2 border-slate-950 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
         </button>
         <section id="due-alert-popup" class="hidden absolute right-0 bottom-[3.65rem] w-[min(25rem,calc(100vw-2rem))] max-h-[68vh] overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl">
@@ -794,7 +803,7 @@
                                     <div class="flex items-center gap-1.5 shrink-0">
                                         <span id="goal-pct-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">0%</span>
                                         <form id="goal-edit-form" onsubmit="saveReserveGoal(event)" class="hidden items-center gap-1">
-                                            <input type="text" inputmode="decimal" autocomplete="off" id="goal-input" oninput="maskMoney(this)" onkeydown="currencyKeydown(event)" placeholder="Ex: 20.000,00" class="w-24 px-2 py-0.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                            <input data-money type="text" inputmode="decimal" autocomplete="off" id="goal-input" placeholder="Ex: 20.000,00" class="w-24 px-2 py-0.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                             <button type="submit" class="px-2 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-semibold">Salvar</button>
                                             <button type="button" onclick="toggleGoalEditor(false)" class="px-1.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 text-[10px]">Cancelar</button>
                                         </form>
@@ -809,7 +818,7 @@
                             <!-- Novo Caixa Líquido Hoje -->
                             <label for="bank-actual-input" class="min-h-[3rem] px-3 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60 flex items-center gap-2 cursor-text focus-within:ring-2 focus-within:ring-indigo-500">
                                 <span class="text-sm font-bold text-slate-400">R$</span>
-                                <input type="text" inputmode="decimal" autocomplete="off" id="bank-actual-input" aria-label="Caixa Líquido Hoje (R$)" onkeydown="if(event.key==='Enter'){event.preventDefault();applyBankReconciliation();return;}currencyKeydown(event)" oninput="maskMoney(this)" placeholder="Caixa Líquido Hoje (R$)" class="w-full bg-transparent text-sm font-semibold text-slate-900 dark:text-white placeholder:font-normal placeholder:text-slate-400 focus:outline-none">
+                                <input data-money="signed" type="text" inputmode="decimal" autocomplete="off" id="bank-actual-input" aria-label="Caixa Líquido Hoje (R$)" onkeydown="if(event.key==='Enter'){event.preventDefault();applyBankReconciliation();}" placeholder="Caixa Líquido Hoje (R$)" class="w-full bg-transparent text-sm font-semibold text-slate-900 dark:text-white placeholder:font-normal placeholder:text-slate-400 focus:outline-none">
                             </label>
 
                             <button type="button" onclick="applyBankReconciliation()" class="min-h-[3rem] inline-flex items-center justify-center gap-2 px-5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-500/20 transition whitespace-nowrap">
@@ -928,7 +937,7 @@
                     </div>
                     <form onsubmit="addFutureEvent(event)" class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap sm:flex-nowrap gap-2">
                         <input type="text" id="new-event-name" placeholder="Ex: Bônus / Férias" required class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        <input type="text" inputmode="decimal" autocomplete="off" oninput="maskMoney(this)" onkeydown="currencyKeydown(event)" id="new-event-amount" placeholder="Valor (+ ou -)" required class="w-32 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <input data-money="signed" data-money-ref="entries" type="text" inputmode="decimal" autocomplete="off" id="new-event-amount" placeholder="Valor (+ ou -)" required class="w-32 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         <button type="submit" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">+ Incluir</button>
                     </form>
                 </div>
@@ -970,7 +979,7 @@
                         <option value="parc1">1ª Parcela</option><option value="parc2">2ª Parcela</option><option value="adicional">Adicional</option>
                         <option value="despesas">Despesa (−)</option><option value="retiradas">Retirada (−)</option>
                     </select>
-                    <input type="text" inputmode="decimal" autocomplete="off" id="ent-amount" placeholder="Valor (R$)" required oninput="maskMoney(this)" onkeydown="currencyKeydown(event)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                    <input data-money="signed" data-money-ref="entries" type="text" inputmode="decimal" autocomplete="off" id="ent-amount" placeholder="Valor (R$)" required class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
                     <input type="text" id="ent-note" placeholder="Observação (opcional)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
                     <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">+ Adicionar</button>
                 </form>
@@ -1008,13 +1017,20 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
                     <input type="text" id="loan-name" placeholder="Nome / Pessoa" required class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
                     <input type="date" id="loan-date" title="Data do empréstimo (o principal só sai do caixa a partir desta data)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
-                    <input type="text" inputmode="decimal" autocomplete="off" id="loan-principal" placeholder="Valor Emprestado (R$)" oninput="maskCurrencyInput(this)" onkeydown="currencyKeydown(event)" required class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                    <input data-money data-money-ref="loans" type="text" inputmode="decimal" autocomplete="off" id="loan-principal" placeholder="Valor Emprestado (R$)" required class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
                     <div class="relative">
-                        <input type="number" step="0.1" min="0" id="loan-interest-rate" placeholder="Juros (ex: 25)" class="w-full pl-3 pr-8 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                        <input type="text" inputmode="decimal" autocomplete="off" data-pct id="loan-interest-rate" placeholder="Juros (ex: 25)" class="w-full pl-3 pr-8 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
                         <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 pointer-events-none">%</span>
                     </div>
                     <input type="date" id="loan-due-date" title="Data de vencimento" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
                     <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">+ Adicionar</button>
+                </div>
+                <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400 mr-0.5">Juros:</span>
+                    <button type="button" data-qfor="loan-interest-rate" data-qset="5" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-300 transition">5%</button>
+                    <button type="button" data-qfor="loan-interest-rate" data-qset="10" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-300 transition">10%</button>
+                    <button type="button" data-qfor="loan-interest-rate" data-qset="15" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-300 transition">15%</button>
+                    <button type="button" data-qfor="loan-interest-rate" data-qset="25" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-300 transition">25%</button>
                 </div>
                 <div class="mt-2.5">
                     <input type="text" id="loan-note" placeholder="Observação opcional (ex: combinado via Pix, parcelado em 2x...)" class="w-full px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
@@ -1205,7 +1221,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 text-[11px]">
                             <div class="flex flex-wrap items-center gap-2">
                                 <label for="import-target-invoice-total" class="font-semibold text-slate-600 dark:text-slate-300">Valor total da fatura no app (opcional):</label>
-                                <input type="text" inputmode="decimal" autocomplete="off" id="import-target-invoice-total" oninput="maskMoney(this);updateImportTargetDiff()" onkeydown="currencyKeydown(event)" placeholder="Ex: 1.450,80" class="w-28 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-xs font-mono font-bold text-right focus:outline-none focus:ring-2 focus:ring-purple-500">
+                                <input data-money data-money-ref="card" type="text" inputmode="decimal" autocomplete="off" id="import-target-invoice-total" oninput="updateImportTargetDiff()" placeholder="Ex: 1.450,80" class="w-28 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-xs font-mono font-bold text-right focus:outline-none focus:ring-2 focus:ring-purple-500">
                                 <span id="import-target-diff-badge" class="font-semibold text-slate-400"></span>
                             </div>
                             <button type="button" id="btn-apply-import-diff" onclick="applyImportTargetDiffLine()" class="hidden px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-semibold transition">
@@ -1257,8 +1273,17 @@
                             </div>
                             <input type="text" id="gasto-desc" maxlength="120" placeholder="Descrição (opcional)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
                             <div class="grid grid-cols-2 gap-2">
-                                <input type="text" inputmode="decimal" autocomplete="off" id="gasto-amount" placeholder="Valor total (R$)" oninput="maskCurrencyInput(this); updateGastoHint()" onkeydown="currencyKeydown(event)" required class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
-                                <input type="number" id="gasto-parcelas" min="1" max="120" step="1" value="1" oninput="updateGastoHint()" placeholder="Nº de parcelas" required class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold" title="Número de parcelas (1 = à vista)">
+                                <input data-money data-money-ref="card" type="text" inputmode="decimal" autocomplete="off" id="gasto-amount" placeholder="Valor total (R$)" oninput="updateGastoHint()" required class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                                <input type="text" inputmode="numeric" autocomplete="off" data-int id="gasto-parcelas" min="1" max="120" value="1" oninput="updateGastoHint()" placeholder="Nº de parcelas" required class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold" title="Número de parcelas (1 = à vista)">
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button type="button" data-qfor="gasto-parcelas" data-qstep="-1" aria-label="Menos uma parcela" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-300 transition px-3">−</button>
+                                <button type="button" data-qfor="gasto-parcelas" data-qstep="1" aria-label="Mais uma parcela" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-300 transition px-3">+</button>
+                                <span class="w-1"></span>
+                                <button type="button" data-qfor="gasto-parcelas" data-qset="1" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-300 transition">1x</button>
+                                <button type="button" data-qfor="gasto-parcelas" data-qset="3" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-300 transition">3x</button>
+                                <button type="button" data-qfor="gasto-parcelas" data-qset="6" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-300 transition">6x</button>
+                                <button type="button" data-qfor="gasto-parcelas" data-qset="12" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-300 transition">12x</button>
                             </div>
                             <p id="gasto-hint" class="text-[11px] text-slate-400">1x — à vista</p>
                         </div>
@@ -1465,6 +1490,723 @@
         const THEME_KEY = 'financas_pro_theme_v2';
         const PRIVACY_KEY = 'financas_pro_privacy_v1';
         const TAB_KEY = 'financas_pro_tab_v1';
+        // =========================================================================
+        // INFRAESTRUTURA: dinheiro em centavos, registro de erros e armazenamento seguro
+        // =========================================================================
+        // Valores continuam salvos em reais com 2 casas (compatível com backups e nuvem), mas toda soma e
+        // subtração é feita em CENTAVOS INTEIROS, sem erro de ponto flutuante (ex.: 0,1 + 0,2 = 0,3).
+        const Money = {
+            // arredonda para 2 casas (mesma regra de sempre: meio centavo sobe)
+            snap(n) { return Math.round((Number(n) + Number.EPSILON) * 100) / 100; },
+            cents(n) { const v = Money.snap(n); return Number.isFinite(v) ? Math.round(v * 100) : 0; },
+            add(...vals) { let c = 0; for (const v of vals) c += Money.cents(v); return c / 100; },
+            sub(a, ...rest) { let c = Money.cents(a); for (const v of rest) c -= Money.cents(v); return c / 100; },
+            sum(list, fn) { let c = 0; for (const x of list) c += Money.cents(fn ? fn(x) : x); return c / 100; }
+        };
+
+        // =========================================================================
+        // DIGITAÇÃO DE VALORES: uma única máscara para todos os campos
+        //   data-money            valor em R$ (data-money="signed" aceita negativo)
+        //   data-pct              juros em %  (vírgula como nos outros campos)
+        //   data-int              número inteiro (ex.: parcelas, respeita min/max)
+        //   data-money-ref        base do aviso de valor atípico (entries | loans | card)
+        // =========================================================================
+        const MoneyInput = (function () {
+            'use strict';
+            const MAX_INT = 12;            // dígitos antes da vírgula (até 999.999.999.999,99)
+            const ABS_LIMIT = 1000000;     // acima disso sempre pede confirmação
+            const RATIO_LIMIT = 10;        // ou quando passa de 10x a média
+            const RATIO_FLOOR = 1000;      // (só avisa por média a partir de R$ 1.000)
+            const MIN_SAMPLES = 5;
+            const LS_CENTS = 'financas_pro_money_cents_first_v1';
+            let centsFirst = false;
+            try { centsFirst = localStorage.getItem(LS_CENTS) === '1'; } catch (e) { /* sem armazenamento */ }
+
+            const kindOf = el => (!el || !el.matches) ? '' : el.matches('[data-money]') ? 'money' : el.matches('[data-pct]') ? 'pct' : el.matches('[data-int]') ? 'int' : '';
+            const isSigned = el => el.getAttribute('data-money') === 'signed';
+            const snap = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+            const digitsIn = s => (s.match(/\d/g) || []).length;
+            const group = s => s.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            const toast = (m, t) => { if (typeof showToast === 'function') showToast(m, t); };
+
+            // ---------- leitura de números (colagem inteligente) ----------
+            // s só tem dígitos, '.' e ','. O último separador é o decimal quando aparecem os dois;
+            // um separador só, seguido de exatamente 3 dígitos (1.234 ou 1,234), é milhar, porque dinheiro não tem 3 casas.
+            function groupedToNumber(s) {
+                const lastDot = s.lastIndexOf('.'), lastCom = s.lastIndexOf(',');
+                let intPart, decPart = '';
+                if (lastDot !== -1 && lastCom !== -1) {
+                    const dec = lastDot > lastCom ? '.' : ',';
+                    const thou = dec === '.' ? ',' : '.';
+                    const i = s.lastIndexOf(dec);
+                    intPart = s.slice(0, i);
+                    decPart = s.slice(i + 1);
+                    if (intPart.includes(dec) || decPart.includes(thou)) return null;
+                    intPart = intPart.split(thou).join('');
+                } else if (lastDot !== -1 || lastCom !== -1) {
+                    const sep = lastDot !== -1 ? '.' : ',';
+                    const parts = s.split(sep);
+                    if (parts.length > 2) {
+                        if (!parts[0] || parts[0].length > 3 || parts[0][0] === '0' || !parts.slice(1).every(p => p.length === 3)) return null;
+                        intPart = parts.join('');
+                    } else if (parts[1].length === 3 && parts[0].length >= 1 && parts[0].length <= 3 && parts[0][0] !== '0') {
+                        intPart = parts[0] + parts[1];
+                    } else { intPart = parts[0]; decPart = parts[1]; }
+                } else intPart = s;
+                intPart = intPart.replace(/^0+(?=\d)/, '');
+                if (intPart === '') intPart = '0';
+                if (intPart.length > MAX_INT) return null;
+                const v = Number(intPart + (decPart ? '.' + decPart : ''));
+                return Number.isFinite(v) ? v : null;
+            }
+
+            // "R$ 1.234,56", "1,234.56", "1234.56", "1 234,56", "-50", "(50)", "50-"
+            function parsePlain(str) {
+                let s = String(str == null ? '' : str).replace(/[\u00a0\u202f\u2009]/g, ' ').replace(/R\$|US\$|\$|€|£/gi, '').replace(/\s+/g, '');
+                if (!s) return null;
+                let neg = false;
+                s = s.replace(/[−–]/g, '-');
+                if (s[0] === '(' && s[s.length - 1] === ')') { neg = true; s = s.slice(1, -1); }
+                if (s[0] === '-') { neg = true; s = s.slice(1); } else if (s[0] === '+') s = s.slice(1);
+                if (s[s.length - 1] === '-') { neg = true; s = s.slice(0, -1); }
+                if (!/^[\d.,]+$/.test(s) || !/\d/.test(s)) return null;
+                const v = groupedToNumber(s);
+                return v === null ? null : (neg ? -v : v);
+            }
+
+            // Contas: + - * / x × ÷ ( ), sufixos k e mil (1,5k, 2mil). Analisador próprio, sem eval.
+            function evalExpression(src) {
+                let s = String(src == null ? '' : src).toLowerCase().replace(/[\u00a0\u202f\u2009]/g, ' ').replace(/r\$|us\$|\$/g, '');
+                s = s.replace(/(\d)\s+(?=\d)/g, '$1').replace(/\s+/g, '').replace(/[×x*]/g, '*').replace(/÷/g, '/').replace(/[−–]/g, '-');
+                if (!s || s.length > 120) return null;
+                const re = /(\d[\d.,]*|[.,]\d[\d.,]*)(mil|k)?|[-+*/()]/gy;
+                const toks = [];
+                let m, last = 0;
+                while ((m = re.exec(s)) !== null) {
+                    if (m[1] !== undefined) {
+                        const n = groupedToNumber(m[1]);
+                        if (n === null) return null;
+                        toks.push({ t: 'n', v: n * (m[2] ? 1000 : 1) });
+                    } else toks.push({ t: m[0] });
+                    last = re.lastIndex;
+                }
+                if (last !== s.length || !toks.length) return null;
+                let i = 0;
+                const peek = () => (toks[i] ? toks[i].t : '');
+                function expr() {
+                    let v = term();
+                    while (peek() === '+' || peek() === '-') { const op = toks[i++].t; const r = term(); v = op === '+' ? v + r : v - r; }
+                    return v;
+                }
+                function term() {
+                    let v = factor();
+                    while (peek() === '*' || peek() === '/') {
+                        const op = toks[i++].t; const r = factor();
+                        if (op === '/') { if (r === 0) throw new Error('div0'); v /= r; } else v *= r;
+                    }
+                    return v;
+                }
+                function factor() {
+                    const t = toks[i];
+                    if (!t) throw new Error('fim');
+                    if (t.t === '+' || t.t === '-') { i++; const f = factor(); return t.t === '-' ? -f : f; }
+                    if (t.t === 'n') { i++; return t.v; }
+                    if (t.t === '(') { i++; const v = expr(); if (peek() !== ')') throw new Error('paren'); i++; return v; }
+                    throw new Error('token');
+                }
+                try {
+                    const v = expr();
+                    if (i !== toks.length || !Number.isFinite(v) || Math.abs(v) >= 1e12) return null;
+                    return v;
+                } catch (e) { return null; }
+            }
+
+            // Número (com 2 casas) ou null quando não dá para entender
+            function parse(str) {
+                if (typeof str === 'number') return Number.isFinite(str) ? snap(str) : null;
+                const p = parsePlain(str);
+                const v = p !== null ? p : evalExpression(str);
+                return v === null ? null : snap(v);
+            }
+
+            function fmt(v) {
+                v = snap(v);
+                if (v === 0) v = 0;
+                const parts = Math.abs(v).toFixed(2).split('.');
+                return (v < 0 ? '-' : '') + group(parts[0]) + ',' + parts[1];
+            }
+
+            // ---------- máscara por contagem de dígitos ----------
+            function caretAfterDigits(f, n) {
+                if (n <= 0) return 0;
+                let c = 0;
+                for (let i = 0; i < f.length; i++) { if (f[i] >= '0' && f[i] <= '9' && ++c === n) return i + 1; }
+                return f.length;
+            }
+
+            // Separa o que foi digitado: número comum ou conta (modo expressão)
+            function classify(raw, pos, signed) {
+                let out = '', np = 0, neg = false, expr = false, seen = false, leading = true;
+                const keep = (ch, i) => { out += ch; if (i < pos) np++; };
+                for (let i = 0; i < raw.length; i++) {
+                    const c = raw[i];
+                    if (c >= '0' && c <= '9') { seen = true; leading = false; keep(c, i); }
+                    else if (c === ',' || c === '.') { leading = false; keep(c, i); }
+                    else if (c === '-' || c === '−' || c === '–') {
+                        if (leading) { if (signed) neg = true; }
+                        else if (seen) { expr = true; keep('-', i); }
+                    }
+                    else if (c === '(') { leading = false; expr = true; keep(c, i); }
+                    else if (c === ')') { if (expr) keep(c, i); }
+                    else if (c === '+' || c === '*' || c === '/' || c === '×' || c === '÷') {
+                        if (seen || out.slice(-1) === ')') { expr = true; keep(c === '×' ? '*' : c === '÷' ? '/' : c, i); }
+                    }
+                    else if (/[xXkKmMiIlL]/.test(c)) { if (seen) { expr = true; keep(c.toLowerCase(), i); } }
+                }
+                return { out, np, neg, expr };
+            }
+
+            // out: só dígitos, '.' e ','; pos: cursor dentro de out. O cursor é recolocado contando dígitos.
+            function maskText(out, pos, neg) {
+                if (!/\d/.test(out)) return { text: neg ? '-' : '', caret: neg ? 1 : 0 };
+                const ci = out.indexOf(',');
+                const intRaw = ci === -1 ? out : out.slice(0, ci);
+                const decRaw = ci === -1 ? '' : out.slice(ci + 1);
+                const inDec = ci !== -1 && pos > ci;
+                let ints = intRaw.replace(/\D/g, '');
+                const rawBefore = inDec ? ints.length : digitsIn(intRaw.slice(0, Math.min(pos, intRaw.length)));
+                const stripped = ints.replace(/^0+/, '');
+                let before = Math.max(0, rawBefore - (ints.length - stripped.length));
+                ints = stripped.slice(0, MAX_INT);
+                if (!ints) { ints = '0'; before = rawBefore > 0 ? 1 : 0; }
+                before = Math.min(before, ints.length);
+                const dec = decRaw.replace(/\D/g, '').slice(0, 2);
+                const f = group(ints);
+                let text = f + ',' + dec.padEnd(2, '0');
+                let caret = inDec ? f.length + 1 + Math.min(digitsIn(out.slice(ci + 1, pos)), 2) : caretAfterDigits(f, before);
+                if (neg) { text = '-' + text; caret += 1; }
+                return { text, caret };
+            }
+
+            // Modo "centavos primeiro" (como app de banco): 150000 → 1.500,00
+            function maskCents(out, neg) {
+                let d = out.replace(/\D/g, '').replace(/^0+/, '').slice(0, MAX_INT + 2);
+                if (!d) return { text: neg ? '-' : '', caret: neg ? 1 : 0 };
+                d = d.padStart(3, '0');
+                const text = (neg ? '-' : '') + group(d.slice(0, -2).replace(/^0+(?=\d)/, '')) + ',' + d.slice(-2);
+                return { text, caret: text.length };
+            }
+
+            // raw é prev com exatamente um caractere a menos?
+            function removedChar(prev, raw) {
+                if (raw.length !== prev.length - 1) return null;
+                let i = 0;
+                while (i < raw.length && prev[i] === raw[i]) i++;
+                return prev.slice(i + 1) === raw.slice(i) ? { idx: i, ch: prev[i] } : null;
+            }
+
+            function applyText(el, text, caret) {
+                if (el.value !== text) el.value = text;
+                try { el.setSelectionRange(caret, caret); } catch (e) { /* tipo sem seleção */ }
+                el._mPrev = el.value;
+            }
+
+            function fire(el) { // avisa quem escuta "input" (ex.: updateGastoHint) sem passar pela máscara de novo
+                const ev = new Event('input', { bubbles: true });
+                ev.__money = true;
+                el.dispatchEvent(ev);
+            }
+
+            function setInvalid(el, msg) { el.setAttribute('aria-invalid', 'true'); if (el.setCustomValidity) el.setCustomValidity(msg); }
+            function clearInvalid(el) { if (el.getAttribute('aria-invalid')) el.removeAttribute('aria-invalid'); if (el.setCustomValidity) el.setCustomValidity(''); }
+
+            function onMoneyInput(el, e) {
+                const type = e.inputType || '';
+                const signed = isSigned(el);
+                let raw = el.value;
+                let pos = el.selectionStart == null ? raw.length : el.selectionStart;
+                const prev = el._mPrev == null ? '' : el._mPrev;
+                clearInvalid(el);
+
+                // Colar, arrastar ou autopreencher: lê o valor inteiro
+                if (/^insertFrom(Paste|Drop|Yank)$|^insertReplacementText$/.test(type)) {
+                    const v = parse(raw);
+                    if (v !== null && (signed || v >= 0)) { applyText(el, fmt(v), fmt(v).length); el._mExpr = false; return; }
+                }
+
+                // Apagou um separador: vírgula volta; ponto de milhar apaga o dígito ao lado
+                if (!el._mExpr && type.indexOf('delete') === 0 && prev) {
+                    const d = removedChar(prev, raw);
+                    if (d && d.ch === ',') { applyText(el, prev, type === 'deleteContentForward' ? d.idx + 1 : d.idx); return; }
+                    if (d && d.ch === '.') {
+                        if (type === 'deleteContentForward') { raw = prev.slice(0, d.idx) + prev.slice(d.idx + 2); pos = d.idx; }
+                        else { raw = prev.slice(0, d.idx - 1) + prev.slice(d.idx); pos = d.idx - 1; }
+                    }
+                }
+
+                // Vírgula/ponto digitado: pula para os centavos (a tecla não entra no texto)
+                let jumpDec = false;
+                if (!el._mExpr && !centsFirst && type === 'insertText' && (e.data === ',' || e.data === '.')) {
+                    raw = raw.slice(0, pos - 1) + raw.slice(pos); pos -= 1; jumpDec = true;
+                }
+
+                const c = classify(raw, pos, signed);
+                if (c.expr) { // conta: 1200/3, 50*3, 100+50, 1,5k, 2mil
+                    let text = c.out, caret = c.np;
+                    if (!el._mExpr) { // acabou de virar conta: tira o ",00" automático depois do cursor
+                        if (/^,?0{0,2}$/.test(text.slice(caret))) text = text.slice(0, caret);
+                    }
+                    if (c.neg) { text = '-' + text; caret += 1; }
+                    el._mExpr = true;
+                    applyText(el, text, caret);
+                    return;
+                }
+                el._mExpr = false;
+                let res;
+                if (centsFirst) res = maskCents(c.out, c.neg);
+                else {
+                    res = maskText(c.out, c.np, c.neg);
+                    if (jumpDec) {
+                        if (!res.text || res.text === '-') res = { text: (c.neg ? '-' : '') + '0,00', caret: (c.neg ? 1 : 0) + 2 };
+                        else res.caret = res.text.indexOf(',') + 1;
+                    }
+                }
+                applyText(el, res.text, res.caret);
+            }
+
+            function onPctInput(el) {
+                const raw = el.value, pos = el.selectionStart == null ? raw.length : el.selectionStart;
+                let out = '', np = 0, sep = false, ints = 0, decs = 0;
+                for (let i = 0; i < raw.length; i++) {
+                    let c = raw[i], ok = false;
+                    if (c >= '0' && c <= '9') {
+                        if (sep) { if (decs < 2) { decs++; ok = true; } } else if (ints < 4) { ints++; ok = true; }
+                    } else if ((c === ',' || c === '.') && !sep) { sep = true; c = ','; ok = true; }
+                    if (ok) { out += c; if (i < pos) np++; }
+                }
+                if (out !== raw) { el.value = out; try { el.setSelectionRange(np, np); } catch (e) { /* ok */ } }
+            }
+
+            function onIntInput(el) {
+                let out = el.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+                const max = parseInt(el.getAttribute('max'), 10);
+                if (out && max && parseInt(out, 10) > max) out = String(max);
+                if (out !== el.value) el.value = out;
+            }
+
+            // ---------- fechar o valor (ao sair do campo, Enter, "=") ----------
+            function commit(el) {
+                const kind = kindOf(el);
+                if (kind === 'pct') {
+                    const t = el.value.replace(/,$/, '');
+                    const v = parseFloat(t.replace(',', '.'));
+                    el.value = Number.isFinite(v) ? String(v).replace('.', ',') : '';
+                    return true;
+                }
+                if (kind === 'int') {
+                    if (el.value === '') return true;
+                    let v = parseInt(el.value, 10);
+                    const min = parseInt(el.getAttribute('min'), 10), max = parseInt(el.getAttribute('max'), 10);
+                    if (!Number.isFinite(v)) { el.value = ''; return true; }
+                    if (Number.isFinite(min) && v < min) v = min;
+                    if (Number.isFinite(max) && v > max) v = max;
+                    el.value = String(v);
+                    return true;
+                }
+                const t = el.value.trim();
+                if (t === '') { clearInvalid(el); return true; }
+                if (t === '-') { el.value = ''; el._mPrev = ''; el._mExpr = false; clearInvalid(el); return true; }
+                if (!el._mExpr && /^-?\d{1,3}(\.\d{3})*,\d{2}$/.test(t)) { clearInvalid(el); return true; }
+                const v = parse(t);
+                if (v === null) { setInvalid(el, 'Valor ou conta inválida'); return false; }
+                if (v < 0 && !isSigned(el)) { setInvalid(el, 'Este campo não aceita valor negativo'); return false; }
+                el.value = fmt(v);
+                el._mPrev = el.value;
+                el._mExpr = false;
+                clearInvalid(el);
+                return true;
+            }
+
+            // ---------- aviso de valor atípico ----------
+            function refStats(el) {
+                const st = (typeof window !== 'undefined' && window.appState) || {};
+                const kind = el.getAttribute('data-money-ref') || (el.hasAttribute('data-month-cell') ? 'month' : '');
+                const abs = v => Math.abs(Number(v) || 0);
+                let arr = [], label = '';
+                if (kind === 'month') {
+                    const parts = (el.getAttribute('data-month-cell') || '').split(':');
+                    (st.months || []).forEach((m, i) => { if (String(i) !== parts[0]) { const v = abs(m[parts[1]]); if (v) arr.push(v); } });
+                    label = 'outros meses dessa coluna';
+                } else if (kind === 'entries') {
+                    (st.entries || []).forEach(x => arr.push(abs(x.amount)));
+                    (st.futureEvents || []).forEach(x => arr.push(abs(x.amount)));
+                    label = 'seus lançamentos';
+                } else if (kind === 'loans') {
+                    (st.loans || []).forEach(x => arr.push(abs(x.principal)));
+                    label = 'seus empréstimos';
+                } else if (kind === 'card') {
+                    (st.cardTransactions || []).forEach(x => arr.push(abs(x.amount)));
+                    (st.entries || []).filter(x => x.kind === 'gasto').forEach(x => arr.push(abs(x.amount)));
+                    label = 'suas compras no cartão';
+                }
+                arr = arr.filter(v => v > 0);
+                if (arr.length < MIN_SAMPLES) return null;
+                return { avg: arr.reduce((a, b) => a + b, 0) / arr.length, label };
+            }
+
+            function brl(v) {
+                return typeof formatBRL === 'function' ? formatBRL(v) : 'R$ ' + fmt(v);
+            }
+
+            // devolve a mensagem de aviso, ou '' quando o valor é normal
+            function outlierMessage(el, v) {
+                const a = Math.abs(v);
+                const before = parse(el._mFocusVal || '');
+                if (before !== null && a <= Math.abs(before)) return ''; // só avisa quando o valor aumenta
+                if (a > ABS_LIMIT) return `O valor ${brl(a)} passa de ${brl(ABS_LIMIT)}. Pode ter sido um zero a mais.`;
+                const ref = refStats(el);
+                if (ref && a >= RATIO_FLOOR && a > ref.avg * RATIO_LIMIT) {
+                    return `O valor ${brl(a)} é cerca de ${Math.round(a / ref.avg)} vezes a média de ${ref.label} (${brl(ref.avg)}). Pode ter sido um zero a mais.`;
+                }
+                return '';
+            }
+
+            function askOutlier(msg, onOk, onCancel) {
+                if (typeof openConfirmModal !== 'function') { onOk(); return; }
+                openConfirmModal('Valor muito acima do normal', msg + ' Confirma esse valor?', onOk);
+                const cancel = document.getElementById('confirm-cancel');
+                if (cancel) cancel.onclick = () => { if (typeof closeConfirmModal === 'function') closeConfirmModal(); onCancel(); };
+            }
+
+            // ---------- campos seguintes, Enter e dica do teclado ----------
+            function focusables(form) {
+                return Array.prototype.filter.call(form.elements, f => {
+                    if (f.disabled || f.readOnly) return false;
+                    if (f.tagName === 'INPUT' && /^(hidden|button|submit|reset|file|image|checkbox|radio)$/.test(f.type)) return false;
+                    if (!/^(INPUT|SELECT|TEXTAREA)$/.test(f.tagName)) return false;
+                    return f.offsetParent !== null;
+                });
+            }
+            function nextField(el) {
+                if (!el.form) return null;
+                const list = focusables(el.form);
+                const i = list.indexOf(el);
+                return i !== -1 && list[i + 1] ? list[i + 1] : null;
+            }
+            function setEnterHint(el) {
+                try { el.enterKeyHint = nextField(el) ? 'next' : 'done'; } catch (e) { /* navegador antigo */ }
+            }
+
+            // ---------- barra de atalhos (±, + − × ÷, mil, limpar) ----------
+            let bar = null, active = null;
+            const dockMQ = (typeof window !== 'undefined' && window.matchMedia) ? window.matchMedia('(pointer: coarse), (max-width: 768px)') : { matches: false };
+
+            function injectStyle() {
+                const st = document.createElement('style');
+                st.textContent = `
+                    input[aria-invalid="true"] { border-color: #f43f5e !important; box-shadow: 0 0 0 2px rgb(244 63 94 / .35) !important; }
+                    .mi-bar { position: fixed; z-index: 9999; display: none; align-items: center; gap: 6px; padding: 6px 8px; overflow-x: auto;
+                        background: #fff; border: 1px solid rgb(var(--s-200)); box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
+                    html.dark .mi-bar { background: rgb(var(--s-900)); border-color: rgb(var(--s-700)); }
+                    .mi-bar.mi-docked { border-radius: 0; border-width: 1px 0 0; }
+                    .mi-bar:not(.mi-docked) { border-radius: 14px; padding: 4px; }
+                    .mi-bar:not(.mi-docked) [data-op] { display: none; }
+                    .mi-btn { flex: 0 0 auto; min-width: 42px; height: 38px; padding: 0 10px; border: 0; border-radius: 10px; cursor: pointer;
+                        font: 600 15px/1 Inter, sans-serif; background: rgb(var(--s-100)); color: rgb(var(--s-700)); -webkit-tap-highlight-color: transparent; }
+                    html.dark .mi-btn { background: rgb(var(--s-800)); color: rgb(var(--s-200)); }
+                    .mi-btn:active { background: rgb(var(--s-200)); }
+                    html.dark .mi-btn:active { background: rgb(var(--s-700)); }
+                    .mi-btn[aria-pressed="true"] { background: #4f46e5; color: #fff; }
+                    .mi-sp { flex: 1 1 auto; }`;
+                document.head.appendChild(st);
+            }
+
+            function ensureBar() {
+                if (bar) return bar;
+                injectStyle();
+                bar = document.createElement('div');
+                bar.className = 'mi-bar';
+                bar.setAttribute('role', 'toolbar');
+                bar.setAttribute('aria-label', 'Atalhos de valor');
+                const b = (act, label, title, extra) => `<button type="button" tabindex="-1" class="mi-btn" data-act="${act}" ${extra || ''} aria-label="${title}" title="${title}">${label}</button>`;
+                bar.innerHTML =
+                    b('sign', '±', 'Trocar sinal (positivo/negativo)') +
+                    b('+', '+', 'Somar', 'data-op') + b('-', '−', 'Subtrair', 'data-op') +
+                    b('*', '×', 'Multiplicar', 'data-op') + b('/', '÷', 'Dividir', 'data-op') +
+                    b('mil', 'mil', 'Mil (2mil = 2.000)', 'data-op') +
+                    '<span class="mi-sp"></span>' +
+                    b('clear', '<i class="ph-bold ph-x-circle"></i>', 'Limpar campo') +
+                    b('cents', '¢', 'Digitar centavos primeiro (150000 vira 1.500,00)');
+                const keepFocus = ev => ev.preventDefault();
+                bar.addEventListener('pointerdown', keepFocus);
+                bar.addEventListener('mousedown', keepFocus);
+                bar.addEventListener('click', onBarClick);
+                document.body.appendChild(bar);
+                syncCentsBtn();
+                return bar;
+            }
+
+            function syncCentsBtn() {
+                if (!bar) return;
+                const c = bar.querySelector('[data-act="cents"]');
+                if (c) c.setAttribute('aria-pressed', centsFirst ? 'true' : 'false');
+            }
+
+            function showBar(el) {
+                active = el;
+                if (kindOf(el) !== 'money') { hideBar(); return; }
+                ensureBar();
+                const sign = bar.querySelector('[data-act="sign"]');
+                if (sign) sign.style.display = isSigned(el) ? '' : 'none';
+                bar.style.display = 'flex';
+                placeBar();
+                if (dockMQ.matches) setTimeout(() => { if (active === el && document.activeElement === el) { try { el.scrollIntoView({ block: 'center' }); } catch (e) { /* ok */ } placeBar(); } }, 300);
+            }
+            function hideBar() { if (bar) bar.style.display = 'none'; }
+
+            function placeBar() {
+                if (!bar || bar.style.display === 'none' || !active) return;
+                const vv = window.visualViewport;
+                const docked = dockMQ.matches;
+                bar.classList.toggle('mi-docked', docked);
+                const bh = bar.offsetHeight || 48;
+                if (docked) {
+                    const left = vv ? vv.offsetLeft : 0, width = vv ? vv.width : window.innerWidth;
+                    const top = (vv ? vv.offsetTop + vv.height : window.innerHeight) - bh;
+                    Object.assign(bar.style, { left: left + 'px', width: width + 'px', top: top + 'px' });
+                } else {
+                    const r = active.getBoundingClientRect(), bw = bar.offsetWidth;
+                    let top = r.bottom + 6;
+                    if (top + bh > window.innerHeight - 4) top = Math.max(4, r.top - bh - 6);
+                    const left = Math.min(Math.max(4, r.right - bw), Math.max(4, window.innerWidth - bw - 4));
+                    Object.assign(bar.style, { left: left + 'px', top: top + 'px', width: 'auto' });
+                }
+            }
+
+            function insertAt(el, ch) {
+                let s = el.selectionStart == null ? el.value.length : el.selectionStart;
+                let en = el.selectionEnd == null ? s : el.selectionEnd;
+                if (el.value && s === 0 && en === el.value.length) s = en = el.value.length; // tudo selecionado: acrescenta no fim
+                el.setRangeText(ch, s, en, 'end');
+                el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: ch }));
+            }
+
+            function toggleSign(el) {
+                commit(el);
+                let t = el.value;
+                t = t === '' ? '-' : t[0] === '-' ? t.slice(1) : '-' + t;
+                el.value = t; el._mPrev = t;
+                try { el.setSelectionRange(t.length, t.length); } catch (e) { /* ok */ }
+                fire(el);
+            }
+
+            function setCentsFirst(on) {
+                centsFirst = !!on;
+                try { localStorage.setItem(LS_CENTS, centsFirst ? '1' : '0'); } catch (e) { /* ok */ }
+                syncCentsBtn();
+                toast(centsFirst ? 'Centavos primeiro: digite 150000 e o campo mostra 1.500,00.' : 'Digitação normal: 1500 vira 1.500,00; a vírgula vai para os centavos.', 'info');
+            }
+
+            function onBarClick(e) {
+                const b = e.target.closest('[data-act]');
+                if (!b || !active) return;
+                const el = active, act = b.getAttribute('data-act');
+                if (act === 'cents') setCentsFirst(!centsFirst);
+                else if (act === 'clear') { el.value = ''; el._mPrev = ''; el._mExpr = false; clearInvalid(el); fire(el); }
+                else if (act === 'sign') toggleSign(el);
+                else insertAt(el, act);
+                if (document.activeElement !== el) el.focus({ preventScroll: true });
+            }
+
+            // ---------- ligação dos eventos (um único lugar, sem atributos inline) ----------
+            function init() {
+                // 1) digitação (fase de captura: roda antes dos oninput que ainda existam no campo)
+                document.addEventListener('input', e => {
+                    if (e.__money) return;
+                    const el = e.target, kind = kindOf(el);
+                    if (!kind) return;
+                    if (kind === 'money') onMoneyInput(el, e);
+                    else if (kind === 'pct') onPctInput(el);
+                    else onIntInput(el);
+                }, true);
+
+                // 2) colagem inteligente
+                document.addEventListener('paste', e => {
+                    const el = e.target;
+                    if (kindOf(el) !== 'money') return;
+                    const text = (e.clipboardData || window.clipboardData).getData('text') || '';
+                    e.preventDefault();
+                    const v = parse(text);
+                    if (v === null) { setInvalid(el, 'Não entendi o valor colado'); toast('Não entendi o valor colado.', 'error'); return; }
+                    if (v < 0 && !isSigned(el)) { setInvalid(el, 'Este campo não aceita valor negativo'); toast('Este campo não aceita valor negativo.', 'error'); return; }
+                    clearInvalid(el);
+                    el.value = fmt(v); el._mPrev = el.value; el._mExpr = false;
+                    try { el.setSelectionRange(el.value.length, el.value.length); } catch (err) { /* ok */ }
+                    fire(el);
+                }, true);
+
+                // 3) Enter: fecha a conta e vai para o próximo campo (no último, envia o formulário)
+                document.addEventListener('keydown', e => {
+                    const el = e.target;
+                    if (!kindOf(el) || e.key !== 'Enter' || e.isComposing) return;
+                    if (!commit(el)) { e.preventDefault(); toast('Confira o valor: ' + (el.validationMessage || 'valor inválido') + '.', 'error'); return; }
+                    if (el.hasAttribute('onkeydown')) return; // células do mês e caixa já tratam o Enter
+                    if (el.form) {
+                        const next = nextField(el);
+                        if (next) { e.preventDefault(); next.focus(); }
+                    } else { e.preventDefault(); el.blur(); }
+                }, true);
+
+                // 4) ao tocar: seleciona tudo para digitar por cima, teclado "Próximo/Concluir", barra de atalhos
+                document.addEventListener('pointerdown', e => { if (kindOf(e.target)) setEnterHint(e.target); }, true);
+                document.addEventListener('focusin', e => {
+                    const el = e.target;
+                    if (!kindOf(el)) return;
+                    el._mPrev = el.value; el._mFocusVal = el.value; el._mOkVal = null; el._mExpr = false;
+                    setEnterHint(el);
+                    el._mSel = true;
+                    const sel = () => { if (document.activeElement === el && el._mSel) { try { el.select(); } catch (err) { /* ok */ } } };
+                    setTimeout(sel, 0); setTimeout(sel, 60); setTimeout(() => { el._mSel = false; }, 160);
+                    showBar(el);
+                }, true);
+                document.addEventListener('mouseup', e => { if (e.target && e.target._mSel) e.preventDefault(); }, true);
+                document.addEventListener('focusout', e => {
+                    const el = e.target;
+                    if (!kindOf(el)) return;
+                    commit(el);
+                    setTimeout(() => { if (!kindOf(document.activeElement)) hideBar(); else if (document.activeElement !== active) showBar(document.activeElement); }, 60);
+                }, true);
+                window.addEventListener('scroll', placeBar, true);
+                window.addEventListener('resize', placeBar);
+                if (window.visualViewport) { window.visualViewport.addEventListener('resize', placeBar); window.visualViewport.addEventListener('scroll', placeBar); }
+
+                // 5) valor fechado: calcula a conta e pede confirmação se estiver muito acima do normal
+                document.addEventListener('change', e => {
+                    if (e.__moneyOk) return;
+                    const el = e.target;
+                    if (!kindOf(el)) return;
+                    if (!commit(el)) { e.stopImmediatePropagation(); toast('Confira o valor: ' + (el.validationMessage || 'valor inválido') + '.', 'error'); return; }
+                    if (kindOf(el) !== 'money' || el.form) return; // formulários confirmam ao enviar
+                    const v = parse(el.value);
+                    if (v === null || el._mOkVal === el.value) return;
+                    const msg = outlierMessage(el, v);
+                    if (!msg) return;
+                    e.stopImmediatePropagation();
+                    askOutlier(msg, () => {
+                        el._mOkVal = el.value;
+                        const ev = new Event('change', { bubbles: true });
+                        ev.__moneyOk = true;
+                        el.dispatchEvent(ev);
+                    }, () => { el.value = el._mFocusVal || ''; el._mPrev = el.value; clearInvalid(el); try { el.focus(); } catch (err) { /* ok */ } });
+                }, true);
+
+                // 6) envio de formulário: mesma confirmação para valores muito acima do normal
+                document.addEventListener('submit', e => {
+                    if (e.__moneyOk) return;
+                    const form = e.target;
+                    if (!form.querySelectorAll) return;
+                    const fields = form.querySelectorAll('[data-money]');
+                    for (const el of fields) {
+                        if (!commit(el)) { e.preventDefault(); e.stopImmediatePropagation(); el.focus(); return; }
+                        const v = parse(el.value);
+                        if (v === null || el._mOkVal === el.value) continue;
+                        const msg = outlierMessage(el, v);
+                        if (!msg) continue;
+                        e.preventDefault(); e.stopImmediatePropagation();
+                        askOutlier(msg, () => {
+                            el._mOkVal = el.value;
+                            if (form.requestSubmit) form.requestSubmit();
+                            else { const ev = new Event('submit', { bubbles: true, cancelable: true }); ev.__moneyOk = true; form.dispatchEvent(ev); }
+                        }, () => { try { el.focus(); } catch (err) { /* ok */ } });
+                        return;
+                    }
+                }, true);
+
+                // 7) botões rápidos (parcelas 1x/3x/6x/12x e +/−, juros 5/10/15/25%)
+                document.addEventListener('click', e => {
+                    const b = e.target.closest && e.target.closest('[data-qfor]');
+                    if (!b) return;
+                    const el = document.getElementById(b.getAttribute('data-qfor'));
+                    if (!el) return;
+                    let v;
+                    if (b.hasAttribute('data-qset')) v = parseFloat(b.getAttribute('data-qset'));
+                    else {
+                        const cur = parseFloat(String(el.value).replace(',', '.'));
+                        v = (Number.isFinite(cur) ? cur : parseFloat(el.getAttribute('min')) || 0) + parseFloat(b.getAttribute('data-qstep') || '0');
+                    }
+                    if (!Number.isFinite(v)) return;
+                    el.value = String(v);
+                    commit(el);
+                    fire(el);
+                });
+            }
+
+            init();
+            return { parse, format: fmt, commit, setCentsFirst, isCentsFirst: () => centsFirst, _test: { classify, maskText, maskCents, evalExpression, parsePlain, outlierMessage } };
+        })();
+
+        // Juros em %: aceita vírgula ou ponto
+        function parsePct(v) { const n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return Number.isFinite(n) ? n : 0; }
+        function fmtPct(v) { return String(Number(v) || 0).replace('.', ','); }
+
+        // Garante que todo valor em dinheiro guardado tenha exatamente 2 casas (corrige sobras como 0.30000000000000004)
+        function snapMoneyFields(st) {
+            const fix = (o, keys) => {
+                if (!o || typeof o !== 'object') return;
+                keys.forEach(k => {
+                    if (o[k] === undefined || o[k] === null || o[k] === '') return;
+                    const v = Money.snap(o[k]);
+                    o[k] = Number.isFinite(v) ? v : 0;
+                });
+            };
+            fix(st, ['initialBalance', 'reserveGoal']);
+            (st.months || []).forEach(m => fix(m, ['parc1', 'parc2', 'cartao', 'despesas', 'adicional', 'retiradas', 'rendimentos']));
+            (st.loans || []).forEach(l => fix(l, ['principal', 'exceptional', 'paid']));
+            (st.loanPayments || []).forEach(x => fix(x, ['amount']));
+            (st.entries || []).forEach(x => fix(x, ['amount']));
+            (st.cardTransactions || []).forEach(x => fix(x, ['amount']));
+            (st.futureEvents || []).forEach(x => fix(x, ['amount']));
+            (st.yieldHistory || []).forEach(x => fix(x, ['diff', 'prevBalance', 'newBalance']));
+        }
+
+        // Registro de erros: nada some em silêncio. Fica no console e em window.__errorLog (últimos 50).
+        const __errorLog = [];
+        window.__errorLog = __errorLog;
+        let __lastErrorToast = 0;
+        function reportError(context, err, { toast = false } = {}) {
+            const msg = err && err.message ? err.message : String(err);
+            __errorLog.push({ t: new Date().toISOString(), context, msg, stack: err && err.stack ? String(err.stack).split('\n').slice(0, 4).join(' | ') : '' });
+            if (__errorLog.length > 50) __errorLog.shift();
+            console.error('[FinançasPro] ' + context + ':', err);
+            if (toast && Date.now() - __lastErrorToast > 15000) {
+                __lastErrorToast = Date.now();
+                try { showToast('Algo inesperado aconteceu. Se continuar, exporte um backup e recarregue a página.', 'error'); } catch (_) {}
+            }
+        }
+        window.reportError = reportError;
+        window.addEventListener('error', (e) => {
+            const m = String(e.message || '');
+            if (!e.error || m.startsWith('ResizeObserver') || m === 'Script error.') return; // ruído de navegador/CDN
+            reportError('Erro inesperado', e.error, { toast: true });
+        });
+        window.addEventListener('unhandledrejection', (e) => reportError('Promessa rejeitada', e.reason || 'sem detalhe', { toast: true }));
+
+        // localStorage pode falhar (modo privado, cheio): registra uma vez por chave em vez de ignorar
+        const __storageWarned = new Set();
+        function storageSet(key, value) {
+            try { localStorage.setItem(key, value); return true; }
+            catch (e) { if (!__storageWarned.has(key)) { __storageWarned.add(key); reportError('Não foi possível gravar "' + key + '" no navegador', e); } return false; }
+        }
+        function storageGet(key) {
+            try { return localStorage.getItem(key); }
+            catch (e) { if (!__storageWarned.has('get:' + key)) { __storageWarned.add('get:' + key); reportError('Não foi possível ler "' + key + '" do navegador', e); } return null; }
+        }
+
+        // Desfazer leve: guarda uma "foto" por chave do estado e reaproveita (mesma string na memória)
+        // tudo o que não mudou desde a foto anterior; ignora cliques que não alteraram nada.
+        const UNDO_MAX_STEPS = 25;
+        const UNDO_MAX_CHARS = 8000000; // ~16 MB de texto em memória no total
+        const UNDO_VOLATILE_KEYS = new Set(['updatedAt', 'changesSinceBackup', 'lastBackupAt']);
         let undoStack = [];
         let charts = {};
         let loanMergeMode = false;
@@ -1517,6 +2259,7 @@
 
         // Garante consistência: pagamentos com data e "recebido" sempre igual à soma dos pagamentos
         function normalizeState(st) {
+            snapMoneyFields(st);
             st.loans = st.loans || [];
             st.loanPayments = st.loanPayments || [];
             st.cardTransactions = st.cardTransactions || [];
@@ -1529,7 +2272,7 @@
             migrateCardCategories(st);
             // Coluna Rendimentos removida: valores existentes passam para Adicional (o caixa não muda)
             (st.months || []).forEach(m => {
-                if (m.rendimentos) { m.adicional = round2((m.adicional || 0) + m.rendimentos); }
+                if (m.rendimentos) { m.adicional = Money.add((m.adicional || 0), m.rendimentos); }
                 m.rendimentos = 0;
             });
             (st.entries || []).forEach(en => { if (en.field === 'rendimentos') en.field = 'adicional'; });
@@ -1617,14 +2360,44 @@
         }
 
         function pushUndoSnapshot() {
-            undoStack.push(JSON.stringify(appState));
-            if (undoStack.length > 25) undoStack.shift();
+            const prev = undoStack[undoStack.length - 1];
+            const snap = {};
+            let changed = !prev;
+            let size = 0;
+            for (const k of Object.keys(appState)) {
+                let str = JSON.stringify(appState[k]);
+                if (str === undefined) continue;
+                if (prev && Object.prototype.hasOwnProperty.call(prev.keys, k) && prev.keys[k] === str) {
+                    str = prev.keys[k]; // igual à foto anterior: reaproveita a mesma string (sem copiar)
+                } else {
+                    size += str.length;
+                    if (!UNDO_VOLATILE_KEYS.has(k)) changed = true;
+                }
+                snap[k] = str;
+            }
+            if (prev) for (const k of Object.keys(prev.keys)) if (!(k in snap) && !UNDO_VOLATILE_KEYS.has(k)) changed = true;
+            if (!changed) return; // nada mudou desde o último ponto de desfazer
+            undoStack.push({ keys: snap, size });
+            let total = undoStack.reduce((a, e) => a + e.size, 0);
+            while (undoStack.length > UNDO_MAX_STEPS || (total > UNDO_MAX_CHARS && undoStack.length > 1)) {
+                total -= undoStack.shift().size;
+            }
             updateUndoButton();
         }
 
         function undoLastAction() {
             if (undoStack.length === 0) return;
-            appState = JSON.parse(undoStack.pop());
+            const entry = undoStack.pop();
+            const restored = {};
+            try {
+                for (const k of Object.keys(entry.keys)) restored[k] = JSON.parse(entry.keys[k]);
+            } catch (err) {
+                reportError('Desfazer: não foi possível restaurar o estado', err);
+                showToast('Não foi possível desfazer esta ação.', 'error');
+                updateUndoButton();
+                return;
+            }
+            appState = restored;
             window.appState = appState;
             logChange('Ação desfeita (Desfazer)');
             saveState({ trackChange: false });
@@ -1663,7 +2436,7 @@
         // =========================================================================
         // 2. UTILITÁRIOS
         // =========================================================================
-        function round2(n) { return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
+        function round2(n) { return Money.snap(n); }
 
         function formatBRL(val) {
             return (Number(val) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -1751,26 +2524,26 @@
             (appState.entries || []).forEach(en => {
                 const mid = (en.date || '').slice(0, 7);
                 const amt = round2(en.amount || 0);
-                datedMap[mid + '|' + en.field] = round2((datedMap[mid + '|' + en.field] || 0) + amt);
-                if ((en.date || '') > refDate && mid <= refMonthId) datedAfterRefInPast = round2(datedAfterRefInPast + amt);
+                datedMap[mid + '|' + en.field] = Money.add((datedMap[mid + '|' + en.field] || 0), amt);
+                if ((en.date || '') > refDate && mid <= refMonthId) datedAfterRefInPast = Money.add(datedAfterRefInPast, amt);
             });
             const dated = (id, f) => datedMap[id + '|' + f] || 0;
 
             const computedMonths = appState.months.map(m => {
-                const parc1 = round2((m.parc1 || 0) + dated(m.id, 'parc1'));
-                const parc2 = round2((m.parc2 || 0) + dated(m.id, 'parc2'));
-                const adicional = round2((m.adicional || 0) + dated(m.id, 'adicional'));
-                const rendimentos = round2((m.rendimentos || 0) + dated(m.id, 'rendimentos'));
-                const despesas = round2((m.despesas || 0) + dated(m.id, 'despesas'));
+                const parc1 = Money.add((m.parc1 || 0), dated(m.id, 'parc1'));
+                const parc2 = Money.add((m.parc2 || 0), dated(m.id, 'parc2'));
+                const adicional = Money.add((m.adicional || 0), dated(m.id, 'adicional'));
+                const rendimentos = Money.add((m.rendimentos || 0), dated(m.id, 'rendimentos'));
+                const despesas = Money.add((m.despesas || 0), dated(m.id, 'despesas'));
                 const cartao = round2(m.cartao || 0);
-                const retiradas = round2((m.retiradas || 0) + dated(m.id, 'retiradas'));
+                const retiradas = Money.add((m.retiradas || 0), dated(m.id, 'retiradas'));
 
-                const totalIn = round2(parc1 + parc2 + adicional + rendimentos);
-                const totalOut = round2(Math.abs(despesas) + Math.abs(cartao) + Math.abs(retiradas));
+                const totalIn = Money.add(parc1, parc2, adicional, rendimentos);
+                const totalOut = Money.add(Math.abs(despesas), Math.abs(cartao), Math.abs(retiradas));
                 const prevAccumulated = runningAcc;
-                const monthBalance = round2(parc1 + parc2 + adicional + rendimentos + despesas + cartao + retiradas);
-                runningAcc = round2(runningAcc + monthBalance);
-                totalYieldAll = round2(totalYieldAll + rendimentos);
+                const monthBalance = Money.add(parc1, parc2, adicional, rendimentos, despesas, cartao, retiradas);
+                runningAcc = Money.add(runningAcc, monthBalance);
+                totalYieldAll = Money.add(totalYieldAll, rendimentos);
                 const baseForYield = prevAccumulated > 0 ? prevAccumulated : (runningAcc - rendimentos > 0 ? runningAcc - rendimentos : 0);
                 const yieldPct = baseForYield > 0 && rendimentos !== 0 ? round2((rendimentos / baseForYield) * 100) : null;
 
@@ -1781,8 +2554,8 @@
             });
 
             if (!foundRefOrPast && computedMonths.length > 0) accUpToRef = round2(appState.initialBalance || 0);
-            accUpToRef = round2(accUpToRef - datedAfterRefInPast);
-            const futureMonthsNet = round2(runningAcc - accUpToRef);
+            accUpToRef = Money.sub(accUpToRef, datedAfterRefInPast);
+            const futureMonthsNet = Money.sub(runningAcc, accUpToRef);
 
             // ---- Empréstimos: considera a data do empréstimo e a data de cada pagamento ----
             const payments = appState.loanPayments || [];
@@ -1794,7 +2567,7 @@
                 const interestRate = Number(l.interestRate) || 0;
                 const interestAmount = round2(principal * (interestRate / 100));
                 const exceptional = round2(l.exceptional || 0);
-                const totalDue = round2(principal + interestAmount + exceptional);
+                const totalDue = Money.add(principal, interestAmount, exceptional);
                 const paid = round2(l.paid || 0);
                 const remaining = round2(Math.max(0, totalDue - paid));
 
@@ -1809,19 +2582,19 @@
                 paidAsOf = isFuture ? 0 : round2(Math.min(paidAsOf, totalDue));
                 const remainingToday = isFuture ? 0 : round2(Math.max(0, totalDue - paidAsOf));
 
-                totalPrincipalLoaned = round2(totalPrincipalLoaned + principal);
-                totalInterestExpected = round2(totalInterestExpected + interestAmount);
-                totalLoansGross = round2(totalLoansGross + totalDue);
-                totalLoansPaid = round2(totalLoansPaid + paid);
-                totalLoansRemaining = round2(totalLoansRemaining + remaining);
+                totalPrincipalLoaned = Money.add(totalPrincipalLoaned, principal);
+                totalInterestExpected = Money.add(totalInterestExpected, interestAmount);
+                totalLoansGross = Money.add(totalLoansGross, totalDue);
+                totalLoansPaid = Money.add(totalLoansPaid, paid);
+                totalLoansRemaining = Money.add(totalLoansRemaining, remaining);
 
                 if (isFuture) {
-                    futureLoansGain = round2(futureLoansGain + (totalDue - principal));
+                    futureLoansGain = Money.add(futureLoansGain, Money.sub(totalDue, principal));
                 } else {
-                    principalOutToday = round2(principalOutToday + principal);
-                    paidToday = round2(paidToday + paidAsOf);
-                    receivableToday = round2(receivableToday + remainingToday);
-                    interestActive = round2(interestActive + interestAmount);
+                    principalOutToday = Money.add(principalOutToday, principal);
+                    paidToday = Money.add(paidToday, paidAsOf);
+                    receivableToday = Money.add(receivableToday, remainingToday);
+                    interestActive = Money.add(interestActive, interestAmount);
                 }
 
                 let status = 'Em aberto';
@@ -1846,14 +2619,14 @@
                 return { ...l, origIdx, principal, interestRate, interestAmount, exceptional, totalDue, paid, remaining, paidAsOf, remainingToday, isFuture, status, badgeClass };
             });
 
-            const cashToday = round2(accUpToRef - principalOutToday + paidToday);
-            const netWorthToday = round2(cashToday + receivableToday);
+            const cashToday = Money.add(Money.sub(accUpToRef, principalOutToday), paidToday);
+            const netWorthToday = Money.add(cashToday, receivableToday);
 
             const activeFutureEventsTotal = round2(
                 (appState.futureEvents || []).filter(e => e.active).reduce((acc, e) => acc + round2(e.amount || 0), 0)
             );
 
-            const projectedTotal = round2(netWorthToday + futureMonthsNet + futureLoansGain + activeFutureEventsTotal);
+            const projectedTotal = Money.add(netWorthToday, futureMonthsNet, futureLoansGain, activeFutureEventsTotal);
 
             return {
                 refDate, refMonthId, computedMonths, accUpToRef, futureMonthsNet, totalYieldAll,
@@ -1886,18 +2659,46 @@
                 if (b.dataset.hideZero) b.classList.toggle('hidden', loansCount === 0);
             });
 
-            renderDashboard(m);
+            // Partes que aparecem em todas as telas: sempre atualizadas
+            const hdrCashChip = document.getElementById('header-scroll-cash-val');
+            if (hdrCashChip) hdrCashChip.textContent = formatBRL(m.cashToday);
             renderDueAlerts(m);
-            renderAuditLog();
-            renderMonthlyTable(m);
-            renderDatedEntries(m);
-            renderLoansTable(m);
-            updateMergeBar();
             updateUndoButton();
             updateBackupReminderBanner();
 
-            if (typeof renderCardsTab === 'function') renderCardsTab();
-            if (!document.getElementById('view-graficos').classList.contains('hidden')) renderCharts(m);
+            // Conteúdo das abas: só a aba aberta é desenhada agora; as demais ficam marcadas e
+            // são desenhadas quando você abrir (veja switchTab). Evita redesenhar tabelas escondidas.
+            const active = getActiveTabName();
+            Object.keys(TAB_RENDERERS).forEach(tab => {
+                if (tab === active) renderTab(tab, m); else dirtyTabs.add(tab);
+            });
+        }
+
+        // ----- Renderização por aba -----
+        const TAB_RENDERERS = {
+            painel: (m) => renderDashboard(m),
+            controle: (m) => { renderMonthlyTable(m); renderDatedEntries(m); },
+            emprestimos: (m) => { renderLoansTable(m); renderAuditLog(); updateMergeBar(); },
+            cartoes: () => { if (typeof renderCardsTab === 'function') renderCardsTab(); },
+            graficos: (m) => renderCharts(m),
+            guia: () => {}
+        };
+        const dirtyTabs = new Set();
+
+        function getActiveTabName() {
+            const v = document.querySelector('.tab-view:not(.hidden)');
+            return v ? v.id.replace('view-', '') : 'painel';
+        }
+
+        function renderTab(tab, m) {
+            const fn = TAB_RENDERERS[tab];
+            if (!fn) return;
+            try {
+                fn(m || calculateFinancialMetrics());
+            } catch (err) {
+                reportError('Desenhar a aba "' + tab + '"', err, { toast: true });
+            }
+            dirtyTabs.delete(tab);
         }
 
         function renderDashboard(m) {
@@ -1943,13 +2744,13 @@
             let sumParc1 = 0, sumParc2 = 0, sumAdic = 0, sumDesp = 0, sumCard = 0, sumRet = 0, sumNet = 0;
 
             tbody.innerHTML = m.computedMonths.map((row, idx) => {
-                sumParc1 = round2(sumParc1 + row.parc1);
-                sumParc2 = round2(sumParc2 + row.parc2);
-                sumAdic = round2(sumAdic + row.adicional);
-                sumDesp = round2(sumDesp + row.despesas);
-                sumCard = round2(sumCard + row.cartao);
-                sumRet = round2(sumRet + row.retiradas);
-                sumNet = round2(sumNet + row.monthBalance);
+                sumParc1 = Money.add(sumParc1, row.parc1);
+                sumParc2 = Money.add(sumParc2, row.parc2);
+                sumAdic = Money.add(sumAdic, row.adicional);
+                sumDesp = Money.add(sumDesp, row.despesas);
+                sumCard = Money.add(sumCard, row.cartao);
+                sumRet = Money.add(sumRet, row.retiradas);
+                sumNet = Money.add(sumNet, row.monthBalance);
 
                 const isRefMonth = row.id === m.refMonthId;
                 const rowBg = isRefMonth ? 'bg-indigo-50/70 dark:bg-indigo-950/30'
@@ -2034,13 +2835,12 @@
                 }
                 return;
             }
-            currencyKeydown(e);
         }
 
         function renderEditableMonthCell(idx, field, value, extraClass = '') {
             return `
                 <td class="py-1.5 px-1.5 text-right">
-                    <input type="text" inputmode="decimal" autocomplete="off" data-month-cell="${idx}:${field}" oninput="maskMoney(this)" onkeydown="handleMonthCellKeydown(event, ${idx}, '${field}')" value="${fmtIn(value)}"
+                    <input type="text" inputmode="decimal" autocomplete="off" data-month-cell="${idx}:${field}" ${(field === 'despesas' || field === 'retiradas') ? 'data-money' : 'data-money="signed"'} onkeydown="handleMonthCellKeydown(event, ${idx}, '${field}')" value="${fmtIn(value)}"
                         onchange="updateMonthField(${idx}, '${field}', this.value)"
                         class="w-24 text-right font-mono text-xs px-2 py-1 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-indigo-500 focus:outline-none transition ${extraClass}">
                 </td>
@@ -2099,16 +2899,16 @@
                             <input type="date" value="${esc(loan.date || '')}" onchange="updateLoanField(${idx}, 'date', this.value)" class="w-[98px] bg-transparent text-[11px] text-slate-500 dark:text-slate-400 focus:outline-none">
                         </td>
                         <td class="py-2 px-1 text-right">
-                            <input type="text" inputmode="decimal" autocomplete="off" oninput="maskMoney(this)" onkeydown="currencyKeydown(event)" value="${fmtIn(loan.principal)}" onchange="updateLoanField(${idx}, 'principal', this.value)" class="w-[68px] text-right font-mono text-[11px] bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 px-1 py-0.5 rounded focus:outline-none">
+                            <input type="text" inputmode="decimal" autocomplete="off" data-money data-money-ref="loans" value="${fmtIn(loan.principal)}" onchange="updateLoanField(${idx}, 'principal', this.value)" class="w-[68px] text-right font-mono text-[11px] bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 px-1 py-0.5 rounded focus:outline-none">
                         </td>
                         <td class="py-2 px-1 text-right whitespace-nowrap">
                             <div class="inline-flex items-center justify-end">
-                                <input type="number" step="0.1" min="0" value="${loan.interestRate}" onchange="updateLoanField(${idx}, 'interestRate', this.value)" class="w-9 text-right font-mono text-[11px] bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 px-0.5 py-0.5 rounded focus:outline-none"><span class="text-slate-400">%</span>
+                                <input type="text" inputmode="decimal" autocomplete="off" data-pct value="${fmtPct(loan.interestRate)}" onchange="updateLoanField(${idx}, 'interestRate', this.value)" class="w-9 text-right font-mono text-[11px] bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 px-0.5 py-0.5 rounded focus:outline-none"><span class="text-slate-400">%</span>
                             </div>
                         </td>
                         <td class="py-2 px-1 text-right font-mono text-[11px] text-slate-500 whitespace-nowrap">${formatBRL(loan.interestAmount)}</td>
                         <td class="py-2 px-1 text-right">
-                            <input type="text" inputmode="decimal" autocomplete="off" oninput="maskMoney(this)" onkeydown="currencyKeydown(event)" value="${fmtIn(loan.exceptional)}" onchange="updateLoanField(${idx}, 'exceptional', this.value)" class="w-[54px] text-right font-mono text-[11px] bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 px-1 py-0.5 rounded focus:outline-none">
+                            <input type="text" inputmode="decimal" autocomplete="off" data-money="signed" value="${fmtIn(loan.exceptional)}" onchange="updateLoanField(${idx}, 'exceptional', this.value)" class="w-[54px] text-right font-mono text-[11px] bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 px-1 py-0.5 rounded focus:outline-none">
                         </td>
                         <td class="py-2 px-1 text-right font-mono font-bold text-slate-800 dark:text-slate-200 whitespace-nowrap">${formatBRL(loan.totalDue)}</td>
                         <td class="py-2 px-1 text-right font-mono font-semibold text-emerald-500 whitespace-nowrap">${formatBRL(shownPaid)}</td>
@@ -2167,7 +2967,7 @@
                 return;
             }
             const m = calculateFinancialMetrics();
-            const diff = round2(round2(num(inputVal)) - m.cashToday);
+            const diff = Money.sub(round2(num(inputVal)), m.cashToday);
             previewEl.textContent = `Diferença: ${diff >= 0 ? '+' : ''}${formatBRL(diff)}${Math.abs(diff) > Math.max(100, Math.abs(m.cashToday) * 0.05) ? ' ⚠ grande, confira' : ''}`;
             previewEl.className = `text-[11px] font-bold ${diff > 0 ? 'text-emerald-500' : diff < 0 ? 'text-rose-500' : 'text-slate-500'}`;
         }
@@ -2180,7 +2980,7 @@
             const m = calculateFinancialMetrics();
             const newCash = round2(rawVal);
             const prevCash = m.cashToday;
-            const diff = round2(newCash - prevCash);
+            const diff = Money.sub(newCash, prevCash);
 
             if (Math.abs(diff) < 0.01) { showToast('O caixa já está exatamente nesse valor.', 'info'); return; }
 
@@ -2196,7 +2996,7 @@
             pushUndoSnapshot();
             // O ajuste (positivo ou negativo) entra no campo Adicional do mês da Data Ref.
             const targetMonth = appState.months.find(item => item.id === m.refMonthId) || appState.months[appState.months.length - 1];
-            targetMonth.adicional = round2(targetMonth.adicional + diff);
+            targetMonth.adicional = Money.add(targetMonth.adicional, diff);
             logChange(`Ajuste do caixa: ${formatBRL(prevCash)} → ${formatBRL(newCash)} (${diff >= 0 ? '+' : ''}${formatBRL(diff)}) em ${targetMonth.label}`);
 
             appState.yieldHistory.unshift({
@@ -2253,9 +3053,9 @@
             let nv = round2(num(val) || 0);
             if (field === 'despesas' || field === 'retiradas') nv = -Math.abs(nv);
             const ds = datedSum(appState.months[index].id, field);
-            const old = round2((appState.months[index][field] || 0) + ds);
+            const old = Money.add((appState.months[index][field] || 0), ds);
             if (old !== nv) logChange(`${appState.months[index].label} · ${field}: ${formatBRL(old)} → ${formatBRL(nv)}`);
-            appState.months[index][field] = round2(nv - ds);
+            appState.months[index][field] = Money.sub(nv, ds);
             saveState();
             renderAll();
         }
@@ -2301,64 +3101,10 @@
         // =========================================================================
         // 6. EMPRÉSTIMOS E EVENTOS FUTUROS
         // =========================================================================
-        // Máscara de moeda: digite os reais (100 -> 100,00). Tecle vírgula para digitar os centavos.
-        // O ponto de milhar entra automaticamente (1.000,00).
-        function maskCurrencyInput(el) {
-            let raw = el.value;
-            const prev = el.dataset.prev || '';
-
-            // Apagou a vírgula: restaura o valor anterior e deixa o cursor antes dela
-            if (prev.includes(',') && !raw.includes(',') && raw === prev.replace(',', '')) {
-                el.value = prev;
-                const c = prev.indexOf(',');
-                el.setSelectionRange(c, c);
-                return;
-            }
-            // Colou algo como 1234.56 (ponto decimal)
-            if (!raw.includes(',') && /^\d+\.\d{1,2}$/.test(raw)) raw = raw.replace('.', ',');
-
-            const pos = el.selectionStart == null ? raw.length : el.selectionStart;
-            const ci = raw.indexOf(',');
-            const hasComma = ci !== -1;
-            const inDec = hasComma && pos > ci;
-            const digitsBefore = (raw.slice(0, pos).match(/\d/g) || []).length;
-
-            let intDigits = (hasComma ? raw.slice(0, ci) : raw).replace(/\D/g, '');
-            const decDigits = hasComma ? raw.slice(ci + 1).replace(/\D/g, '').slice(0, 2) : '';
-            intDigits = intDigits.replace(/^0+(?=\d)/, '').slice(0, 12);
-
-            if (!intDigits && !decDigits) { el.value = ''; el.dataset.prev = ''; return; }
-            if (!intDigits) intDigits = '0';
-
-            const intFmt = intDigits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-            el.value = intFmt + ',' + decDigits.padEnd(2, '0');
-
-            let np = 0;
-            if (inDec) {
-                const decBefore = Math.min((raw.slice(ci + 1, pos).match(/\d/g) || []).length, 2);
-                np = intFmt.length + 1 + decBefore;
-            } else {
-                const target = Math.min(digitsBefore, intDigits.length);
-                let cnt = 0;
-                while (np < intFmt.length && cnt < target) { if (/\d/.test(intFmt[np])) cnt++; np++; }
-            }
-            el.setSelectionRange(np, np);
-            el.dataset.prev = el.value;
-        }
-
-        function currencyKeydown(e) {
-            if (e.key !== ',' && e.key !== '.') return;
-            e.preventDefault();
-            const el = e.target;
-            if (!el.value) { el.value = '0,00'; el.dataset.prev = el.value; el.setSelectionRange(2, 2); return; }
-            const idx = el.value.indexOf(',');
-            if (idx !== -1) el.setSelectionRange(idx + 1, idx + 1);
-        }
-
+        // Lê um valor em R$ (aceita 1.234,56 · 1,234.56 · 1234.56 · contas e atalhos); devolve sempre o valor absoluto
         function parseCurrencyBR(str) {
-            const t = String(str || '').replace(/[^\d,]/g, '').replace(',', '.');
-            const v = parseFloat(t);
-            return isNaN(v) ? 0 : round2(v);
+            const v = MoneyInput.parse(str);
+            return v === null ? 0 : Math.abs(round2(v));
         }
 
         function addNewLoan(e) {
@@ -2366,7 +3112,7 @@
             const name = document.getElementById('loan-name').value.trim().toUpperCase();
             const date = document.getElementById('loan-date').value;
             const principal = parseCurrencyBR(document.getElementById('loan-principal').value);
-            const interestRate = parseFloat(document.getElementById('loan-interest-rate').value) || 0;
+            const interestRate = parsePct(document.getElementById('loan-interest-rate').value);
             const dueDate = document.getElementById('loan-due-date').value;
             const note = (document.getElementById('loan-note')?.value || '').trim();
 
@@ -2672,7 +3418,7 @@
                 btn.setAttribute('aria-label', willCollapse ? 'Expandir menu' : 'Recolher menu');
                 btn.dataset.label = willCollapse ? 'Expandir menu' : 'Recolher menu';
             }
-            try { localStorage.setItem(SIDEBAR_KEY, willCollapse ? '1' : '0'); } catch (e) {}
+            storageSet(SIDEBAR_KEY, willCollapse ? '1' : '0');
             // Deslize do conteúdo: o layout final é aplicado na hora e o conteúdo "volta" da posição antiga até a nova
             // com transform (GPU), na mesma duração/curva da largura do menu.
             const newW = parseFloat(getComputedStyle(body).paddingLeft) || 0;
@@ -2739,9 +3485,11 @@
             document.getElementById(`view-${tabName}`).classList.remove('hidden');
             setActiveNav(tabName);
             window.scrollTo(0, 0);
-            try { localStorage.setItem(TAB_KEY, tabName); } catch (e) {}
-            if (tabName === 'cartoes' && typeof renderCardsTab === 'function') renderCardsTab();
-            if (tabName === 'graficos') renderCharts(calculateFinancialMetrics());
+            storageSet(TAB_KEY, tabName);
+            // Abas que ficaram para trás são desenhadas agora; cartões e gráficos sempre atualizam ao abrir
+            if (tabName === 'cartoes' && typeof renderCardsTab === 'function') { renderCardsTab(); dirtyTabs.delete('cartoes'); }
+            else if (tabName === 'graficos') { renderCharts(calculateFinancialMetrics()); dirtyTabs.delete('graficos'); }
+            else if (dirtyTabs.has(tabName)) renderTab(tabName);
         }
 
         function exportXLSX() {
@@ -2950,7 +3698,7 @@
 
         function setTheme(t) {
             if (window.__applyTheme) window.__applyTheme(t);
-            try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+            storageSet(THEME_KEY, t);
             syncThemeIcon();
             closeThemeMenu();
             if (!document.getElementById('view-graficos').classList.contains('hidden')) {
@@ -3033,7 +3781,7 @@
                 if (perm !== 'granted') { fileStatus = 'needs-permission'; updateBackupStatusUI(); return false; }
                 appState.changesSinceBackup = 0;
                 appState.lastBackupAt = Date.now();
-                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+                storageSet(STORAGE_KEY, JSON.stringify(appState));
                 const w = await backupFileHandle.createWritable();
                 await w.write(JSON.stringify(appState, null, 2));
                 await w.close();
@@ -3085,7 +3833,7 @@
 
         async function unlinkBackupFile() {
             backupFileHandle = null; fileStatus = 'none'; fileSyncReady = false;
-            try { await idbDel('backupHandle'); } catch (e) {}
+            try { await idbDel('backupHandle'); } catch (e) { reportError('Limpar vínculo com o arquivo de backup', e); }
             updateBackupStatusUI();
             renderBackupModal();
             showToast('Arquivo desvinculado.', 'info');
@@ -3175,7 +3923,7 @@
         }
 
         async function initBackupSystem() {
-            try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) {}
+            try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) { reportError('Pedir armazenamento persistente', e); }
             try {
                 if (window.showSaveFilePicker) {
                     const h = await idbGet('backupHandle');
@@ -3201,7 +3949,7 @@
                                         fileStatus = 'needs-permission';
                                         return;
                                     }
-                                } catch (e) {}
+                                } catch (e) { reportError('Restaurar dados do arquivo de backup', e); }
                             }
                             fileSyncReady = true;
                             await writeBackupFile();
@@ -3221,7 +3969,7 @@
             try {
                 const lastTab = localStorage.getItem(TAB_KEY);
                 if (lastTab && document.getElementById(`view-${lastTab}`)) switchTab(lastTab);
-            } catch (e) {}
+            } catch (e) { reportError('Restaurar a última aba aberta', e); }
             initBackupSystem();
             setInterval(syncReferenceDate, 60000);
             document.addEventListener('visibilitychange', () => { if (!document.hidden) syncReferenceDate(); });
@@ -3269,32 +4017,13 @@
     
         // ===== Ajustes: máscara com sinal, alertas, histórico =====
         function num(v) {
-            v = String(v == null ? '' : v).trim();
-            if (v.includes(',')) { const r = parseCurrencyBR(v); return v.startsWith('-') ? -r : r; }
-            return parseFloat(v);
+            if (typeof v === 'number') return v;
+            const r = MoneyInput.parse(v);
+            return r === null ? NaN : r;
         }
         function fmtIn(v) {
             v = Number(v) || 0;
             return (v < 0 ? '-' : '') + Math.abs(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        }
-        function maskMoney(el) {
-            if (el.value.trim() === '-') { el.dataset.prev = '-'; return; }
-            const neg = el.value.trim().startsWith('-');
-            if (neg) {
-                const p = Math.max(0, (el.selectionStart || 1) - 1);
-                el.value = el.value.replace('-', '');
-                if (el.dataset.prev && el.dataset.prev.startsWith('-')) {
-                    el.dataset.prev = el.dataset.prev.slice(1);
-                }
-                el.setSelectionRange(p, p);
-            }
-            maskCurrencyInput(el);
-            if (neg && el.value) {
-                const p = (el.selectionStart || 0) + 1;
-                el.value = '-' + el.value;
-                el.setSelectionRange(p, p);
-                el.dataset.prev = el.value;
-            }
         }
         // ===== Lançamentos com data (ponto 5: caixa por data) =====
         const DATED_LABELS = { parc1: '1ª Parcela', parc2: '2ª Parcela', adicional: 'Adicional', rendimentos: 'Rendimento', despesas: 'Despesa (−)', retiradas: 'Retirada (−)' };
@@ -3324,7 +4053,7 @@
             ensureMonthExists(date.slice(0, 7));
             appState.entries.push({ id: 'ent-' + Date.now(), date, field, amount, note });
             logChange(`Lançamento datado: ${DATED_LABELS[field]} ${formatBRL(amount)} em ${formatDateBR(date)}${note ? ' — ' + note : ''}`);
-            const amt = document.getElementById('ent-amount'); amt.value = ''; amt.dataset.prev = '';
+            const amt = document.getElementById('ent-amount'); amt.value = '';
             document.getElementById('ent-note').value = '';
             saveState();
             renderAll();
@@ -3443,12 +4172,21 @@
             const opening = popup.classList.contains('hidden');
             popup.classList.toggle('hidden', !opening);
             btn.setAttribute('aria-expanded', String(opening));
+            setDueAlertButtonState(opening);
+        }
+        // Sino quando fechado; "X" quando aberto. A transição é feita em CSS (atributo data-open).
+        function setDueAlertButtonState(open) {
+            const btn = document.getElementById('due-alert-toggle');
+            if (!btn) return;
+            btn.dataset.open = open ? 'true' : 'false';
+            btn.setAttribute('aria-label', open ? 'Fechar vencimentos de empréstimos' : 'Ver vencimentos de empréstimos');
         }
         function closeDueAlertsPopup() {
             const popup = document.getElementById('due-alert-popup');
             const btn = document.getElementById('due-alert-toggle');
             if (popup) popup.classList.add('hidden');
             if (btn) btn.setAttribute('aria-expanded', 'false');
+            setDueAlertButtonState(false);
         }
         document.addEventListener('click', event => {
             const wrap = document.getElementById('due-alert-float');
@@ -3516,7 +4254,7 @@
             const sum = k => round2(cl.reduce((a, c) => a + c[k], 0));
             const principal = sum('principal'), totalDue = sum('totalDue'), interest = sum('interestAmount');
             const rate = principal > 0 ? round2(interest / principal * 100) : 0;
-            let exceptional = round2(totalDue - principal - round2(principal * rate / 100));
+            let exceptional = Money.sub(totalDue, principal, round2(principal * rate / 100));
             if (Math.abs(exceptional) < 0.01) exceptional = 0;
             const dates = sel.map(l => l.date).filter(Boolean).sort();
             const dues = sel.map(l => l.dueDate).filter(Boolean).sort();
@@ -3547,7 +4285,7 @@
         }
         function togglePrivacyMode() {
             const blurred = document.documentElement.classList.toggle('privacy-blur');
-            try { localStorage.setItem(PRIVACY_KEY, blurred ? '1' : '0'); } catch (e) {}
+            storageSet(PRIVACY_KEY, blurred ? '1' : '0');
             syncPrivacyIcon();
             showToast(blurred ? 'Modo privacidade ativado (valores ocultos).' : 'Valores visíveis novamente.', 'info');
         }
@@ -3568,7 +4306,7 @@
                 return;
             }
             const pct = Math.max(0, Math.min(100, (m.netWorthToday / goal) * 100));
-            const diff = round2(goal - m.netWorthToday);
+            const diff = Money.sub(goal, m.netWorthToday);
             summary.textContent = diff > 0
                 ? `${formatBRL(m.netWorthToday)} de ${formatBRL(goal)} · faltam ${formatBRL(diff)}`
                 : `${formatBRL(m.netWorthToday)} de ${formatBRL(goal)} · Meta atingida!`;
@@ -3641,9 +4379,9 @@
                     pushUndoSnapshot();
                     const targetMonth = appState.months.find(m => (item.monthId && m.id === item.monthId) || m.label === item.monthLabel);
                     if (targetMonth) {
-                        if (item.entryType === 'despesa') targetMonth.despesas = round2(targetMonth.despesas - item.diff);
-                        else if (item.entryType === 'aporte_ajuste') targetMonth.adicional = round2(targetMonth.adicional - item.diff);
-                        else targetMonth.adicional = round2(targetMonth.adicional - item.diff);
+                        if (item.entryType === 'despesa') targetMonth.despesas = Money.sub(targetMonth.despesas, item.diff);
+                        else if (item.entryType === 'aporte_ajuste') targetMonth.adicional = Money.sub(targetMonth.adicional, item.diff);
+                        else targetMonth.adicional = Money.sub(targetMonth.adicional, item.diff);
                     }
                     appState.yieldHistory = (appState.yieldHistory || []).filter(x => x.id !== id);
                     logChange(`Estorno de conciliação (${item.entryType || 'rendimento'}): ${formatBRL(item.diff)} em ${item.monthLabel}`);
@@ -3666,7 +4404,7 @@
                     return `
                         <form onsubmit="saveFutureEventEdit(event, this.dataset.id)" data-id="${esc(evt.id)}" class="flex flex-wrap sm:flex-nowrap items-center gap-2 p-2.5 rounded-xl border border-indigo-400 dark:border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/40">
                             <input type="text" id="edit-evt-name" value="${esc(evt.name)}" required class="flex-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none">
-                            <input type="text" id="edit-evt-amount" inputmode="decimal" autocomplete="off" oninput="maskMoney(this)" onkeydown="currencyKeydown(event)" value="${fmtIn(evt.amount)}" required class="w-28 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono font-semibold text-right focus:outline-none">
+                            <input data-money="signed" data-money-ref="entries" type="text" id="edit-evt-amount" inputmode="decimal" autocomplete="off" value="${fmtIn(evt.amount)}" required class="w-28 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono font-semibold text-right focus:outline-none">
                             <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">OK</button>
                             <button type="button" onclick="cancelFutureEventEdit()" class="px-2 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-[11px]">X</button>
                         </form>
@@ -3726,8 +4464,8 @@
                 `Lançar "${evt.name}" (${formatBRL(evt.amount)}) em ${fieldLabel} de ${targetMonth.label} e remover da lista de projeções?`,
                 () => {
                     pushUndoSnapshot();
-                    if (evt.amount >= 0) targetMonth.adicional = round2(targetMonth.adicional + evt.amount);
-                    else targetMonth.despesas = round2(targetMonth.despesas + evt.amount);
+                    if (evt.amount >= 0) targetMonth.adicional = Money.add(targetMonth.adicional, evt.amount);
+                    else targetMonth.despesas = Money.add(targetMonth.despesas, evt.amount);
                     appState.futureEvents = appState.futureEvents.filter(x => x.id !== id);
                     logChange(`Evento efetivado: ${evt.name} (${formatBRL(evt.amount)}) lançado em ${targetMonth.label}`);
                     saveState();
@@ -3766,9 +4504,9 @@
                 if (!map.has(key)) map.set(key, { name: key, count: 0, principal: 0, paid: 0, remaining: 0 });
                 const g = map.get(key);
                 g.count++;
-                g.principal = round2(g.principal + l.principal);
-                g.paid = round2(g.paid + (l.isFuture ? 0 : l.paidAsOf));
-                g.remaining = round2(g.remaining + (l.isFuture ? l.totalDue : l.remainingToday));
+                g.principal = Money.add(g.principal, l.principal);
+                g.paid = Money.add(g.paid, (l.isFuture ? 0 : l.paidAsOf));
+                g.remaining = Money.add(g.remaining, (l.isFuture ? l.totalDue : l.remainingToday));
             });
             const groups = [...map.values()].sort((a, b) => b.remaining - a.remaining);
             if (!groups.length) {
@@ -3892,7 +4630,7 @@
             pushUndoSnapshot();
             const oldDue = loan.dueDate;
             loan.dueDate = newDue;
-            if (extra > 0) loan.exceptional = round2((loan.exceptional || 0) + extra);
+            if (extra > 0) loan.exceptional = Money.add((loan.exceptional || 0), extra);
             if (payNow && extra > 0) {
                 const payDate = appState.referenceDate || getTodayISO();
                 appState.loanPayments = appState.loanPayments || [];
@@ -4289,7 +5027,7 @@
                             </select>
                         </td>
                         <td class="py-1.5 px-1.5 text-right whitespace-nowrap">
-                            <input type="text" inputmode="decimal" autocomplete="off" oninput="maskMoney(this)" onkeydown="currencyKeydown(event)" value="${fmtIn(item.amount)}" onchange="updateImportRowAmount(${idx}, this.value)" class="w-24 text-right font-mono font-bold px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:border-purple-500 focus:outline-none text-[11px] ${item.amount < 0 ? 'text-emerald-500' : 'text-rose-500'}">
+                            <input type="text" inputmode="decimal" autocomplete="off" data-money="signed" data-money-ref="card" value="${fmtIn(item.amount)}" onchange="updateImportRowAmount(${idx}, this.value)" class="w-24 text-right font-mono font-bold px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:border-purple-500 focus:outline-none text-[11px] ${item.amount < 0 ? 'text-emerald-500' : 'text-rose-500'}">
                         </td>
                     </tr>
                 `;
@@ -4346,7 +5084,7 @@
             }
             const target = round2(num(raw));
             const current = getImportSelectedTotal();
-            const diff = round2(target - current);
+            const diff = Money.sub(target, current);
             if (Math.abs(diff) < 0.005) {
                 badge.textContent = '✓ Bateu exato com a fatura!';
                 badge.className = 'font-bold text-emerald-500';
@@ -4363,7 +5101,7 @@
             if (!inp || !inp.value.trim() || isNaN(num(inp.value))) return;
             const target = round2(num(inp.value));
             const current = getImportSelectedTotal();
-            const diff = round2(target - current);
+            const diff = Money.sub(target, current);
             if (Math.abs(diff) < 0.005) return;
             const monthId = document.getElementById('import-card-month')?.value || (appState.referenceDate || getTodayISO()).slice(0, 7);
             pendingCardImportItems.push({
@@ -4446,7 +5184,7 @@
                     category: it.category,
                     amount: round2(it.amount)
                 });
-                addedSum = round2(addedSum + it.amount);
+                addedSum = Money.add(addedSum, it.amount);
             });
 
             appState.cardImportBatches.unshift({
@@ -4545,7 +5283,7 @@
                 }
                 const entry = batchesMap.get(t.batchId);
                 entry.activeCount += 1;
-                entry.activeTotal = round2(entry.activeTotal + round2(t.amount || 0));
+                entry.activeTotal = Money.add(entry.activeTotal, round2(t.amount || 0));
             });
 
             const batches = [...batchesMap.values()].filter(b => b.activeCount > 0);
@@ -4651,7 +5389,7 @@
 
             logChange(`Gasto (${tipo}): ${desc} — ${formatBRL(total)}${n > 1 ? ` em ${n}x` : ''} a partir de ${formatDateBR(date)}`);
             document.getElementById('gasto-desc').value = '';
-            const amt = document.getElementById('gasto-amount'); amt.value = ''; amt.dataset.prev = '';
+            const amt = document.getElementById('gasto-amount'); amt.value = '';
             document.getElementById('gasto-parcelas').value = 1;
             updateGastoHint();
             saveState();
@@ -4758,17 +5496,17 @@
             const byCat = new Map();
             gastos.forEach(g => {
                 const amt = round2(Math.abs(g.amount));
-                total = round2(total + amt);
+                total = Money.add(total, amt);
                 const key = 'Gastos · ' + g.tipo;
-                byCat.set(key, round2((byCat.get(key) || 0) + amt));
+                byCat.set(key, Money.add((byCat.get(key) || 0), amt));
             });
 
             list.forEach(t => {
                 const amt = round2(t.amount || 0);
-                total = round2(total + amt);
-                if (t.card === 'Nubank') { nuTotal = round2(nuTotal + amt); nuCount++; }
-                else if (t.card === 'Mercado Pago') { mpTotal = round2(mpTotal + amt); mpCount++; }
-                byCat.set(t.category, round2((byCat.get(t.category) || 0) + amt));
+                total = Money.add(total, amt);
+                if (t.card === 'Nubank') { nuTotal = Money.add(nuTotal, amt); nuCount++; }
+                else if (t.card === 'Mercado Pago') { mpTotal = Money.add(mpTotal, amt); mpCount++; }
+                byCat.set(t.category, Money.add((byCat.get(t.category) || 0), amt));
             });
 
             document.getElementById('cards-kpi-total').textContent = formatBRL(total);
@@ -4861,7 +5599,7 @@
                                 </select>
                             </td>
                             <td class="py-1.5 px-2 text-right whitespace-nowrap">
-                                <input type="text" inputmode="decimal" autocomplete="off" oninput="maskMoney(this)" onkeydown="currencyKeydown(event)" value="${fmtIn(t.amount)}" data-id="${esc(t.id)}" onchange="updateCardTransactionAmount(this.dataset.id, this.value)" class="w-24 text-right font-mono font-bold px-2 py-1 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-purple-500 focus:outline-none text-xs ${t.amount < 0 ? 'text-emerald-500' : 'text-rose-500'}">
+                                <input type="text" inputmode="decimal" autocomplete="off" data-money="signed" data-money-ref="card" value="${fmtIn(t.amount)}" data-id="${esc(t.id)}" onchange="updateCardTransactionAmount(this.dataset.id, this.value)" class="w-24 text-right font-mono font-bold px-2 py-1 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-purple-500 focus:outline-none text-xs ${t.amount < 0 ? 'text-emerald-500' : 'text-rose-500'}">
                             </td>
                             <td class="py-2 px-2 text-center">
                                 <button type="button" data-id="${esc(t.id)}" onclick="deleteCardTransaction(this.dataset.id)" class="p-1 text-slate-400 hover:text-rose-500 transition" title="Excluir lançamento"><i class="ph-bold ph-trash"></i></button>
@@ -5003,8 +5741,8 @@
   let conflictOpen = false;
 
   function getCloudTs() { try { return localStorage.getItem(CLOUD_TS_KEY); } catch (e) { return null; } }
-  function setCloudTs(v) { try { if (v) localStorage.setItem(CLOUD_TS_KEY, v); } catch (e) {} }
-  function setDirty(v) { try { localStorage.setItem(DIRTY_KEY, v ? '1' : '0'); } catch (e) {} }
+  function setCloudTs(v) { if (v) storageSet(CLOUD_TS_KEY, v); }
+  function setDirty(v) { storageSet(DIRTY_KEY, v ? '1' : '0'); }
   function sameTs(x, y) {
     if (!x || !y) return false;
     if (x === y) return true;
@@ -5013,7 +5751,7 @@
   }
   function isDirty() {
     let flag = null;
-    try { flag = localStorage.getItem(DIRTY_KEY); } catch (e) {}
+    flag = storageGet(DIRTY_KEY);
     if (flag === '1') return true;
     if (flag === '0') return false;
     // Primeira execução após a atualização: usa a data da última alteração local
@@ -5382,7 +6120,7 @@
     const DENSITY_KEY = 'financas_pro_density_v1';
     window.toggleTableDensity = function () {
         const compact = document.body.classList.toggle('table-compact');
-        try { localStorage.setItem(DENSITY_KEY, compact ? '1' : '0'); } catch (e) {}
+        storageSet(DENSITY_KEY, compact ? '1' : '0');
         const lbl = document.getElementById('density-label');
         const btn = document.getElementById('density-toggle');
         if (lbl) lbl.textContent = compact ? 'Compacto' : 'Confortável';
@@ -5396,7 +6134,7 @@
             if (lbl) lbl.textContent = 'Compacto';
             if (btn) btn.setAttribute('aria-pressed', 'true');
         }
-    } catch (e) {}
+    } catch (e) { reportError('Densidade das tabelas', e); }
 
     // 4. Microanimação nos KPIs + sincronização do caixa no cabeçalho + variação mensal
     const origRenderDashboard = window.renderDashboard;
