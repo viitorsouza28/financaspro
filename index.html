@@ -279,17 +279,44 @@
             box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.12);
         }
         #monthly-table-wrap thead th:first-child { z-index: 30; }
-        /* a coluna fixa precisa de fundo sólido; o realce do mês atual (e o tom das linhas futuras) entra por cima, igual ao resto da linha */
-        #monthly-table-wrap tbody td:first-child { background-color: #ffffff; }
-        html.dark #monthly-table-wrap tbody td:first-child { background-color: rgb(var(--s-900)); }
-        #monthly-table-wrap tbody tr.row-ref td:first-child { background-image: linear-gradient(rgb(238 242 255 / .7), rgb(238 242 255 / .7)); }
-        html.dark #monthly-table-wrap tbody tr.row-ref td:first-child { background-image: linear-gradient(rgb(30 27 75 / .3), rgb(30 27 75 / .3)); }
-        #monthly-table-wrap tbody tr.row-future td:first-child { background-image: linear-gradient(rgb(var(--s-50) / .5), rgb(var(--s-50) / .5)); }
-        html.dark #monthly-table-wrap tbody tr.row-future td:first-child { background-image: none; }
-        #monthly-table-wrap tbody tr:not(.row-ref):hover td:first-child { background-color: rgb(var(--s-50)); background-image: none; }
-        html.dark #monthly-table-wrap tbody tr:not(.row-ref):hover td:first-child { background-color: rgb(var(--s-800)); background-color: color-mix(in srgb, rgb(var(--s-800)) 50%, rgb(var(--s-900))); }
+        #monthly-table-wrap tbody tr:not(.bg-indigo-50\/70) td:first-child { background: #ffffff; }
+        html.dark #monthly-table-wrap tbody tr td:first-child { background: rgb(var(--s-900)); }
         #monthly-table-wrap tfoot td:first-child { background: rgb(var(--s-100)); }
         html.dark #monthly-table-wrap tfoot td:first-child { background: rgb(var(--s-800)); }
+
+        /* Controle mensal responsivo: tabela em telas maiores, cartões no celular. */
+        #monthly-mobile-view, #monthly-mobile-totals { display: none; }
+        .monthly-card { border: 1px solid rgb(226 232 240); border-radius: 1rem; background: #fff; overflow: hidden; }
+        html.dark .monthly-card { border-color: rgb(51 65 85); background: rgb(15 23 42); }
+        .monthly-card.is-reference { border-color: rgb(99 102 241 / .55); box-shadow: 0 0 0 1px rgb(99 102 241 / .12); }
+        .monthly-card.is-future { background: rgb(248 250 252 / .75); }
+        html.dark .monthly-card.is-future { background: rgb(15 23 42 / .65); }
+        .monthly-card-input { width: 100%; min-width: 0; min-height: 44px; padding: .6rem .65rem; border: 1px solid rgb(226 232 240); border-radius: .7rem; background: rgb(248 250 252); color: inherit; font: 600 16px/1.2 'Inter', sans-serif; font-variant-numeric: tabular-nums; text-align: right; }
+        html.dark .monthly-card-input { border-color: rgb(51 65 85); background: rgb(30 41 59); }
+        .monthly-card-input:focus { outline: 2px solid rgb(99 102 241 / .75); outline-offset: 1px; background: #fff; }
+        html.dark .monthly-card-input:focus { background: rgb(15 23 42); }
+        .monthly-card-label { display: block; margin-bottom: .35rem; font-size: .7rem; line-height: 1.2; font-weight: 700; color: rgb(100 116 139); }
+        html.dark .monthly-card-label { color: rgb(148 163 184); }
+        .monthly-card-section-title { margin-bottom: .6rem; font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: rgb(100 116 139); }
+        .monthly-card-accordion > summary { list-style: none; cursor: pointer; min-height: 76px; -webkit-tap-highlight-color: transparent; }
+        .monthly-card-accordion > summary::-webkit-details-marker { display: none; }
+        .monthly-card-accordion > summary:focus-visible { outline: 2px solid rgb(99 102 241 / .8); outline-offset: -3px; border-radius: 1rem; }
+        .monthly-card-chevron { transition: transform .2s ease, background-color .2s ease; }
+        .monthly-card-accordion[open] > summary .monthly-card-chevron { transform: rotate(180deg); background: rgb(99 102 241 / .12); color: rgb(99 102 241); }
+        .monthly-card-accordion > summary:active { background: rgb(148 163 184 / .08); }
+        .monthly-total-item { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .65rem .75rem; border-bottom: 1px solid rgb(226 232 240 / .75); font-size: .78rem; }
+        html.dark .monthly-total-item { border-color: rgb(51 65 85 / .8); }
+        .monthly-total-item:last-child { border-bottom: 0; }
+        @media (max-width: 767px) {
+            #monthly-table-wrap { display: none; }
+            #monthly-mobile-view { display: block; }
+            #monthly-mobile-totals { display: block; }
+            .monthly-card-input { font-size: 16px; }
+        }
+        @media (min-width: 768px) and (max-width: 1023px) {
+            #monthly-table-wrap { max-height: 72vh; overflow: auto; }
+            #monthly-table-wrap table { min-width: 980px; }
+        }
 
         /* ===== 5. ESPAÇAMENTO DAS TABELAS (fixo, meio-termo entre compacto e confortável) ===== */
         table th,
@@ -954,12 +981,12 @@
                         <thead>
                             <tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 font-semibold uppercase tracking-wider">
                                 <th class="py-3 px-3">Mês/Ano</th>
-                                <th class="py-3 pl-2 pr-[15px] text-right">1ª Parc</th>
-                                <th class="py-3 pl-2 pr-[15px] text-right">2ª Parc</th>
-                                <th class="py-3 pl-2 pr-[15px] text-right">Adicional</th>
-                                <th class="py-3 pl-2 pr-[15px] text-right text-rose-600 dark:text-rose-400">Despesas (−)</th>
-                                <th class="py-3 pl-2 pr-[15px] text-right text-purple-600 dark:text-purple-400" title="Total automático das faturas Nubank + Mercado Pago importadas">Cartão (−)</th>
-                                <th class="py-3 pl-2 pr-[15px] text-right text-amber-600 dark:text-amber-400">Retiradas (−)</th>
+                                <th class="py-3 px-2 text-right">1ª Parc</th>
+                                <th class="py-3 px-2 text-right">2ª Parc</th>
+                                <th class="py-3 px-2 text-right">Adicional</th>
+                                <th class="py-3 px-2 text-right text-rose-600 dark:text-rose-400">Despesas (−)</th>
+                                <th class="py-3 px-2 text-right text-purple-600 dark:text-purple-400" title="Total automático das faturas Nubank + Mercado Pago importadas">Cartão (−)</th>
+                                <th class="py-3 px-2 text-right text-amber-600 dark:text-amber-400">Retiradas (−)</th>
                                 <th class="py-3 px-3 text-right">Saldo Mês</th>
                                 <th class="py-3 px-3 text-right">Acumulado</th>
                                 <th class="py-3 px-2 text-center">Ação</th>
@@ -969,6 +996,8 @@
                         <tfoot id="monthly-table-foot" class="bg-slate-100/80 dark:bg-slate-800/90 font-bold border-t-2 border-slate-200 dark:border-slate-700"></tfoot>
                     </table>
                 </div>
+                <div id="monthly-mobile-view" class="hidden p-3 space-y-3" aria-label="Controle mensal em cartões"></div>
+                <div id="monthly-mobile-totals" class="hidden p-3 pt-0" aria-label="Resumo dos totais do controle mensal"></div>
             </div>
             <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
                 <div>
@@ -1830,11 +1859,11 @@
             // ---------- aviso de valor atípico ----------
             function refStats(el) {
                 const st = (typeof window !== 'undefined' && window.appState) || {};
-                const kind = el.getAttribute('data-money-ref') || (el.hasAttribute('data-month-cell') ? 'month' : '');
+                const kind = el.getAttribute('data-money-ref') || (el.hasAttribute('data-month-cell') || el.hasAttribute('data-month-card-cell') ? 'month' : '');
                 const abs = v => Math.abs(Number(v) || 0);
                 let arr = [], label = '';
                 if (kind === 'month') {
-                    const parts = (el.getAttribute('data-month-cell') || '').split(':');
+                    const parts = (el.getAttribute('data-month-cell') || el.getAttribute('data-month-card-cell') || '').split(':');
                     (st.months || []).forEach((m, i) => { if (String(i) !== parts[0]) { const v = abs(m[parts[1]]); if (v) arr.push(v); } });
                     label = 'outros meses dessa coluna';
                 } else if (kind === 'entries') {
@@ -2725,9 +2754,11 @@
 
         function renderMonthlyTable(m) {
             const tbody = document.getElementById('monthly-table-body');
+            const mobileView = document.getElementById('monthly-mobile-view');
+            const mobileTotals = document.getElementById('monthly-mobile-totals');
             let sumParc1 = 0, sumParc2 = 0, sumAdic = 0, sumDesp = 0, sumCard = 0, sumRet = 0, sumNet = 0;
 
-            tbody.innerHTML = m.computedMonths.map((row, idx) => {
+            const monthRows = m.computedMonths.map((row, idx) => {
                 sumParc1 = Money.add(sumParc1, row.parc1);
                 sumParc2 = Money.add(sumParc2, row.parc2);
                 sumAdic = Money.add(sumAdic, row.adicional);
@@ -2735,14 +2766,17 @@
                 sumCard = Money.add(sumCard, row.cartao);
                 sumRet = Money.add(sumRet, row.retiradas);
                 sumNet = Money.add(sumNet, row.monthBalance);
+                return { row, idx };
+            });
 
+            // Desktop: tabela original preservada, inclusive navegação por Enter/Tab.
+            tbody.innerHTML = monthRows.map(({ row, idx }) => {
                 const isRefMonth = row.id === m.refMonthId;
-                const rowBg = isRefMonth ? 'row-ref bg-indigo-50/70 dark:bg-indigo-950/30'
-                    : !row.isCurrentOrPast ? 'row-future bg-slate-50/50 dark:bg-slate-900/40 text-slate-500 dark:text-slate-400' : '';
-                const rowHover = isRefMonth ? '' : 'hover:bg-slate-50 dark:hover:bg-slate-800/50';
+                const rowBg = isRefMonth ? 'bg-indigo-50/70 dark:bg-indigo-950/30'
+                    : !row.isCurrentOrPast ? 'bg-slate-50/50 dark:bg-slate-900/40 text-slate-500 dark:text-slate-400' : '';
 
                 return `
-                    <tr class="${rowBg} ${rowHover} transition">
+                    <tr class="${rowBg} hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
                         <td class="py-2.5 px-3 font-semibold whitespace-nowrap">
                             <div class="flex items-center gap-1.5">
                                 <span>${esc(row.label)}</span>
@@ -2755,22 +2789,122 @@
                         ${renderEditableMonthCell(idx, 'adicional', row.adicional)}
                         ${renderEditableMonthCell(idx, 'despesas', row.despesas, 'text-rose-600 dark:text-rose-400')}
                         <td class="py-1.5 px-1.5 text-right whitespace-nowrap">
-                            <button type="button" onclick="openMonthCardDetails('${esc(row.id)}')" title="Clique para ver ou importar faturas de ${esc(row.label)}" class="inline-flex items-center justify-between gap-1 w-24 font-mono text-xs px-2 py-1 rounded-lg border border-transparent bg-purple-500/5 hover:bg-purple-500/15 text-purple-600 dark:text-purple-400 font-semibold transition">
-                                <i class="ph-bold ph-credit-card text-[11px] opacity-75"></i>
+                            <button type="button" onclick="openMonthCardDetails('${esc(row.id)}')" title="Clique para ver ou importar faturas de ${esc(row.label)}" class="inline-flex items-center justify-end gap-1 w-24 font-mono text-xs px-2 py-1 rounded-lg bg-purple-500/5 hover:bg-purple-500/15 text-purple-600 dark:text-purple-400 font-semibold transition">
                                 <span>${fmtIn(row.cartao)}</span>
+                                <i class="ph-bold ph-credit-card text-[11px] opacity-75"></i>
                             </button>
                         </td>
                         ${renderEditableMonthCell(idx, 'retiradas', row.retiradas, 'text-amber-600 dark:text-amber-400')}
                         <td class="py-2.5 px-3 text-right font-mono font-bold whitespace-nowrap ${row.monthBalance >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">${formatBRL(row.monthBalance)}</td>
                         <td class="py-2.5 px-3 text-right font-mono font-extrabold whitespace-nowrap text-slate-900 dark:text-white">${formatBRL(row.accumulated)}</td>
                         <td class="py-2.5 px-2 text-center">
-                            <button onclick="deleteMonthRow(${idx})" class="p-1 text-slate-400 hover:text-rose-500 transition" title="Excluir mês"><i class="ph-bold ph-trash"></i></button>
+                            <button type="button" onclick="deleteMonthRow(${idx})" class="p-1 text-slate-400 hover:text-rose-500 transition" title="Excluir mês"><i class="ph-bold ph-trash"></i></button>
                         </td>
                     </tr>
                 `;
             }).join('');
 
+            // Mobile: cartões mensais recolhíveis. Mantém aberto o mês que já estava expandido
+            // quando uma edição provoca nova renderização.
+            const openMobileMonths = new Set(
+                Array.from(mobileView.querySelectorAll('details[open][data-month-accordion]'))
+                    .map(el => el.dataset.monthAccordion)
+            );
+            mobileView.innerHTML = monthRows.map(({ row, idx }) => {
+                const isRefMonth = row.id === m.refMonthId;
+                const statusBadge = isRefMonth
+                    ? '<span class="px-2 py-1 text-[10px] font-extrabold uppercase rounded-full bg-indigo-600 text-white">Mês atual</span>'
+                    : !row.isCurrentOrPast
+                        ? '<span class="px-2 py-1 text-[10px] font-bold uppercase rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Futuro</span>'
+                        : '<span class="px-2 py-1 text-[10px] font-bold uppercase rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">Realizado</span>';
+                const balanceClass = row.monthBalance >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400';
+                const accumulatedClass = row.accumulated >= 0 ? 'text-slate-900 dark:text-white' : 'text-rose-600 dark:text-rose-400';
+                const input = (field, label, value, tone = '') => `
+                    <label class="min-w-0">
+                        <span class="monthly-card-label ${tone}">${label}</span>
+                        <input type="text" inputmode="decimal" autocomplete="off" data-money${(field === 'despesas' || field === 'retiradas') ? '' : '="signed"'}
+                            data-month-card-cell="${idx}:${field}" data-money-ref="month" value="${fmtIn(value)}"
+                            onchange="updateMonthField(${idx}, '${field}', this.value)" aria-label="${label} de ${esc(row.label)}"
+                            class="monthly-card-input ${tone}">
+                    </label>`;
+                return `
+                    <details class="monthly-card monthly-card-accordion ${isRefMonth ? 'is-reference' : ''} ${!row.isCurrentOrPast ? 'is-future' : ''}"
+                        data-month-accordion="${esc(row.id)}" ${openMobileMonths.has(String(row.id)) ? 'open' : ''}>
+                        <summary class="monthly-card-summary flex items-center justify-between gap-3 px-4 py-3">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-base font-extrabold text-slate-900 dark:text-white">${esc(row.label)}</h3>
+                                    ${statusBadge}
+                                </div>
+                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-[11px]">
+                                    <span class="text-slate-500 dark:text-slate-400">Saldo: <strong class="font-mono ${balanceClass}">${formatBRL(row.monthBalance)}</strong></span>
+                                    <span class="text-slate-500 dark:text-slate-400">Acumulado: <strong class="font-mono ${accumulatedClass}">${formatBRL(row.accumulated)}</strong></span>
+                                </div>
+                            </div>
+                            <span class="monthly-card-chevron shrink-0 flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300" aria-hidden="true">
+                                <i class="ph-bold ph-caret-down"></i>
+                            </span>
+                        </summary>
+                        <div class="border-t border-slate-100 dark:border-slate-800">
+                        <div class="grid grid-cols-2 gap-2 p-3 bg-slate-50/80 dark:bg-slate-950/30">
+                            <div class="rounded-xl p-3 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
+                                <span class="block text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Saldo do mês</span>
+                                <strong class="block mt-1 text-base font-extrabold font-mono ${balanceClass}">${formatBRL(row.monthBalance)}</strong>
+                            </div>
+                            <div class="rounded-xl p-3 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
+                                <span class="block text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Acumulado</span>
+                                <strong class="block mt-1 text-base font-extrabold font-mono ${accumulatedClass}">${formatBRL(row.accumulated)}</strong>
+                            </div>
+                        </div>
+                        <div class="p-3 space-y-3">
+                            <section>
+                                <h4 class="monthly-card-section-title">Entradas</h4>
+                                <div class="grid grid-cols-2 gap-2">
+                                    ${input('parc1', '1ª parcela', row.parc1, 'sem-in')}
+                                    ${input('parc2', '2ª parcela', row.parc2, 'sem-in')}
+                                    ${input('adicional', 'Adicional', row.adicional, 'sem-in')}
+                                </div>
+                            </section>
+                            <section>
+                                <h4 class="monthly-card-section-title">Saídas</h4>
+                                <div class="grid grid-cols-2 gap-2">
+                                    ${input('despesas', 'Despesas', row.despesas, 'sem-out')}
+                                    <div class="min-w-0">
+                                        <span class="monthly-card-label">Cartão</span>
+                                        <button type="button" onclick="openMonthCardDetails('${esc(row.id)}')" aria-label="Ver ou importar faturas de ${esc(row.label)}" class="w-full min-h-[44px] flex items-center justify-between gap-2 px-3 rounded-xl border border-purple-200 dark:border-purple-900/60 bg-purple-50/70 dark:bg-purple-950/30 text-purple-700 dark:text-purple-300 font-semibold text-sm">
+                                            <span class="font-mono">${fmtIn(row.cartao)}</span><i class="ph-bold ph-credit-card"></i>
+                                        </button>
+                                    </div>
+                                    ${input('retiradas', 'Retiradas', row.retiradas, 'sem-warn')}
+                                </div>
+                            </section>
+                        </div>
+                        <div class="flex items-center justify-between gap-3 px-3 py-2 border-t border-slate-100 dark:border-slate-800">
+                            <span class="text-[11px] text-slate-500 dark:text-slate-400">Edite os campos diretamente</span>
+                            <button type="button" onclick="deleteMonthRow(${idx})" class="inline-flex items-center gap-2 min-h-[40px] px-3 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-xs font-semibold" aria-label="Excluir ${esc(row.label)}">
+                                <i class="ph-bold ph-trash"></i> Excluir mês
+                            </button>
+                        </div>
+                        </div>
+                    </details>
+                `;
+            }).join('');
+
             const finalAcc = m.computedMonths.length > 0 ? m.computedMonths[m.computedMonths.length - 1].accumulated : appState.initialBalance;
+            const totals = [
+                ['1ª parcela', sumParc1, 'sem-in'], ['2ª parcela', sumParc2, 'sem-in'], ['Adicional', sumAdic, 'sem-in'],
+                ['Despesas', sumDesp, 'sem-out'], ['Cartão', sumCard, 'text-purple-600 dark:text-purple-400'],
+                ['Retiradas', sumRet, 'sem-warn'], ['Saldo líquido dos meses', sumNet, sumNet >= 0 ? 'sem-in' : 'sem-out'],
+                ['Acumulado final', finalAcc, finalAcc >= 0 ? 'text-indigo-600 dark:text-indigo-400' : 'sem-out']
+            ];
+            mobileTotals.innerHTML = `
+                <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 overflow-hidden">
+                    <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800">
+                        <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Resumo geral do controle</h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Totais de todos os meses exibidos</p>
+                    </div>
+                    ${totals.map(([label, value, cls]) => `<div class="monthly-total-item"><span class="text-slate-600 dark:text-slate-300">${label}</span><strong class="font-mono font-bold ${cls}">${formatBRL(value)}</strong></div>`).join('')}
+                </section>`;
 
             if (pendingMonthCellFocus) {
                 const target = document.querySelector(`[data-month-cell="${pendingMonthCellFocus.idx}:${pendingMonthCellFocus.field}"]`);
@@ -2781,12 +2915,12 @@
             document.getElementById('monthly-table-foot').innerHTML = `
                 <tr>
                     <td class="py-3 px-3 uppercase text-xs">Totais</td>
-                    <td class="py-3 pl-2 pr-[15px] text-right font-mono text-xs">${formatBRL(sumParc1)}</td>
-                    <td class="py-3 pl-2 pr-[15px] text-right font-mono text-xs">${formatBRL(sumParc2)}</td>
-                    <td class="py-3 pl-2 pr-[15px] text-right font-mono text-xs">${formatBRL(sumAdic)}</td>
-                    <td class="py-3 pl-2 pr-[15px] text-right font-mono text-xs text-rose-600 dark:text-rose-400">${formatBRL(sumDesp)}</td>
-                    <td class="py-3 pl-2 pr-[15px] text-right font-mono text-xs text-purple-600 dark:text-purple-400">${formatBRL(sumCard)}</td>
-                    <td class="py-3 pl-2 pr-[15px] text-right font-mono text-xs text-amber-600 dark:text-amber-400">${formatBRL(sumRet)}</td>
+                    <td class="py-3 px-2 text-right font-mono text-xs">${formatBRL(sumParc1)}</td>
+                    <td class="py-3 px-2 text-right font-mono text-xs">${formatBRL(sumParc2)}</td>
+                    <td class="py-3 px-2 text-right font-mono text-xs">${formatBRL(sumAdic)}</td>
+                    <td class="py-3 px-2 text-right font-mono text-xs text-rose-600 dark:text-rose-400">${formatBRL(sumDesp)}</td>
+                    <td class="py-3 px-2 text-right font-mono text-xs text-purple-600 dark:text-purple-400">${formatBRL(sumCard)}</td>
+                    <td class="py-3 px-2 text-right font-mono text-xs text-amber-600 dark:text-amber-400">${formatBRL(sumRet)}</td>
                     <td class="py-3 px-3 text-right font-mono text-xs ${sumNet >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">${formatBRL(sumNet)}</td>
                     <td class="py-3 px-3 text-right font-mono text-xs text-indigo-600 dark:text-indigo-400">${formatBRL(finalAcc)}</td>
                     <td></td>
