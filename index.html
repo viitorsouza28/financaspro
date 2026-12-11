@@ -1011,13 +1011,13 @@
                 </div>
                 <form onsubmit="addDatedEntry(event)" class="mobile-form grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
                     <input type="date" id="ent-date" required class="w-full min-w-0 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
-                    <select id="ent-type" onchange="toggleDatedInstallments()" class="w-full min-w-0 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+                    <select id="ent-type" required onchange="toggleDatedInstallments()" class="w-full min-w-0 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+                        <option value="" selected disabled>Lançamento</option>
                         <option value="parcelado">Parcelado</option><option value="adicional">Adicional</option>
                         <option value="despesas">Despesa (−)</option><option value="retiradas">Retirada (−)</option>
                     </select>
                     <div id="ent-installments-wrap" class="hidden min-w-0">
-                        <label for="ent-installments" class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Quantidade de parcelas</label>
-                        <input type="number" id="ent-installments" min="1" max="120" step="1" value="2" inputmode="numeric" autocomplete="off" placeholder="Ex.: 3" aria-label="Quantidade de parcelas" class="w-full min-w-0 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                        <input type="number" id="ent-installments" min="1" max="120" step="1" inputmode="numeric" autocomplete="off" placeholder="Quantidade de Parcelas" aria-label="Quantidade de Parcelas" class="w-full min-w-0 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
                     </div>
                     <input data-money="signed" data-money-ref="entries" type="text" inputmode="decimal" autocomplete="off" id="ent-amount" placeholder="Valor total (R$)" required class="w-full min-w-0 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
                     <input type="text" id="ent-note" placeholder="Observação (opcional)" class="w-full min-w-0 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
@@ -4233,7 +4233,7 @@
                 : `Lançamento datado: ${label} ${formatBRL(total)} em ${formatDateBR(date)}${note ? ' — ' + note : ''}`);
             document.getElementById('ent-amount').value = '';
             document.getElementById('ent-note').value = '';
-            document.getElementById('ent-installments').value = '2';
+            document.getElementById('ent-installments').value = '';
             toggleDatedInstallments();
             saveState();
             renderAll();
