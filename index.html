@@ -2438,7 +2438,10 @@
             const changes = appState.changesSinceBackup || 0;
             const days = (Date.now() - (appState.lastBackupAt || Date.now())) / 86400000;
             const need = changes >= 15 || (changes >= 3 && days >= 7);
-            banner.classList.toggle('hidden', !(need && !window.__fileBackupActive));
+            // Uma sincronização confirmada na nuvem também protege os dados.
+            // Só ocultamos o lembrete enquanto a sessão estiver conectada e sem pendências.
+            const cloudBackupActive = window.__cloudSyncHealthy === true;
+            banner.classList.toggle('hidden', !(need && !window.__fileBackupActive && !cloudBackupActive));
         }
 
         function dismissBackupReminder() {
@@ -5832,6 +5835,13 @@
   let syncTimer = null;
   let isApplyingRemote = false;
   let isSyncing = false;
+  // Só considera a nuvem como backup quando a última sincronização terminou sem erro.
+  window.__cloudSyncHealthy = false;
+
+  function setCloudBackupHealth(healthy) {
+    window.__cloudSyncHealthy = Boolean(healthy);
+    if (typeof window.updateBackupReminderBanner === 'function') window.updateBackupReminderBanner();
+  }
 
   function setCloudBadge(text, state = 'local') {
     const badge = document.getElementById('sync-status-badge');
@@ -5904,6 +5914,7 @@
   window.handleSupabaseLogout = async function () {
     await sb.auth.signOut();
     currentUser = null;
+    setCloudBackupHealth(false);
     setCloudBadge('Offline • Fazer Login', 'local');
     closeSupabaseAuthModal();
     if (typeof showToast === 'function') showToast('Desconectado da nuvem.', 'info');
@@ -5977,6 +5988,7 @@
       persistLocal();
       setCloudTs(remote.updated_at || merged.updatedAt);
       setDirty(false);
+      setCloudBackupHealth(true);
       if (typeof renderAll === 'function') renderAll();
       setCloudBadge('Nuvem Sincronizada', 'synced');
       if (notify && typeof showToast === 'function') showToast(message || 'Dados sincronizados da nuvem!', 'success');
@@ -6002,6 +6014,7 @@
   function openConflictModal(remote) {
     if (conflictOpen) return;
     conflictOpen = true;
+    setCloudBackupHealth(false);
     setCloudBadge('Conflito • Resolver', 'error');
     const modal = document.getElementById('sync-conflict-modal');
     const detail = document.getElementById('sync-conflict-detail');
@@ -6079,13 +6092,20 @@
         setDirty(true);
       } else {
         setCloudTs((saved && saved.updated_at) || payload.updated_at);
-        if (changeSeq === seqAtStart) { setDirty(false); } else { pendingPush = true; }
+        if (changeSeq === seqAtStart) {
+          setDirty(false);
+          setCloudBackupHealth(true);
+        } else {
+          pendingPush = true;
+          setCloudBackupHealth(false);
+        }
         setCloudBadge('Nuvem Sincronizada', 'synced');
         if (notify && typeof showToast === 'function') showToast('Dados salvos na nuvem com sucesso!', 'success');
       }
     } catch (error) {
       console.error('Erro Supabase gravação:', error);
       setDirty(true);
+      setCloudBackupHealth(false);
       setCloudBadge('Erro na Nuvem', 'error');
       if (notify && typeof showToast === 'function') showToast('Erro ao enviar para nuvem: ' + (error.message || 'falha de conexão'), 'error');
     } finally {
@@ -6122,11 +6142,13 @@
         } else if (dirty) {
           next = 'push';
         } else {
+          setCloudBackupHealth(true);
           setCloudBadge('Nuvem Sincronizada', 'synced');
         }
       }
     } catch (error) {
       console.error('Erro Supabase select:', error);
+      setCloudBackupHealth(false);
       setCloudBadge('Erro na Nuvem', 'error');
       if (notify && typeof showToast === 'function') showToast('Erro ao buscar da nuvem: ' + (error.message || 'falha de conexão'), 'error');
     } finally {
@@ -6146,6 +6168,7 @@
     if (isApplyingRemote) return;
     changeSeq++;
     setDirty(true); // marca mesmo sem login, para subir quando entrar
+    setCloudBackupHealth(false);
     if (!currentUser || conflictOpen) return;
     if (syncTimer) clearTimeout(syncTimer);
     setCloudBadge('Salvando na Nuvem...', 'syncing');
@@ -6184,13 +6207,17 @@
       currentUser = data.session.user;
       await syncFromSupabaseNow(false);
     } else {
+      setCloudBackupHealth(false);
       setCloudBadge('Nuvem Offline • Entrar', 'local');
     }
   });
 
   sb.auth.onAuthStateChange((_event, session) => {
     currentUser = session?.user || null;
-    if (!currentUser) setCloudBadge('Nuvem Offline • Entrar', 'local');
+    if (!currentUser) {
+      setCloudBackupHealth(false);
+      setCloudBadge('Nuvem Offline • Entrar', 'local');
+    }
   });
 })();
 </script>
