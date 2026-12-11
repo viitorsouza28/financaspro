@@ -1017,7 +1017,7 @@
                     </select>
                     <div id="ent-installments-wrap" class="hidden min-w-0">
                         <label for="ent-installments" class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Quantidade de parcelas</label>
-                        <input type="number" id="ent-installments" min="1" max="120" step="1" value="2" inputmode="numeric" placeholder="Nº de parcelas" class="w-full min-w-0 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                        <input type="number" id="ent-installments" min="1" max="120" step="1" value="2" inputmode="numeric" autocomplete="off" placeholder="Ex.: 3" aria-label="Quantidade de parcelas" class="w-full min-w-0 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
                     </div>
                     <input data-money="signed" data-money-ref="entries" type="text" inputmode="decimal" autocomplete="off" id="ent-amount" placeholder="Valor total (R$)" required class="w-full min-w-0 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
                     <input type="text" id="ent-note" placeholder="Observação (opcional)" class="w-full min-w-0 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
@@ -4093,6 +4093,18 @@
         window.addEventListener('DOMContentLoaded', () => {
             syncThemeIcon();
             syncPrivacyIcon();
+            // Corrige lançamentos parcelados criados por versões anteriores que foram
+            // gravados indevidamente como despesas. Parcelado aqui é entrada (1ª parcela).
+            let migratedParcelados = false;
+            (appState.entries || []).forEach(en => {
+                if (en && en.seriesId && String(en.seriesId).startsWith('parcelado-') && en.field === 'despesas') {
+                    en.field = 'parc1';
+                    en.amount = Math.abs(Number(en.amount) || 0);
+                    migratedParcelados = true;
+                }
+            });
+            if (migratedParcelados) saveState();
+            toggleDatedInstallments();
             renderAll();
             try {
                 const lastTab = localStorage.getItem(TAB_KEY);
@@ -4174,7 +4186,9 @@
             const amount = document.getElementById('ent-amount');
             if (!type || !wrap) return;
             const parcelado = type.value === 'parcelado';
+            // Usa também display inline para evitar conflito com regras responsivas do formulário.
             wrap.classList.toggle('hidden', !parcelado);
+            wrap.style.display = parcelado ? 'block' : 'none';
             if (amount) amount.placeholder = parcelado ? 'Valor total (R$)' : 'Valor (R$)';
         }
 
@@ -4183,8 +4197,8 @@
             const date = document.getElementById('ent-date').value || appState.referenceDate;
             const selectedType = document.getElementById('ent-type').value;
             const note = document.getElementById('ent-note').value.trim();
-            const total = round2(num(document.getElementById('ent-amount').value) || 0);
-            if (!total) { showToast('Informe um valor diferente de zero.', 'error'); return; }
+            const total = round2(Math.abs(num(document.getElementById('ent-amount').value) || 0));
+            if (!(total > 0)) { showToast('Informe um valor total maior que zero.', 'error'); return; }
 
             const isInstallment = selectedType === 'parcelado';
             const installments = isInstallment ? Number.parseInt(document.getElementById('ent-installments').value, 10) : 1;
@@ -4219,6 +4233,8 @@
                 : `Lançamento datado: ${label} ${formatBRL(total)} em ${formatDateBR(date)}${note ? ' — ' + note : ''}`);
             document.getElementById('ent-amount').value = '';
             document.getElementById('ent-note').value = '';
+            document.getElementById('ent-installments').value = '2';
+            toggleDatedInstallments();
             saveState();
             renderAll();
             showToast(isInstallment
