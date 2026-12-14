@@ -2441,7 +2441,10 @@
             // Uma sincronização confirmada na nuvem também protege os dados.
             // Só ocultamos o lembrete enquanto a sessão estiver conectada e sem pendências.
             const cloudBackupActive = window.__cloudSyncHealthy === true;
-            banner.classList.toggle('hidden', !(need && !window.__fileBackupActive && !cloudBackupActive));
+            // Durante a verificação inicial, mantenha o aviso oculto para evitar
+            // que ele pisque antes de sabermos se a nuvem já protege os dados.
+            const initialCloudCheckPending = window.__backupReminderReady !== true;
+            banner.classList.toggle('hidden', initialCloudCheckPending || !(need && !window.__fileBackupActive && !cloudBackupActive));
         }
 
         function dismissBackupReminder() {
@@ -5838,6 +5841,36 @@
   // Só considera a nuvem como backup quando a última sincronização terminou sem erro.
   window.__cloudSyncHealthy = false;
 
+  // Evita exibir o alerta antes da verificação inicial da sessão/nuvem.
+  // Aguarda no mínimo 3s e a conclusão da consulta inicial; 8s é o limite
+  // para não manter o lembrete escondido indefinidamente se a rede travar.
+  window.__backupReminderReady = false;
+  let initialCloudCheckFinished = false;
+  let initialCloudDelayElapsed = false;
+  let initialCloudReminderReleased = false;
+  function releaseInitialBackupReminderCheck() {
+    if (initialCloudReminderReleased || (!initialCloudCheckFinished && !initialCloudDelayElapsed)) return;
+    if (!initialCloudCheckFinished && initialCloudDelayElapsed) return;
+    if (!initialCloudDelayElapsed) return;
+    initialCloudReminderReleased = true;
+    window.__backupReminderReady = true;
+    if (typeof window.updateBackupReminderBanner === 'function') window.updateBackupReminderBanner();
+  }
+  setTimeout(() => {
+    initialCloudDelayElapsed = true;
+    releaseInitialBackupReminderCheck();
+  }, 3000);
+  setTimeout(() => {
+    // Fallback de segurança: em rede indisponível, libera o aviso após 8s.
+    initialCloudCheckFinished = true;
+    initialCloudDelayElapsed = true;
+    releaseInitialBackupReminderCheck();
+  }, 8000);
+  function finishInitialCloudCheck() {
+    initialCloudCheckFinished = true;
+    releaseInitialBackupReminderCheck();
+  }
+
   function setCloudBackupHealth(healthy) {
     window.__cloudSyncHealthy = Boolean(healthy);
     if (typeof window.updateBackupReminderBanner === 'function') window.updateBackupReminderBanner();
@@ -6210,6 +6243,12 @@
       setCloudBackupHealth(false);
       setCloudBadge('Nuvem Offline • Entrar', 'local');
     }
+  }).catch((error) => {
+    console.error('Erro ao verificar sessão Supabase:', error);
+    setCloudBackupHealth(false);
+    setCloudBadge('Erro na Nuvem', 'error');
+  }).finally(() => {
+    finishInitialCloudCheck();
   });
 
   sb.auth.onAuthStateChange((_event, session) => {
