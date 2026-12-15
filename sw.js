@@ -1,19 +1,22 @@
 /* FinançasPro - service worker
    - Arquivos do app: rede primeiro, com cópia em cache para abrir sem internet.
-   - Bibliotecas externas (Tailwind, Chart.js, ícones, fontes): usa o cache e atualiza em segundo plano.
+   - Bibliotecas externas (Chart.js, ícones, XLSX, Supabase, fontes): usa o cache e atualiza em segundo plano.
    - Dados (Supabase/nuvem) e qualquer requisição que não seja GET: nunca passam pelo cache.
    Para forçar atualização do app nos aparelhos, troque o número de VERSION. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const APP_CACHE = `financaspro-app-${VERSION}`;
 const LIB_CACHE = `financaspro-lib-${VERSION}`;
 const APP_FILES = [
   './', './index.html', './manifest.webmanifest',
+  './css/tailwind.css', './css/styles.css',
+  './js/boot-head.js', './js/boot-body.js', './js/app.js',
+  './js/supabase-sync.js', './js/pwa.js', './js/ux-enhancements.js',
   './icons/icon-192.png', './icons/icon-512.png',
   './icons/icon-maskable-192.png', './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png', './icons/favicon-48.png'
 ];
 const LIB_HOSTS = [
-  'cdn.tailwindcss.com', 'cdn.jsdelivr.net', 'unpkg.com', 'cdn.sheetjs.com',
+  'cdn.jsdelivr.net', 'unpkg.com', 'cdn.sheetjs.com',
   'fonts.googleapis.com', 'fonts.gstatic.com'
 ];
 

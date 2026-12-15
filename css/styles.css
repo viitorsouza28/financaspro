@@ -1,0 +1,341 @@
+        /* Paleta base (Padrão e Claro) = slate padrão do Tailwind */
+        :root {
+            --s-50: 248 250 252; --s-100: 241 245 249; --s-200: 226 232 240; --s-300: 203 213 225;
+            --s-400: 148 163 184; --s-500: 100 116 139; --s-600: 71 85 105; --s-700: 51 65 85;
+            --s-800: 30 41 59; --s-900: 15 23 42; --s-950: 2 6 23;
+        }
+        /* Tema Dark: fundo preto puro e cinzas neutros */
+        html.theme-black {
+            --s-50: 250 250 250; --s-100: 244 244 245; --s-200: 228 228 231; --s-300: 212 212 216;
+            --s-400: 161 161 170; --s-500: 113 113 122; --s-600: 82 82 91; --s-700: 46 46 52;
+            --s-800: 28 28 32; --s-900: 14 14 16; --s-950: 0 0 0;
+        }
+        /* App instalado / celular */
+        html { -webkit-tap-highlight-color: transparent; }
+        body { padding-bottom: env(safe-area-inset-bottom, 0px); }
+        header.sticky { padding-top: env(safe-area-inset-top, 0px); }
+        #toast-container { bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)); }
+        @media (max-width: 1023px) {
+            #reference-date-input {
+                min-width: 6.3rem;
+                padding-right: 0;
+            }
+            #reference-date-input::-webkit-calendar-picker-indicator {
+                opacity: 0.75;
+                margin-left: 0.15rem;
+                cursor: pointer;
+            }
+        }
+        @media (max-width: 640px) {
+            main { padding-left: 0.75rem; padding-right: 0.75rem; }
+            table { font-size: 11px; }
+            #payment-modal > div, #confirm-modal > div, #backup-modal > div { max-height: 92vh; overflow-y: auto; }
+        }
+        @media (display-mode: standalone) { body { overscroll-behavior-y: contain; } }
+        /* Alertas de vencimento agora são exibidos em um painel flutuante */
+        @media (min-width: 1024px) {
+            #mobile-fab-btn { bottom: 1.5rem !important; }
+            #due-alert-float { bottom: 6.25rem !important; }
+        }
+        #due-alerts { display: none !important; }
+        /* Painel: sem avisos de vencimento, o contêiner vazio não pode criar espaço extra no topo */
+        #due-alerts:empty { display: none; }
+        /* ===== Navegação: menu lateral (desktop) + barra inferior (celular) ===== */
+        :root {
+            --sb-w: 15rem;
+            --header-height: 72px;
+        }
+        body.sb-collapsed { --sb-w: 5rem; }
+        #app-sidebar {
+            width: var(--sb-w);
+            transition: width .3s cubic-bezier(.4, 0, .2, 1);
+            overflow: visible !important;
+            z-index: 45;
+        }
+        #app-sidebar .sb-brand {
+            height: var(--header-height);
+            box-sizing: border-box;
+            position: relative;
+        }
+        @media (min-width: 1024px) {
+            /* O recuo muda na hora; o deslize visual é feito por transform (toggleSidebar), sem refazer o layout a cada quadro */
+            body { padding-left: var(--sb-w); }
+            header.sticky {
+                height: var(--header-height);
+                display: flex;
+                align-items: center;
+                box-sizing: border-box;
+                z-index: 40;
+            }
+            header.sticky > div {
+                width: 100%;
+            }
+        }
+        #sidebar-toggle {
+            position: absolute;
+            right: -14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sb-label { transition: opacity .15s ease; }
+        @media (prefers-reduced-motion: reduce) { #app-sidebar { transition: none !important; } }
+        html.sb-sliding { overflow-x: hidden; }
+        body.sb-collapsed .sb-label { display: none; }
+        body.sb-expanding .sb-label { opacity: 0; }
+        body.sb-collapsed #app-sidebar .nav-item,
+        body.sb-collapsed #app-sidebar .sb-item { justify-content: center; padding-left: 0; padding-right: 0; gap: 0; }
+        body.sb-collapsed #app-sidebar .sb-brand { justify-content: center; padding-left: 0; padding-right: 0; }
+        .sb-badge { margin-left: auto; }
+        body.sb-collapsed .sb-badge { position: absolute; top: 3px; right: 8px; margin-left: 0; padding: 0 4px; font-size: 9px; line-height: 14px; }
+        /* ícone do botão recolher/expandir */
+        .sb-ico-open { display: none; }
+        body.sb-collapsed .sb-ico-open { display: inline-block; }
+        body.sb-collapsed .sb-ico-close { display: none; }
+        /* indicador lateral na aba ativa */
+        #app-sidebar .nav-item[aria-current="page"]::before {
+            content: ''; position: absolute; left: -0.625rem; top: 22%; bottom: 22%; width: 3px;
+            border-radius: 0 3px 3px 0; background: #a5b4fc;
+        }
+        /* dica (tooltip) ao passar o mouse no menu recolhido */
+        body.sb-collapsed #app-sidebar .nav-item::after,
+        body.sb-collapsed #app-sidebar .sb-item::after {
+            content: attr(data-label); position: absolute; left: calc(100% + 0.75rem); top: 50%; transform: translateY(-50%);
+            padding: 0.3rem 0.6rem; border-radius: 0.5rem; background: #0f172a; color: #fff; font-size: 0.75rem; font-weight: 600;
+            white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s ease; z-index: 60;
+            box-shadow: 0 6px 18px rgba(0,0,0,.35);
+        }
+        body.sb-collapsed #app-sidebar .nav-item:hover::after, body.sb-collapsed #app-sidebar .nav-item:focus-visible::after,
+        body.sb-collapsed #app-sidebar .sb-item:hover::after, body.sb-collapsed #app-sidebar .sb-item:focus-visible::after { opacity: 1; }
+        /* barra inferior (celular): destaque só no ícone, sem mudar o peso da fonte */
+        .bn-pill { display: inline-flex; align-items: center; justify-content: center; width: 3.5rem; height: 1.75rem; border-radius: 9999px; position: relative; transition: background-color .15s ease; }
+        #bottom-nav .nav-item[aria-current="page"] .bn-pill { background: rgba(99, 102, 241, 0.18); }
+        #bottom-nav .nav-item span.bn-label { font-weight: 500; letter-spacing: -0.01em; }
+        /* cabeçalho: ações secundárias */
+        .hdr-lbl { display: none; }
+        @media (max-width: 1023px) {
+            main { padding-bottom: calc(9rem + env(safe-area-inset-bottom, 0px)) !important; }
+            #toast-container { bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); left: 0.75rem; right: 0.75rem; align-items: stretch; }
+            header.sticky { z-index: 45; }
+            #hdr-secondary {
+                display: none; position: absolute; right: 0; top: calc(100% + 0.6rem); z-index: 60;
+                width: min(19rem, calc(100vw - 1.5rem)); padding: 0.5rem; border-radius: 1rem;
+                grid-template-columns: 1fr 1fr; gap: 0.4rem;
+                background: rgb(255 255 255); border: 1px solid rgb(226 232 240); box-shadow: 0 20px 40px rgba(0,0,0,.35);
+            }
+            html.dark #hdr-secondary { background: rgb(15 23 42); border-color: rgb(51 65 85); }
+            #hdr-secondary.open { display: grid; }
+            #hdr-secondary .hdr-act:not(.hidden) { display: flex; align-items: center; gap: 0.5rem; width: 100%; min-height: 2.75rem; padding: 0.55rem 0.7rem; font-size: 0.75rem; font-weight: 600; text-align: left; }
+            #hdr-secondary .hdr-lbl { display: inline; }
+            #hdr-secondary #theme-picker { grid-column: 1 / -1; }
+            #hdr-secondary #theme-picker > button { width: 100%; }
+            #hdr-secondary #theme-menu { position: static; width: 100%; margin-top: 0.4rem; box-shadow: none; }
+        }
+        /* formulários no celular: campos em largura total, 44px de altura, 16px (sem zoom no iPhone) */
+        @media (max-width: 640px) {
+            .mobile-form input:not([type="checkbox"]):not([type="radio"]),
+            .mobile-form select { width: 100%; min-width: 0; min-height: 2.75rem; font-size: 16px; }
+            .mobile-form input[type="date"] { display: block; -webkit-appearance: none; appearance: none; text-align: left; }
+            .mobile-form button[type="submit"] { min-height: 2.75rem; font-size: 0.875rem; }
+            #dated-entries-list .dated-entry-row { align-items: stretch; overflow: hidden; }
+            #dated-entries-list .dated-entry-main { width: 100%; }
+            #dated-entries-list .dated-entry-date { max-width: 8.2rem; min-width: 0; }
+            #dated-entries-list .dated-entry-value { width: 100%; padding-top: 0.15rem; }
+            #dated-entries-list .dated-entry-value .money-val { margin-left: auto; }
+            /* cartões de resumo uniformes */
+            #view-emprestimos > div.grid:first-child > div { padding: 0.75rem 0.875rem; min-height: 4.5rem; }
+            #view-emprestimos > div.grid:first-child [id^="loans-kpi-"] { font-size: clamp(1rem, 5vw, 1.125rem); line-height: 1.2; overflow-wrap: anywhere; }
+            #view-painel [id^="kpi-"].text-2xl { font-size: clamp(1.25rem, 6.2vw, 1.5rem); line-height: 1.15; overflow-wrap: anywhere; }
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type="number"] { -moz-appearance: textfield; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
+        .privacy-blur .money-val,
+        .privacy-blur #kpi-cash-today,
+        .privacy-blur #kpi-loans-receivable,
+        .privacy-blur #kpi-net-worth-today,
+        .privacy-blur #kpi-projected-total,
+            .privacy-blur #total-yield-accumulated-badge,
+        .privacy-blur #comp-monthly-acc,
+        .privacy-blur #comp-loans-out,
+        .privacy-blur #comp-loans-in,
+        .privacy-blur #comp-cash-total,
+        .privacy-blur #comp-loans-receivable,
+        .privacy-blur #comp-net-worth,
+        .privacy-blur #comp-future-months,
+        .privacy-blur #comp-future-loans,
+        .privacy-blur #comp-future-events,
+        .privacy-blur #comp-projected-total,
+        .privacy-blur #future-months-net-badge,
+        .privacy-blur #loans-kpi-principal,
+        .privacy-blur #loans-kpi-interest,
+        .privacy-blur #loans-kpi-total,
+        .privacy-blur #loans-kpi-paid,
+        .privacy-blur #loans-kpi-remaining,
+        .privacy-blur #initial-balance-input,
+        .privacy-blur .font-mono {
+            filter: blur(6px);
+            user-select: none;
+            transition: filter 0.15s ease;
+        }
+
+        /* ===== 1. ESCALA TIPOGRÁFICA MÍNIMA (12px rótulos, 14px corpo) ===== */
+        body { font-size: 0.875rem; line-height: 1.45; }
+        .text-\[9px\], .text-\[10px\], .text-\[11px\] { font-size: 0.75rem !important; line-height: 1.35 !important; }
+        .text-xs { font-size: 0.75rem !important; }
+        #bottom-nav .bn-label { font-size: 0.75rem !important; }
+
+        /* ===== 2. ALGARISMOS TABULARES EM INTER (NÚMEROS ALINHADOS) ===== */
+        .font-mono, .money-val, [id^="kpi-"], [id^="comp-"], [id^="loans-kpi-"], [id^="cards-kpi-"],
+        td input[type="text"], table td, table th {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+            font-variant-numeric: tabular-nums;
+            font-feature-settings: "tnum" 1, "cv05" 1;
+        }
+
+        /* ===== 3. CORES SEMÂNTICAS (ENTRADA, SAÍDA E ALERTA — CLARO E ESCURO) ===== */
+        :root {
+            --sem-in: #047857;      --sem-in-bg: rgba(4, 120, 87, 0.10);   --sem-in-border: rgba(4, 120, 87, 0.28);
+            --sem-out: #be123c;     --sem-out-bg: rgba(190, 18, 60, 0.10); --sem-out-border: rgba(190, 18, 60, 0.28);
+            --sem-warn: #b45309;    --sem-warn-bg: rgba(180, 83, 9, 0.10); --sem-warn-border: rgba(180, 83, 9, 0.28);
+        }
+        html.dark {
+            --sem-in: #34d399;      --sem-in-bg: rgba(52, 211, 153, 0.12); --sem-in-border: rgba(52, 211, 153, 0.26);
+            --sem-out: #fb7185;     --sem-out-bg: rgba(251, 113, 133, 0.12); --sem-out-border: rgba(251, 113, 133, 0.26);
+            --sem-warn: #fbbf24;    --sem-warn-bg: rgba(251, 191, 36, 0.12); --sem-warn-border: rgba(251, 191, 36, 0.26);
+        }
+        .sem-in { color: var(--sem-in) !important; }
+        .sem-out { color: var(--sem-out) !important; }
+        .sem-warn { color: var(--sem-warn) !important; }
+        .sem-badge-in { color: var(--sem-in); background: var(--sem-in-bg); border: 1px solid var(--sem-in-border); }
+        .sem-badge-out { color: var(--sem-out); background: var(--sem-out-bg); border: 1px solid var(--sem-out-border); }
+        .sem-badge-warn { color: var(--sem-warn); background: var(--sem-warn-bg); border: 1px solid var(--sem-warn-border); }
+
+        /* ===== 4. CONTROLE MENSAL: CABEÇALHO E COLUNA DO MÊS FIXOS ===== */
+        #monthly-table-wrap { max-height: 70vh; overflow: auto; position: relative; isolation: isolate; z-index: 1; }
+        #monthly-table-wrap thead th {
+            position: sticky; top: 0; z-index: 20;
+            background: rgb(var(--s-50));
+        }
+        html.dark #monthly-table-wrap thead th { background: rgb(var(--s-900)); }
+        #monthly-table-wrap th:first-child,
+        #monthly-table-wrap td:first-child {
+            position: sticky; left: 0; z-index: 15;
+            box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.12);
+        }
+        #monthly-table-wrap thead th:first-child { z-index: 30; }
+        #monthly-table-wrap tbody tr:not(.bg-indigo-50\/70) td:first-child { background: #ffffff; }
+        html.dark #monthly-table-wrap tbody tr td:first-child { background: rgb(var(--s-900)); }
+        #monthly-table-wrap tfoot td:first-child { background: rgb(var(--s-100)); }
+        html.dark #monthly-table-wrap tfoot td:first-child { background: rgb(var(--s-800)); }
+
+        /* Controle mensal responsivo: tabela em telas maiores, cartões no celular. */
+        #monthly-mobile-view, #monthly-mobile-totals { display: none; }
+        .monthly-card { border: 1px solid rgb(226 232 240); border-radius: 1rem; background: #fff; overflow: hidden; }
+        html.dark .monthly-card { border-color: rgb(51 65 85); background: rgb(15 23 42); }
+        .monthly-card.is-reference { border-color: rgb(99 102 241 / .55); box-shadow: 0 0 0 1px rgb(99 102 241 / .12); }
+        .monthly-card.is-future { background: rgb(248 250 252 / .75); }
+        html.dark .monthly-card.is-future { background: rgb(15 23 42 / .65); }
+        .monthly-card-input { width: 100%; min-width: 0; min-height: 44px; padding: .6rem .65rem; border: 1px solid rgb(226 232 240); border-radius: .7rem; background: rgb(248 250 252); color: inherit; font: 600 16px/1.2 'Inter', sans-serif; font-variant-numeric: tabular-nums; text-align: right; }
+        html.dark .monthly-card-input { border-color: rgb(51 65 85); background: rgb(30 41 59); }
+        .monthly-card-input:focus { outline: 2px solid rgb(99 102 241 / .75); outline-offset: 1px; background: #fff; }
+        html.dark .monthly-card-input:focus { background: rgb(15 23 42); }
+        .monthly-card-label { display: block; margin-bottom: .35rem; font-size: .7rem; line-height: 1.2; font-weight: 700; color: rgb(100 116 139); }
+        html.dark .monthly-card-label { color: rgb(148 163 184); }
+        .monthly-card-section-title { margin-bottom: .6rem; font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: rgb(100 116 139); }
+        .monthly-card-accordion > summary { list-style: none; cursor: pointer; min-height: 76px; -webkit-tap-highlight-color: transparent; }
+        .monthly-card-accordion > summary::-webkit-details-marker { display: none; }
+        .monthly-card-accordion > summary:focus-visible { outline: 2px solid rgb(99 102 241 / .8); outline-offset: -3px; border-radius: 1rem; }
+        .monthly-card-chevron { transition: transform .2s ease, background-color .2s ease; }
+        .monthly-card-accordion[open] > summary .monthly-card-chevron { transform: rotate(180deg); background: rgb(99 102 241 / .12); color: rgb(99 102 241); }
+        .monthly-card-accordion > summary:active { background: rgb(148 163 184 / .08); }
+        .monthly-total-item { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .65rem .75rem; border-bottom: 1px solid rgb(226 232 240 / .75); font-size: .78rem; }
+        html.dark .monthly-total-item { border-color: rgb(51 65 85 / .8); }
+        .monthly-total-item:last-child { border-bottom: 0; }
+        @media (max-width: 767px) {
+            #monthly-table-wrap { display: none; }
+            #monthly-mobile-view { display: block; }
+            #monthly-mobile-totals { display: block; }
+            .monthly-card-input { font-size: 16px; }
+        }
+        @media (min-width: 768px) and (max-width: 1023px) {
+            #monthly-table-wrap { max-height: 72vh; overflow: auto; }
+            #monthly-table-wrap table { min-width: 980px; }
+        }
+
+        /* ===== 5. ESPAÇAMENTO DAS TABELAS (fixo, meio-termo entre compacto e confortável) ===== */
+        table th,
+        table td { padding-top: 0.475rem !important; padding-bottom: 0.475rem !important; }
+
+        /* ===== 6. MODAIS COMO BOTTOM SHEET NO CELULAR ===== */
+        @media (max-width: 640px) {
+            #confirm-modal, #payment-modal, #backup-modal, #note-modal, #renew-modal, #supabase-auth-modal, #sync-conflict-modal {
+                align-items: flex-end !important;
+                padding: 0 !important;
+            }
+            #confirm-modal > div, #payment-modal > div, #backup-modal > div,
+            #note-modal > div, #renew-modal > div, #supabase-auth-modal > div, #sync-conflict-modal > div {
+                max-width: 100% !important;
+                width: 100% !important;
+                border-bottom-left-radius: 0 !important;
+                border-bottom-right-radius: 0 !important;
+                border-top-left-radius: 1.5rem !important;
+                border-top-right-radius: 1.5rem !important;
+                max-height: 88vh !important;
+                padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)) !important;
+                animation: sheetSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+        }
+        @keyframes sheetSlideUp {
+            from { transform: translateY(100%); opacity: 0.6; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* ===== 7. MICROANIMAÇÕES DISCRETAS ===== */
+        .tab-view { animation: tabFadeIn 0.2s ease-out; }
+        @keyframes tabFadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .kpi-pulse { animation: kpiPop 0.32s ease-out; }
+        @keyframes kpiPop {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.03); color: #6366f1; }
+            100% { transform: scale(1); }
+        }
+        tbody tr { transition: background-color 0.14s ease, transform 0.14s ease; }
+
+        /* ===== 8. FOCO DE TECLADO ACESSÍVEL ===== */
+        button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, label:focus-within {
+            outline: 2px solid #6366f1 !important;
+            outline-offset: 2px;
+        }
+
+        /* ===== 9. INDICADOR DE SINCRONIZAÇÃO ===== */
+        @keyframes spinSlow { to { transform: rotate(360deg); } }
+        .sync-spinner {
+            display: inline-block; width: 0.65rem; height: 0.65rem;
+            border: 2px solid currentColor; border-right-color: transparent;
+            border-radius: 9999px; animation: spinSlow 0.75s linear infinite;
+            vertical-align: -1px; margin-right: 0.35rem;
+        }
+
+        /* Botão de vencimentos: sino <-> X com transição suave (o X é um "+" girado 45°, igual ao botão de adicionar) */
+        #due-alert-toggle .due-ico { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; transition: transform .25s ease, opacity .2s ease; }
+        #due-alert-toggle .due-ico-bell { opacity: 1; transform: rotate(0deg) scale(1); }
+        #due-alert-toggle .due-ico-x { opacity: 0; transform: rotate(0deg) scale(.5); }
+        #due-alert-toggle[data-open="true"] .due-ico-bell { opacity: 0; transform: rotate(90deg) scale(.4); }
+        #due-alert-toggle[data-open="true"] .due-ico-x { opacity: 1; transform: rotate(45deg) scale(1); }
+        #due-alert-count { transition: transform .2s ease, opacity .2s ease; }
+        #due-alert-toggle[data-open="true"] #due-alert-count { transform: scale(0); opacity: 0; }
