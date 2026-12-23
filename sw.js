@@ -3,7 +3,7 @@
    - Bibliotecas externas (Chart.js, ícones, XLSX, Supabase, fontes): usa o cache e atualiza em segundo plano.
    - Dados (Supabase/nuvem) e qualquer requisição que não seja GET: nunca passam pelo cache.
    Para forçar atualização do app nos aparelhos, troque o número de VERSION. */
-const VERSION = 'v23';
+const VERSION = 'v24';
 const APP_CACHE = `financaspro-app-${VERSION}`;
 const LIB_CACHE = `financaspro-lib-${VERSION}`;
 const APP_FILES = [

@@ -1087,7 +1087,9 @@
             changeDueFromAlert(button.dataset.id, button.previousElementSibling.value);
         }
         function focusField(id) {
-            document.getElementById(id).focus();
+            const el = document.getElementById(id);
+            el.closest('details')?.setAttribute('open', '');
+            el.focus();
         }
 
         function esc(s) {
@@ -1506,6 +1508,18 @@
                     </details>
                 `;
             }).join('');
+
+            // Celular: só 3 meses futuros, até tocar em "Ver todos"
+            const future = [...mobileView.querySelectorAll('.monthly-card.is-future')];
+            if (future.length > 3) {
+                future.slice(3).forEach(el => { el.hidden = !showAllMonths; });
+                const more = document.createElement('button');
+                more.type = 'button';
+                more.className = 'more-months';
+                more.textContent = showAllMonths ? 'Mostrar menos meses' : `Ver todos (+${future.length - 3} meses)`;
+                more.onclick = () => { showAllMonths = !showAllMonths; future.slice(3).forEach(el => { el.hidden = !showAllMonths; }); more.textContent = showAllMonths ? 'Mostrar menos meses' : `Ver todos (+${future.length - 3} meses)`; };
+                mobileView.appendChild(more);
+            }
 
             const finalAcc = m.computedMonths.length > 0 ? m.computedMonths[m.computedMonths.length - 1].accumulated : appState.initialBalance;
             const totals = [
@@ -2067,9 +2081,12 @@
                 }
             });
 
+            chartEmpty('chart-composition', !(m.cashToday > 0 || m.receivableToday > 0 || m.activeFutureEventsTotal > 0), 'Ainda não há valores positivos para mostrar.');
+
             const ctx3 = document.getElementById('chart-loans').getContext('2d');
             if (charts.loans) charts.loans.destroy();
             const activeLoans = m.computedLoans.filter(l => l.totalDue > 0);
+            chartEmpty('chart-loans', !activeLoans.length, 'Ainda não há empréstimos.');
             charts.loans = new Chart(ctx3, {
                 type: 'bar',
                 data: {
@@ -4393,6 +4410,7 @@
                 }).join('');
             }
 
+            chartEmpty('chart-card-categories', !(total > 0), 'Sem gastos neste filtro.');
             const canvas = document.getElementById('chart-card-categories');
             if (canvas && typeof Chart !== 'undefined') {
                 const textColor = chartTokens().text;
@@ -4450,3 +4468,27 @@
                 }
             }
         }
+
+var showAllMonths; // var: a tabela pode ser desenhada antes desta linha
+
+function chartEmpty(canvasId, empty, message) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    const box = canvas.parentElement;
+    let note = box.querySelector('.chart-empty');
+    if (!note) { note = document.createElement('p'); note.className = 'chart-empty'; box.appendChild(note); }
+    note.textContent = message;
+    note.hidden = !empty;
+    canvas.style.visibility = empty ? 'hidden' : '';
+}
+
+// Blocos recolhidos no celular e sempre abertos em telas maiores
+const wideScreen = window.matchMedia('(min-width: 768px)');
+function syncMobileCollapses() {
+    document.querySelectorAll('details[data-mcollapse]').forEach(d => {
+        d.open = wideScreen.matches;
+        d.querySelector('summary').tabIndex = wideScreen.matches ? -1 : 0;
+    });
+}
+wideScreen.addEventListener('change', syncMobileCollapses);
+syncMobileCollapses();

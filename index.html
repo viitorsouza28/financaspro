@@ -550,7 +550,7 @@
                 </section>
 
             <form data-on-submit="addNewLoan(event)" class="mobile-form bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-xl border border-slate-200 dark:border-slate-800">
-                <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-4">Novo empréstimo</h3>
+                <details class="m-collapse" data-mcollapse><summary><h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Novo empréstimo</h3></summary><div class="pt-4">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
                     <input type="text" id="loan-name" placeholder="Nome / Pessoa" required class="min-h-[2.75rem] px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm font-medium">
                     <input type="date" id="loan-date" title="Data do empréstimo (o principal só sai do caixa a partir desta data)" class="min-h-[2.75rem] px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm">
@@ -572,6 +572,7 @@
                 <div class="mt-2.5">
                     <input type="text" id="loan-note" placeholder="Observação opcional (ex: combinado via Pix, parcelado em 2x...)" class="w-full min-h-[2.75rem] px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm">
                 </div>
+</div></details>
             </form>
 
             <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800">
@@ -650,7 +651,7 @@
             <!-- KPIs dos Cartões -->
             <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 grid grid-cols-2 lg:grid-cols-4 gap-y-5 lg:gap-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800">
                 <div class="sm:px-5 first:sm:pl-0 last:sm:pr-0"><span class="text-xs text-slate-500 dark:text-slate-400">Total faturas (filtro)</span><div id="cards-kpi-total" class="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-100 money-val">R$ 0,00</div><p id="cards-kpi-total-sub" class="mt-1 text-xs text-slate-500 dark:text-slate-400">0 lançamentos</p></div>
-                <div class="sm:px-5 first:sm:pl-0 last:sm:pr-0"><span class="text-xs text-slate-500 dark:text-slate-400">Maior categoria</span><div id="cards-kpi-top-cat" class="mt-1 text-lg font-semibold tabular-nums text-slate-900 dark:text-slate-100 truncate">R$ 0,00</div><p id="cards-kpi-top-cat-sub" class="mt-1 text-xs text-slate-500 dark:text-slate-400">R$ 0,00 (0%)</p></div>
+                <div class="sm:px-5 first:sm:pl-0 last:sm:pr-0"><span class="text-xs text-slate-500 dark:text-slate-400">Maior categoria</span><div id="cards-kpi-top-cat" class="mt-1 text-lg font-semibold tabular-nums text-slate-900 dark:text-slate-100 break-words">R$ 0,00</div><p id="cards-kpi-top-cat-sub" class="mt-1 text-xs text-slate-500 dark:text-slate-400">R$ 0,00 (0%)</p></div>
                 <div class="sm:px-5 first:sm:pl-0 last:sm:pr-0"><span class="text-xs text-slate-500 dark:text-slate-400"><img src="icons/logo-nubank.png" alt="Nubank" title="Nubank" class="brand-logo"></span><div id="cards-kpi-nubank" class="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-100 money-val">R$ 0,00</div><p id="cards-kpi-nubank-sub" class="mt-1 text-xs text-slate-500 dark:text-slate-400">0 compras</p></div>
                 <div class="sm:px-5 first:sm:pl-0 last:sm:pr-0"><span class="text-xs text-slate-500 dark:text-slate-400"><img src="icons/logo-mercadopago.png" alt="Mercado Pago" title="Mercado Pago" class="brand-logo"></span><div id="cards-kpi-mp" class="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-100 money-val">R$ 0,00</div><p id="cards-kpi-mp-sub" class="mt-1 text-xs text-slate-500 dark:text-slate-400">0 compras</p></div>
                 </section>
@@ -658,14 +659,14 @@
             <!-- Painel de Importação de Extrato + Lançamento Avulso -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div class="lg:col-span-2 min-w-0 bg-white dark:bg-slate-900 rounded-xl p-6 border border-slate-200 dark:border-slate-800 space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
+                    <details class="m-collapse" data-mcollapse><summary><div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5">
                             <div>
                                 <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Importar Fatura do Cartão (CSV, OFX ou XLSX)</h2>
                                 <p class="text-xs text-slate-500 dark:text-slate-400">O total é somado automaticamente na coluna <strong>Cartão (−)</strong> do mês da fatura</p>
                             </div>
                         </div>
-                    </div>
+                    </div></summary><div class="space-y-4 pt-4">
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
@@ -761,6 +762,7 @@
                         </div>
                         <div id="imported-batches-list" class="max-h-40 overflow-y-auto space-y-1.5 text-xs"></div>
                     </div>
+</div></details>
                 </div>
 
                 <!-- Lançamento de Gastos (com parcelamento) -->
@@ -806,7 +808,7 @@
                             <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Gastos por Categoria</h3>
                             <p class="text-xs text-slate-500 dark:text-slate-400">Distribuição dos gastos do filtro selecionado</p>
                         </div>
-                        <div class="flex flex-wrap items-center gap-2">
+                        <div id="cards-top-filters" class="flex flex-wrap items-center gap-2">
                             <div id="cards-filter-month" class="ms" data-type="month"></div>
                             <div id="cards-filter-brand" class="ms" data-type="brand"></div>
                             <div id="cards-filter-category" class="ms" data-type="category"></div>

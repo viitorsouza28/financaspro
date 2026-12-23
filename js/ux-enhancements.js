@@ -66,6 +66,7 @@
         setTimeout(() => {
             const el = document.querySelector(selector);
             if (!el) return;
+            el.closest('details')?.setAttribute('open', '');
             el.scrollIntoView({ behavior: 'smooth', block: 'center' });
             el.focus({ preventScroll: true });
             const box = el.closest('form') || el.parentElement;
@@ -169,16 +170,17 @@
             ...gastos.map(g => ({ id: g.id, title: g.desc, sub: `Lançamento · ${gastoCategory(g)} · ${formatDateBR(g.date)}${g.total > 1 ? ` · Parcela ${g.parcela}/${g.total}` : ''}`, amount: Math.abs(g.amount), isGasto: true })),
             ...list.map(t => ({ id: t.id, title: t.description, logo: brandLogo(t.card), sub: `${t.category} · ${formatDateBR(t.date)}`, amount: t.amount, isGasto: false }))
         ];
-        mobileBox.innerHTML = items.map(it => `<div class="p-3.5 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-                <div class="text-sm font-semibold text-slate-900 dark:text-white truncate">${esc(it.title)}</div>
-                <div class="text-xs text-slate-500 truncate">${it.logo ? it.logo + ' ' : ''}${esc(it.sub)}</div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-                <span class="text-sm font-semibold sem-out money-val">${formatBRL(it.amount)}</span>
-                <button type="button" aria-label="Excluir lançamento" data-on-click="${it.isGasto ? `deleteGastoEntry('${esc(it.id)}', false)` : `deleteCardTransaction('${esc(it.id)}')`}" class="p-2 rounded-xl text-slate-400 hover:text-rose-500"><i class="ph-bold ph-trash"></i></button>
-            </div>
-        </div>`).join('');
+        mobileBox.innerHTML = items.map(it => `<button type="button" class="m-item" data-id="${esc(it.id)}" data-kind="${it.isGasto ? 'gasto' : 'card'}">
+            <span class="min-w-0">
+                <span class="two-lines text-sm font-semibold text-slate-900 dark:text-white">${esc(it.title)}</span>
+                <span class="block text-xs text-slate-500">${it.logo ? it.logo + ' ' : ''}${esc(it.sub)}</span>
+            </span>
+            <span class="flex items-center gap-2 shrink-0"><span class="text-sm font-semibold sem-out money-val">${formatBRL(it.amount)}</span><i class="ph-bold ph-caret-right text-slate-400" aria-hidden="true"></i></span>
+        </button>`).join('');
+        mobileBox.onclick = e => {
+            const row = e.target.closest('.m-item');
+            if (row) openItemSheet(row.dataset.id, row.dataset.kind);
+        };
     };
 
     // 7. Spinner discreto no selo de sincronização quando sincronizando
@@ -274,3 +276,27 @@
     window.addEventListener('touchend', end, { passive: true });
     window.addEventListener('touchcancel', end, { passive: true });
 })();
+
+function openItemSheet(id, kind) {
+    const isGasto = kind === 'gasto';
+    const item = ((isGasto ? appState.entries : appState.cardTransactions) || []).find(x => x.id === id);
+    if (!item) return;
+    const current = isGasto ? gastoCategory(item) : item.category;
+    let sheet = document.getElementById('item-sheet');
+    if (!sheet) { sheet = document.createElement('dialog'); sheet.id = 'item-sheet'; document.body.appendChild(sheet); }
+    sheet.innerHTML = `<div class="sheet-head"><strong>${esc(isGasto ? item.desc : item.description)}</strong><button type="button" data-act="close" aria-label="Fechar">✕</button></div>
+        <p>Categoria</p>
+        <div class="sheet-cats">${CARD_CATEGORIES.map(c => `<button type="button" data-cat="${esc(c.name)}" aria-pressed="${c.name === current}">${esc(c.name)}</button>`).join('')}</div>
+        <button type="button" class="sheet-del" data-act="del">${isGasto && item.total > 1 ? `Excluir esta parcela (${item.parcela}/${item.total})` : 'Excluir lançamento'}</button>
+        ${isGasto && item.total > 1 ? '<button type="button" class="sheet-del" data-act="all">Excluir todas as parcelas</button>' : ''}`;
+    sheet.onclick = e => {
+        if (e.target === sheet) return sheet.close();
+        const b = e.target.closest('button');
+        if (!b) return;
+        sheet.close();
+        if (b.dataset.cat && b.dataset.cat !== current) (isGasto ? updateGastoCategory : updateCardTransactionCategory)(id, b.dataset.cat);
+        else if (b.dataset.act === 'del') isGasto ? deleteGastoEntry(id, false) : deleteCardTransaction(id);
+        else if (b.dataset.act === 'all') deleteGastoEntry(id, true);
+    };
+    sheet.showModal();
+}

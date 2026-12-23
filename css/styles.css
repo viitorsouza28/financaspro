@@ -413,3 +413,31 @@ html.dark .ms-panel{background:rgb(var(--s-900));color:rgb(var(--s-100));border-
 
 /* Importar fatura: campos com a mesma altura do botão */
 #import-card-brand,#import-card-month,label[for="card-statement-file"].inline-flex{height:2rem;min-height:2rem;box-sizing:border-box;padding-top:0;padding-bottom:0}
+
+.m-collapse>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:.75rem;min-height:2rem}
+.m-collapse>summary::-webkit-details-marker{display:none}
+.chart-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.8rem;opacity:.7}
+.chart-empty[hidden]{display:none}
+.m-item{display:flex;width:100%;align-items:center;justify-content:space-between;gap:.75rem;padding:.8rem .875rem;text-align:left;min-height:3.5rem}
+.two-lines{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.more-months{display:block;width:100%;min-height:2.75rem;font-size:.8rem;font-weight:600;color:rgb(var(--ac-600))}
+#item-sheet{margin:auto auto 0;width:100%;max-width:32rem;max-height:85vh;padding:1rem 1rem calc(1rem + env(safe-area-inset-bottom,0px));border:1px solid rgb(var(--s-300));border-radius:1rem 1rem 0 0;background:#fff;color:rgb(var(--s-900))}
+html.dark #item-sheet{background:rgb(var(--s-900));color:rgb(var(--s-100));border-color:rgb(var(--s-700))}
+#item-sheet::backdrop{background:#0009}
+#item-sheet button{min-height:2.75rem;border-radius:.6rem;font-size:.8rem;font-weight:600}
+.sheet-head{display:flex;justify-content:space-between;gap:1rem;align-items:center}
+.sheet-head button{min-width:2.75rem}
+#item-sheet p{font-size:.75rem;opacity:.7;margin:.5rem 0}
+.sheet-cats{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin-bottom:.75rem}
+.sheet-cats button{border:1px solid rgb(var(--s-500) / .4);padding:.25rem}
+.sheet-cats button[aria-pressed="true"]{background:rgb(var(--ac-600));border-color:rgb(var(--ac-600));color:#fff}
+#item-sheet .sheet-del{display:block;width:100%;margin-top:.4rem;background:#e11d48;color:#fff}
+@media (min-width:768px){.m-collapse>summary{pointer-events:none}}
+@media (max-width:767px){
+.m-collapse>summary::after{content:"▸";opacity:.6}
+.m-collapse[open]>summary::after{content:"▾"}
+#view-cartoes form.mobile-form{order:-1}
+#cards-detail-brand,#cards-detail-month,#cards-detail-category{display:none}
+#cards-top-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;width:100%}
+#cards-top-filters summary{width:100%;min-height:2.75rem;display:flex;align-items:center;white-space:normal;line-height:1.2;font-size:.7rem;padding:.25rem 1.1rem .25rem .5rem}
+}
