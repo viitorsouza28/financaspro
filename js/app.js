@@ -3511,39 +3511,59 @@
             renderCardsTab();
         }
 
+        const cardFilters = { month: [], brand: [], category: [] };
+        const CARD_BRANDS = ['Nubank', 'Mercado Pago', 'Cartão de Joana', 'Outros'];
+        const BRAND_LOGOS = { 'Nubank': 'icons/logo-nubank.png', 'Mercado Pago': 'icons/logo-mercadopago.png' };
+        const brandLogo = name => BRAND_LOGOS[name] ? `<img src="${BRAND_LOGOS[name]}" alt="${esc(name)}" title="${esc(name)}" class="brand-logo">` : esc(name);
+        const MS_ALL = { month: 'Todos os Meses', brand: 'Todos os Gastos', category: 'Todas as Categorias' };
+        const passes = (type, v) => !cardFilters[type].length || cardFilters[type].includes(v);
+        const gastoCategory = g => CARD_CATEGORIES.some(c => c.name === g.category) ? g.category : detectCardCategory(g.desc);
+
+        function msOptions(type) {
+            if (type === 'month') return (appState.months || []).map(m => [m.id, m.label]);
+            return (type === 'brand' ? CARD_BRANDS : CARD_CATEGORIES.map(c => c.name)).map(v => [v, v]);
+        }
+
+        // Atualiza os menus sem recriá-los, para continuarem abertos enquanto se marca
+        function renderMultiFilters() {
+            Object.keys(cardFilters).forEach(type => {
+                const opts = msOptions(type);
+                cardFilters[type] = cardFilters[type].filter(v => opts.some(o => o[0] === v));
+                const sel = cardFilters[type];
+                const names = opts.filter(o => sel.includes(o[0])).map(o => o[1]);
+                const label = !sel.length ? MS_ALL[type] : names.length <= 2 ? names.join(', ') : `${names.length} ${{ month: 'meses', brand: 'tipos', category: 'categorias' }[type]}`;
+                ['filter', 'detail'].forEach(p => {
+                    const box = document.getElementById(`cards-${p}-${type}`);
+                    if (!box) return;
+                    const sig = JSON.stringify(opts);
+                    if (box.dataset.sig !== sig) {
+                        box.dataset.sig = sig;
+                        box.innerHTML = `<details><summary></summary><div class="ms-panel">` + opts.map(([v, l]) =>
+                            `<label><input type="checkbox" value="${esc(v)}" data-type="${type}" data-on-change="toggleCardFilter('${type}', this.value)"><span>${brandLogo(l)}</span></label>`).join('') + `</div></details>`;
+                    }
+                    box.querySelector('summary').textContent = label;
+                    box.querySelectorAll('input').forEach(i => { i.checked = sel.includes(i.value); });
+                });
+            });
+        }
+
+        document.addEventListener('click', e => {
+            document.querySelectorAll('.ms details[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; });
+        });
+
+        function toggleCardFilter(type, value) {
+            const s = cardFilters[type];
+            cardFilters[type] = s.includes(value) ? s.filter(v => v !== value) : [...s, value];
+            renderCardsTab();
+        }
+
         function syncCardFilters(type, value) {
-            if (type === 'month') {
-                ['cards-filter-month', 'cards-detail-month'].forEach(id => {
-                    const el = document.getElementById(id);
-                    if (el) el.value = value;
-                });
-            } else if (type === 'brand') {
-                ['cards-filter-brand', 'cards-detail-brand'].forEach(id => {
-                    const el = document.getElementById(id);
-                    if (el) el.value = value;
-                });
-            } else if (type === 'category') {
-                ['cards-filter-category', 'cards-detail-category'].forEach(id => {
-                    const el = document.getElementById(id);
-                    if (el) el.value = value;
-                });
-            }
+            cardFilters[type] = value === 'ALL' ? [] : [value];
             renderCardsTab();
         }
 
         function resetCardViewFilters() {
-            ['cards-filter-month', 'cards-detail-month'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.value = 'ALL';
-            });
-            ['cards-filter-brand', 'cards-detail-brand'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.value = 'ALL';
-            });
-            ['cards-filter-category', 'cards-detail-category'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.value = 'ALL';
-            });
+            Object.keys(cardFilters).forEach(k => { cardFilters[k] = []; });
             const searchEl = document.getElementById('cards-search-input');
             if (searchEl) searchEl.value = '';
             renderCardsTab();
@@ -3571,31 +3591,16 @@
             const gd = document.getElementById('gasto-date');
             if (gd && !gd.value) gd.value = appState.referenceDate || getTodayISO();
 
-            ['cards-filter-month', 'cards-detail-month'].forEach(selId => {
-                const sel = document.getElementById(selId);
-                if (!sel) return;
-                const prev = sel.value;
-                sel.innerHTML = `<option value="ALL">Todos os Meses</option>` + months.map(m => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join('');
-                if (prev && (prev === 'ALL' || months.some(m => m.id === prev))) sel.value = prev;
-                else sel.value = 'ALL';
-            });
-
             const manualCat = document.getElementById('manual-card-category');
             if (manualCat && !manualCat.options.length) {
                 manualCat.innerHTML = CARD_CATEGORIES.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
             }
 
-            ['cards-filter-category', 'cards-detail-category'].forEach(selId => {
-                const sel = document.getElementById(selId);
-                if (sel && !Array.from(sel.options).some(o => o.value === 'LANCAMENTOS')) {
-                    const prevCat = sel.value;
-                    sel.innerHTML = `<option value="ALL">Todas as Categorias</option><option value="LANCAMENTOS">Lançamentos</option>` + CARD_CATEGORIES.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
-                    if (prevCat && Array.from(sel.options).some(o => o.value === prevCat)) sel.value = prevCat;
-                }
-            });
+            const gc = document.getElementById('gasto-category');
+            if (gc && !gc.options.length) gc.innerHTML = '<option value="">Categoria: automática</option>' + CARD_CATEGORIES.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+            renderMultiFilters();
         }
 
-        // --- Parsers para CSV, OFX e XLSX (Nubank, Mercado Pago e genéricos) ---
         function parseFlexibleDate(raw) {
             const s = String(raw || '').trim();
             if (!s) return '';
@@ -4084,7 +4089,7 @@
                             <div class="min-w-0">
                                 <div class="font-semibold text-slate-800 dark:text-slate-200 truncate" title="${esc(b.fileName)}">${esc(b.fileName)}</div>
                                 <div class="text-xs text-slate-500 flex flex-wrap items-center gap-1.5">
-                                    <span class="px-1.5 py-0.2 rounded font-semibold ${badgeCls}">${esc(b.card)}</span>
+                                    <span class="px-1.5 py-0.2 rounded font-semibold ${badgeCls}">${brandLogo(b.card)}</span>
                                     <span>Competência: <strong>${esc(monthMap.get(b.monthId) || b.monthId)}</strong></span>
                                     <span>• ${b.activeCount} item(ns)</span>
                                 </div>
@@ -4147,6 +4152,9 @@
             if (n < 1 || n > 120) { showToast('Número de parcelas deve ser entre 1 e 120.', 'error'); return; }
 
             pushUndoSnapshot();
+            const catEl = document.getElementById('gasto-category');
+            const category = catEl.value || detectCardCategory(desc);
+            catEl.value = '';
             appState.entries = appState.entries || [];
             const group = 'gasto-' + Date.now();
             const parts = splitInstallments(total, n);
@@ -4159,7 +4167,7 @@
                     field: 'despesas',
                     amount: -Math.abs(val),
                     note: `${desc}${n > 1 ? ` (${k + 1}/${n})` : ''} · ${tipo}`,
-                    kind: 'gasto', desc, tipo, group, parcela: k + 1, total: n
+                    kind: 'gasto', desc, tipo, category, group, parcela: k + 1, total: n
                 });
             });
 
@@ -4192,16 +4200,24 @@
             });
         }
 
+        function updateGastoCategory(id, newCat) {
+            const en = (appState.entries || []).find(x => x.id === id && x.kind === 'gasto');
+            if (!en) return;
+            pushUndoSnapshot();
+            appState.entries.forEach(x => { if (x === en || (en.group && x.group === en.group)) x.category = newCat; });
+            const key = en.desc !== 'Sem descrição' && normalizeMerchantKey(en.desc);
+            if (key) { appState.cardRules = appState.cardRules || {}; appState.cardRules[key] = newCat; }
+            logChange(`Categoria do gasto (${en.desc}): ${newCat}`);
+            saveState();
+            renderAll();
+            showToast(`Categoria atualizada para "${newCat}".`, 'info');
+        }
+
         function getFilteredGastos() {
-            const monthVal = document.getElementById('cards-filter-month')?.value || document.getElementById('cards-detail-month')?.value || 'ALL';
-            const brandVal = document.getElementById('cards-filter-brand')?.value || document.getElementById('cards-detail-brand')?.value || 'ALL';
-            const catVal = document.getElementById('cards-filter-category')?.value || document.getElementById('cards-detail-category')?.value || 'ALL';
             const search = (document.getElementById('cards-search-input')?.value || '').trim().toLowerCase();
-            if (catVal !== 'ALL' && catVal !== 'LANCAMENTOS') return []; // gastos só aparecem em Todas ou Lançamentos
             return (appState.entries || []).filter(en => {
                 if (en.kind !== 'gasto') return false;
-                if (monthVal !== 'ALL' && en.date.slice(0, 7) !== monthVal) return false;
-                if (brandVal !== 'ALL' && en.tipo !== brandVal) return false;
+                if (!passes('month', en.date.slice(0, 7)) || !passes('brand', en.tipo) || !passes('category', gastoCategory(en))) return false;
                 if (search && !String(en.desc || '').toLowerCase().includes(search)) return false;
                 return true;
             }).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (a.id < b.id ? 1 : -1)));
@@ -4246,16 +4262,10 @@
         }
 
         function getFilteredCardTransactions() {
-            const monthVal = document.getElementById('cards-filter-month')?.value || document.getElementById('cards-detail-month')?.value || 'ALL';
-            const brandVal = document.getElementById('cards-filter-brand')?.value || document.getElementById('cards-detail-brand')?.value || 'ALL';
-            const catVal = document.getElementById('cards-filter-category')?.value || document.getElementById('cards-detail-category')?.value || 'ALL';
-            const search = (document.getElementById('cards-search-input')?.value || '').trim().toLowerCase();
+                        const search = (document.getElementById('cards-search-input')?.value || '').trim().toLowerCase();
 
-            if (catVal === 'LANCAMENTOS') return []; // só gastos lançados manualmente
             return (appState.cardTransactions || []).filter(t => {
-                if (monthVal !== 'ALL' && t.monthId !== monthVal) return false;
-                if (brandVal !== 'ALL' && t.card !== brandVal) return false;
-                if (catVal !== 'ALL' && t.category !== catVal) return false;
+                if (!passes('month', t.monthId) || !passes('brand', t.card) || !passes('category', t.category)) return false;
                 if (search && !String(t.description || '').toLowerCase().includes(search)) return false;
                 return true;
             });
@@ -4266,14 +4276,13 @@
             renderImportedBatchesList();
             const list = getFilteredCardTransactions();
             const gastos = getFilteredGastos();
-            const GASTO_COLORS = { 'Gastos · Cartão de Joana': '#cdae4b', 'Gastos · Outros': '#14b8a6' };
 
             let total = 0, nuTotal = 0, nuCount = 0, mpTotal = 0, mpCount = 0;
             const byCat = new Map();
             gastos.forEach(g => {
                 const amt = round2(Math.abs(g.amount));
                 total = Money.add(total, amt);
-                const key = 'Gastos · ' + g.tipo;
+                const key = gastoCategory(g);
                 byCat.set(key, Money.add((byCat.get(key) || 0), amt));
             });
 
@@ -4292,7 +4301,9 @@
             document.getElementById('cards-kpi-mp').textContent = formatBRL(mpTotal);
             document.getElementById('cards-kpi-mp-sub').textContent = `${mpCount} compra(s)`;
 
-            const sortedCats = [...byCat.entries()].sort((a, b) => b[1] - a[1]);
+            // Todas as categorias ficam na tela, mesmo zeradas (com filtro, as marcadas)
+            const shownCats = cardFilters.category.length ? cardFilters.category : CARD_CATEGORIES.map(c => c.name);
+            const sortedCats = [...new Set([...shownCats, ...byCat.keys()])].map(n => [n, byCat.get(n) || 0]).sort((a, b) => b[1] - a[1]);
             if (sortedCats.length > 0 && total > 0) {
                 const [topName, topVal] = sortedCats[0];
                 const pct = ((topVal / total) * 100).toFixed(1).replace('.', ',');
@@ -4308,7 +4319,7 @@
                 breakdownEl.innerHTML = `<div class="text-xs text-slate-400 italic py-4">Nenhum gasto de cartão encontrado para o filtro selecionado.</div>`;
             } else {
                 breakdownEl.innerHTML = sortedCats.map(([catName, val]) => {
-                    const catMeta = CARD_CATEGORIES.find(c => c.name === catName) || { color: GASTO_COLORS[catName] || '#64748b' };
+                    const catMeta = CARD_CATEGORIES.find(c => c.name === catName) || { color: '#64748b' };
                     const pct = total > 0 ? Math.max(0, (val / total) * 100) : 0;
                     return `
                         <div class="space-y-1">
@@ -4338,19 +4349,19 @@
             } else {
                 const monthMap = new Map((appState.months || []).map(m => [m.id, m.label]));
                 const gastoRows = gastos.map(g => {
-                    const isJ = g.tipo === 'Cartão de Joana';
-                    const badge = isJ
-                        ? 'text-amber-700 dark:text-amber-400'
-                        : 'text-slate-600 dark:text-slate-300';
                     const fut = g.date > (appState.referenceDate || '');
                     const parcLabel = g.total > 1 ? `Parcela ${g.parcela}/${g.total}` : 'À vista';
                     return `
                         <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
                             <td class="py-2 px-3 font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300">${esc(monthMap.get(g.date.slice(0, 7)) || g.date.slice(0, 7))}</td>
-                            <td class="py-2 px-2 whitespace-nowrap"><span class="text-xs font-medium ${badge}">${esc(g.tipo)}</span></td>
+                            <td class="py-2 px-2 whitespace-nowrap"><span class="text-xs font-medium text-slate-600 dark:text-slate-300">Lançamento</span></td>
                             <td class="py-2 px-2 whitespace-nowrap text-slate-500">${formatDateBR(g.date)}${fut ? ' <span class="text-xs text-slate-500 dark:text-slate-400">Futuro</span>' : ''}</td>
-                            <td class="py-2 px-3 font-medium text-slate-900 dark:text-white">${esc(g.desc)}</td>
-                            <td class="py-2 px-2 text-xs text-slate-500">${esc(parcLabel)}</td>
+                            <td class="py-2 px-3 font-medium text-slate-900 dark:text-white">${esc(g.desc)} <span class="text-xs text-slate-500">${esc(parcLabel)}</span></td>
+                            <td class="py-2 px-2">
+                                <select data-id="${esc(g.id)}" data-on-change="updateGastoCategory(this.dataset.id, this.value)" class="px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                                    ${CARD_CATEGORIES.map(c => `<option value="${esc(c.name)}" ${c.name === gastoCategory(g) ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+                                </select>
+                            </td>
                             <td class="py-2 px-3 text-right whitespace-nowrap tabular-nums font-semibold text-rose-600 dark:text-rose-400 money-val">${formatBRL(Math.abs(g.amount))}</td>
                             <td class="py-2 px-2 text-center whitespace-nowrap">
                                 <button type="button" data-id="${esc(g.id)}" data-on-click="deleteGastoEntry(this.dataset.id, false)" class="p-1 text-slate-400 hover:text-rose-500 transition" title="${g.total > 1 ? 'Excluir esta parcela' : 'Excluir gasto'}"><i class="ph-bold ph-trash"></i></button>
@@ -4366,7 +4377,7 @@
                     return `
                         <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
                             <td class="py-2 px-3 font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300">${esc(monthMap.get(t.monthId) || t.monthId)}</td>
-                            <td class="py-2 px-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${cardBadge}">${esc(t.card)}</span></td>
+                            <td class="py-2 px-2 whitespace-nowrap">${brandLogo(t.card)}</td>
                             <td class="py-2 px-2 whitespace-nowrap text-slate-500">${t.date ? formatDateBR(t.date) : '—'}</td>
                             <td class="py-2 px-3 font-medium text-slate-900 dark:text-white">${esc(t.description)}</td>
                             <td class="py-2 px-2">
@@ -4389,14 +4400,45 @@
             if (canvas && typeof Chart !== 'undefined') {
                 const textColor = chartTokens().text;
                 if (charts.cardCategories) charts.cardCategories.destroy();
-                if (sortedCats.length > 0) {
+                // Comparação: uma série por mês; sem isso, uma por tipo de gasto
+                const by = cardFilters.month.length > 1 ? 'month' : cardFilters.brand.length > 1 ? 'brand' : null;
+                const box = canvas.parentElement;
+                const series = by ? msOptions(by).filter(o => cardFilters[by].includes(o[0])).sort((x, y) => by === 'month' ? x[0].localeCompare(y[0]) : 0) : [];
+                box.style.height = '20rem'; // altura fixa, com qualquer número de seleções
+                if (by && sortedCats.length > 0) {
+                    const rows = [
+                        ...gastos.map(g => ({ month: g.date.slice(0, 7), brand: g.tipo, cat: gastoCategory(g), v: Math.abs(g.amount) })),
+                        ...list.map(t => ({ month: t.monthId, brand: t.card, cat: t.category, v: t.amount || 0 }))
+                    ];
+                    const palette = ['#6366f1', '#f97316', '#10b981', '#ec4899', '#eab308', '#0ea5e9'];
+                    charts.cardCategories = new Chart(canvas.getContext('2d'), {
+                        type: 'bar',
+                        data: {
+                            labels: sortedCats.map(x => x[0]),
+                            datasets: series.map(([id, label], i) => ({
+                                label,
+                                backgroundColor: ({ 'Nubank': '#8b5cf6', 'Mercado Pago': '#0ea5e9', 'Cartão de Joana': '#cdae4b', 'Outros': '#14b8a6' })[by === 'brand' ? id : ''] || palette[i % palette.length],
+                                data: sortedCats.map(([c]) => round2(rows.filter(r => r[by] === id && r.cat === c).reduce((s, r) => s + r.v, 0)))
+                            }))
+                        },
+                        options: {
+                            indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                            interaction: { mode: 'index', axis: 'y', intersect: false },
+                            scales: { x: { stacked: true, ticks: { color: textColor, font: { size: 10 } } }, y: { stacked: true, ticks: { autoSkip: false, color: textColor, font: { size: 10 } } } },
+                            plugins: {
+                                legend: { position: 'bottom', labels: { color: textColor, font: { size: 10 }, boxWidth: 10 } },
+                                tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${formatBRL(ctx.parsed.x)}` } }
+                            }
+                        }
+                    });
+                } else if (sortedCats.length > 0) {
                     charts.cardCategories = new Chart(canvas.getContext('2d'), {
                         type: 'doughnut',
                         data: {
                             labels: sortedCats.map(x => x[0]),
                             datasets: [{
                                 data: sortedCats.map(x => x[1]),
-                                backgroundColor: sortedCats.map(x => (CARD_CATEGORIES.find(c => c.name === x[0]) || { color: GASTO_COLORS[x[0]] || '#64748b' }).color),
+                                backgroundColor: sortedCats.map(x => (CARD_CATEGORIES.find(c => c.name === x[0]) || { color: '#64748b' }).color),
                                 borderWidth: 0
                             }]
                         },
@@ -4411,3 +4453,10 @@
                 }
             }
         }
+
+// Históricos recolhíveis: lembra a escolha neste aparelho
+document.querySelectorAll('details[data-collapse]').forEach(d => {
+    const key = 'fp_collapse_' + d.dataset.collapse;
+    try { if (localStorage.getItem(key) === '1') d.open = false; } catch (e) {}
+    d.addEventListener('toggle', () => { try { localStorage.setItem(key, d.open ? '0' : '1'); } catch (e) {} });
+});

@@ -166,13 +166,13 @@
             return;
         }
         const items = [
-            ...gastos.map(g => ({ id: g.id, title: g.desc, sub: `${g.tipo} · ${formatDateBR(g.date)}`, amount: Math.abs(g.amount), isGasto: true })),
-            ...list.map(t => ({ id: t.id, title: t.description, sub: `${t.card} · ${t.category} · ${formatDateBR(t.date)}`, amount: t.amount, isGasto: false }))
+            ...gastos.map(g => ({ id: g.id, title: g.desc, sub: `Lançamento · ${gastoCategory(g)} · ${formatDateBR(g.date)}${g.total > 1 ? ` · Parcela ${g.parcela}/${g.total}` : ''}`, amount: Math.abs(g.amount), isGasto: true })),
+            ...list.map(t => ({ id: t.id, title: t.description, logo: brandLogo(t.card), sub: `${t.category} · ${formatDateBR(t.date)}`, amount: t.amount, isGasto: false }))
         ];
         mobileBox.innerHTML = items.map(it => `<div class="p-3.5 flex items-center justify-between gap-3">
             <div class="min-w-0">
                 <div class="text-sm font-semibold text-slate-900 dark:text-white truncate">${esc(it.title)}</div>
-                <div class="text-xs text-slate-500 truncate">${esc(it.sub)}</div>
+                <div class="text-xs text-slate-500 truncate">${it.logo ? it.logo + ' ' : ''}${esc(it.sub)}</div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
                 <span class="text-sm font-semibold sem-out money-val">${formatBRL(it.amount)}</span>

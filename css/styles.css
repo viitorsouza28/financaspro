@@ -387,3 +387,26 @@
         body.kb-open #bottom-nav, body.kb-open #mobile-fab-btn { display: none !important; }
         html.lock { overscroll-behavior-y: none; }
         @media (prefers-reduced-motion: reduce) { html.nav-ready #sb-indicator, html.nav-ready #bn-indicator { transition: none; } }
+
+.brand-logo{display:inline-block;width:32px;height:20px;box-sizing:border-box;object-fit:contain;padding:2px 4px;background:#fff;border:1px solid #cbd5e1;border-radius:4px;vertical-align:middle}
+
+/* Filtros de seleção múltipla */
+.ms details{position:relative;font-size:.75rem;font-weight:600}
+.ms summary{position:relative;display:block;cursor:pointer;list-style:none;width:11.5rem;box-sizing:border-box;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:.4rem 1.6rem .4rem .7rem;border:1px solid #64748b80;border-radius:.5rem}
+.ms summary::after{content:"▾";position:absolute;right:.6rem;top:50%;transform:translateY(-50%)}
+.ms summary::-webkit-details-marker{display:none}
+.ms-panel{position:absolute;z-index:60;top:calc(100% + 4px);left:0;min-width:13rem;max-height:16rem;overflow:auto;padding:.35rem;background:#fff;color:rgb(var(--s-900));border:1px solid rgb(var(--s-300));border-radius:.5rem;box-shadow:0 8px 24px #0004}
+html.dark .ms-panel{background:rgb(var(--s-900));color:rgb(var(--s-100));border-color:rgb(var(--s-700))}
+.ms-panel label{border-radius:.35rem}
+.ms-panel label:hover,.ms-panel label:focus-within{background:rgb(var(--s-500) / .15)}
+.ms-panel input{accent-color:rgb(var(--ac-600));outline-color:rgb(var(--ac-500))}
+.ms-panel label:focus-within,.ms-panel input:focus{outline:none;box-shadow:none}
+.ms-panel input:focus-visible{outline:2px solid rgb(var(--ac-500));outline-offset:2px}
+.ms-panel label{display:flex;gap:.5rem;align-items:center;padding:.45rem .4rem;cursor:pointer;white-space:nowrap}
+@media (max-width:640px){.ms-panel{position:fixed;top:auto;left:1rem;right:1rem;bottom:6rem;max-height:50vh}}
+
+.collapse-box>summary{display:flex;justify-content:space-between;align-items:center;gap:.5rem;cursor:pointer;list-style:none;min-height:2rem}
+.collapse-box>summary::-webkit-details-marker{display:none}
+.collapse-box>summary::after{content:"▾";font-size:1rem;opacity:.6}
+.collapse-box:not([open])>summary::after{content:"▸"}
+.collapse-box[open]>summary{margin-bottom:.75rem}
