@@ -707,7 +707,7 @@
         let undoStack = [];
         let charts = {};
         let loanMergeMode = false;
-        let loanFilter = 'all';
+        let loanFilter = 'open';
         let loanSort = 'default';
         let loanGroupByPerson = false;
         let editingFutureEventId = null;
@@ -2200,6 +2200,8 @@
                 loanMergeMode = false;
                 renderAll();
             }
+            // Empréstimos sempre abre em "Em aberto"
+            if (tabName === 'emprestimos' && loanFilter !== 'open') { loanFilter = 'open'; dirtyTabs.add('emprestimos'); }
             document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
             document.getElementById(`view-${tabName}`).classList.remove('hidden');
             setActiveNav(tabName);
@@ -4078,18 +4080,13 @@
             }
 
             listEl.innerHTML = batches.map(b => {
-                const isNu = b.card === 'Nubank';
-                const badgeCls = isNu
-                    ? 'text-slate-900 dark:text-slate-100 border border-slate-200'
-                    : 'text-slate-900 dark:text-slate-100 border border-slate-200';
                 return `
                     <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70">
                         <div class="flex items-center gap-2 min-w-0">
                             <i class="ph-bold ph-file-text text-slate-500 dark:text-slate-400 text-sm shrink-0"></i>
                             <div class="min-w-0">
-                                <div class="font-semibold text-slate-800 dark:text-slate-200 truncate" title="${esc(b.fileName)}">${esc(b.fileName)}</div>
                                 <div class="text-xs text-slate-500 flex flex-wrap items-center gap-1.5">
-                                    <span class="px-1.5 py-0.2 rounded font-semibold ${badgeCls}">${brandLogo(b.card)}</span>
+                                    ${brandLogo(b.card)}
                                     <span>Competência: <strong>${esc(monthMap.get(b.monthId) || b.monthId)}</strong></span>
                                     <span>• ${b.activeCount} item(ns)</span>
                                 </div>
@@ -4097,7 +4094,7 @@
                         </div>
                         <div class="flex items-center gap-2.5 shrink-0">
                             <span class="tabular-nums font-semibold text-rose-600 dark:text-rose-400 money-val">${formatBRL(b.activeTotal)}</span>
-                            <button type="button" data-on-click="deleteImportedCardBatch('${esc(b.id)}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 text-rose-600 dark:text-rose-400 border border-slate-200 transition" title="Excluir este arquivo e todos os seus lançamentos">
+                            <button type="button" data-on-click="deleteImportedCardBatch('${esc(b.id)}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition" title="Excluir este arquivo e todos os seus lançamentos">
                                 <i class="ph-bold ph-trash"></i><span>Excluir Arquivo</span>
                             </button>
                         </div>
@@ -4453,10 +4450,3 @@
                 }
             }
         }
-
-// Históricos recolhíveis: lembra a escolha neste aparelho
-document.querySelectorAll('details[data-collapse]').forEach(d => {
-    const key = 'fp_collapse_' + d.dataset.collapse;
-    try { if (localStorage.getItem(key) === '1') d.open = false; } catch (e) {}
-    d.addEventListener('toggle', () => { try { localStorage.setItem(key, d.open ? '0' : '1'); } catch (e) {} });
-});

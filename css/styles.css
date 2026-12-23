@@ -410,3 +410,6 @@ html.dark .ms-panel{background:rgb(var(--s-900));color:rgb(var(--s-100));border-
 .collapse-box>summary::after{content:"▾";font-size:1rem;opacity:.6}
 .collapse-box:not([open])>summary::after{content:"▸"}
 .collapse-box[open]>summary{margin-bottom:.75rem}
+
+/* Importar fatura: campos com a mesma altura do botão */
+#import-card-brand,#import-card-month,label[for="card-statement-file"].inline-flex{height:2rem;min-height:2rem;box-sizing:border-box;padding-top:0;padding-bottom:0}
