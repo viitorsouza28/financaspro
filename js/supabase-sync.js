@@ -52,15 +52,15 @@
     badge.textContent = text;
     badge.onclick = openSupabaseAuthModal;
     badge.title = 'Clique para gerenciar login e sincronização na nuvem';
-    badge.className = 'text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border transition cursor-pointer ';
+    badge.className = 'text-xs font-semibold px-1 py-0.5 transition cursor-pointer ';
     if (state === 'synced') {
-      badge.className += 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20';
+      badge.className += 'text-emerald-600 dark:text-emerald-400 border-slate-200';
     } else if (state === 'syncing') {
-      badge.className += 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20';
+      badge.className += 'text-indigo-600 dark:text-indigo-400 border-slate-200';
     } else if (state === 'error') {
-      badge.className += 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20';
+      badge.className += 'text-rose-600 dark:text-rose-400 border-slate-200';
     } else {
-      badge.className += 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20';
+      badge.className += 'text-amber-600 dark:text-amber-400 border-slate-200';
     }
   }
 

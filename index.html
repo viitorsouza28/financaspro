@@ -5,7 +5,7 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' file: https://cdn.jsdelivr.net https://unpkg.com https://cdn.sheetjs.com; style-src 'self' file: 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://unpkg.com https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self' https://eyvblvntbeyrnzpiuaiq.supabase.co wss://eyvblvntbeyrnzpiuaiq.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
     <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="theme-color" content="#0e1118">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FinançasPro">
@@ -29,25 +29,25 @@
 
     <!-- Modal de Confirmação -->
     <div id="confirm-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
-            <div class="flex items-center gap-3 text-amber-500 mb-3">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center gap-3 text-amber-600 dark:text-amber-400 mb-3">
                 <i class="ph-fill ph-warning-circle text-3xl"></i>
                 <h3 id="confirm-title" class="text-lg font-bold text-slate-900 dark:text-white">Confirmar Ação</h3>
             </div>
             <p id="confirm-message" class="text-sm text-slate-600 dark:text-slate-400 mb-6">Tem certeza que deseja prosseguir?</p>
             <div class="flex justify-end gap-3">
                 <button type="button" id="confirm-cancel" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition">Cancelar</button>
-                <button type="button" id="confirm-ok" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition">Confirmar</button>
+                <button type="button" id="confirm-ok" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white transition">Confirmar</button>
             </div>
         </div>
     </div>
 
     <!-- Modal de Recebimento de Empréstimo -->
     <div id="payment-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl max-w-md w-full p-6 shadow-2xl">
             <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
+                    <div class="w-9 h-9 rounded-xl text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                         <i class="ph-bold ph-hand-coins text-xl"></i>
                     </div>
                     <div>
@@ -66,11 +66,11 @@
                 </div>
                 <div class="flex justify-between">
                     <span class="text-slate-500 dark:text-slate-400">Já Recebido:</span>
-                    <span id="payment-modal-paid" class="font-semibold text-emerald-500">R$ 0,00</span>
+                    <span id="payment-modal-paid" class="font-semibold text-emerald-600 dark:text-emerald-400">R$ 0,00</span>
                 </div>
                 <div class="flex justify-between pt-1 border-t border-slate-200 dark:border-slate-700">
                     <span class="font-medium text-slate-700 dark:text-slate-300">Saldo Restante (máximo):</span>
-                    <span id="payment-modal-remaining" class="font-bold text-amber-500">R$ 0,00</span>
+                    <span id="payment-modal-remaining" class="font-bold text-amber-600 dark:text-amber-400">R$ 0,00</span>
                 </div>
             </div>
             <form id="payment-form" data-on-submit="submitLoanPayment(event)" class="space-y-4">
@@ -83,12 +83,12 @@
                     <label for="payment-amount" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Valor Recebido (R$)</label>
                     <div class="flex gap-2">
                         <input data-money type="text" inputmode="decimal" autocomplete="off" id="payment-amount" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                        <button type="button" data-on-click="fillFullLoanRemaining()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 whitespace-nowrap transition">Quitar Tudo</button>
+                        <button type="button" data-on-click="fillFullLoanRemaining()" class="px-3 py-2 rounded-xl text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap transition">Quitar Tudo</button>
                     </div>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" data-on-click="closePaymentModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">Cancelar</button>
-                    <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">Confirmar Recebimento</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">Confirmar Recebimento</button>
                 </div>
             </form>
         </div>
@@ -96,10 +96,10 @@
 
     <!-- Modal de Backups -->
     <div id="backup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl max-w-lg w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center">
+                    <div class="w-9 h-9 rounded-xl text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
                         <i class="ph-bold ph-shield-check text-xl"></i>
                     </div>
                     <h3 class="text-base font-bold text-slate-900 dark:text-white">Backups & Restauração</h3>
@@ -108,19 +108,19 @@
             </div>
 
             <div class="mb-5">
-                <h4 class="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2">1. Arquivo de backup automático (recomendado)</h4>
+                <h4 class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">1. Arquivo de backup automático (recomendado)</h4>
                 <div id="backup-file-status" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-xs space-y-2"></div>
-                <p class="text-[11px] text-slate-400 mt-1.5">O arquivo fica no seu computador (fora do navegador) e é atualizado a cada alteração. Funciona no Chrome/Edge.</p>
+                <p class="text-xs text-slate-400 mt-1.5">O arquivo fica no seu computador (fora do navegador) e é atualizado a cada alteração. Funciona no Chrome/Edge.</p>
             </div>
 
             <div class="mb-5">
-                <h4 class="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2">2. Cópias automáticas neste navegador</h4>
+                <h4 class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">2. Cópias automáticas neste navegador</h4>
                 <div id="backup-snapshots-list" class="space-y-1.5 text-xs"></div>
-                <p class="text-[11px] text-slate-400 mt-1.5">Últimas 7 cópias. Se você limpar os dados do navegador, elas também serão apagadas — por isso use também o item 1 ou exporte o JSON.</p>
+                <p class="text-xs text-slate-400 mt-1.5">Últimas 7 cópias. Se você limpar os dados do navegador, elas também serão apagadas — por isso use também o item 1 ou exporte o JSON.</p>
             </div>
 
             <div>
-                <h4 class="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2">3. Restaurar de um arquivo JSON</h4>
+                <h4 class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">3. Restaurar de um arquivo JSON</h4>
                 <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 cursor-pointer transition">
                     <i class="ph-bold ph-download-simple"></i><span>Escolher arquivo .json</span>
                     <input type="file" accept=".json" class="hidden" data-on-change="importJSON(event); closeBackupModal();">
@@ -131,10 +131,10 @@
 
     <!-- Modal de Observação do Empréstimo -->
     <div id="note-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl max-w-md w-full p-6 shadow-2xl">
             <div class="flex items-center justify-between mb-3">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center">
+                    <div class="w-9 h-9 rounded-xl text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
                         <i class="ph-bold ph-note-pencil text-xl"></i>
                     </div>
                     <div>
@@ -157,10 +157,10 @@
 
     <!-- Modal de Renovar / Rolar Prazo -->
     <div id="renew-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl max-w-md w-full p-6 shadow-2xl">
             <div class="flex items-center justify-between mb-3">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
+                    <div class="w-9 h-9 rounded-xl text-amber-600 dark:text-amber-400 flex items-center justify-center">
                         <i class="ph-bold ph-arrows-clockwise text-xl"></i>
                     </div>
                     <div>
@@ -178,8 +178,8 @@
                 </div>
                 <div>
                     <label for="renew-extra-interest" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Juros adicionais do novo período (R$)</label>
-                    <input data-money type="text" inputmode="decimal" autocomplete="off" id="renew-extra-interest" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
-                    <p class="text-[11px] text-slate-400 mt-1">Será somado ao campo Excepcional. Deixe 0,00 se quiser apenas adiar a data.</p>
+                    <input data-money type="text" inputmode="decimal" autocomplete="off" id="renew-extra-interest" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs tabular-nums font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <p class="text-xs text-slate-400 mt-1">Será somado ao campo Excepcional. Deixe 0,00 se quiser apenas adiar a data.</p>
                 </div>
                 <label for="renew-pay-interest-now" class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer pt-1">
                     <input type="checkbox" id="renew-pay-interest-now" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
@@ -195,10 +195,10 @@
 
     <!-- Cabeçalho -->
     <!-- MENU LATERAL (desktop, retrátil) -->
-    <aside id="app-sidebar" aria-label="Navegação principal" class="hidden lg:flex fixed inset-y-0 left-0 z-[45] overflow-visible flex-col bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-r border-slate-200 dark:border-slate-800">
+    <aside id="app-sidebar" aria-label="Navegação principal" class="hidden lg:flex fixed inset-y-0 left-0 z-[45] overflow-visible flex-col bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800">
         <div class="sb-brand shrink-0 flex items-center justify-between gap-2 px-4 border-b border-slate-200 dark:border-slate-800">
             <div class="flex items-center gap-3 min-w-0">
-                <div class="w-9 h-9 shrink-0 rounded-[22.5%] shadow-lg shadow-indigo-500/20">
+                <div class="w-9 h-9 shrink-0 rounded-[22.5%]">
                     <svg class="block w-full h-full" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FinançasPro">
                         <defs><linearGradient id="fp-logo-grad-s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset="0.5" stop-color="#4F46E5"/><stop offset="1" stop-color="#9333EA"/></linearGradient></defs>
                         <rect width="100" height="100" rx="22.5" fill="url(#fp-logo-grad-s)"/>
@@ -207,21 +207,21 @@
                         <rect x="63" y="24" width="14" height="50" rx="3.5" fill="#fff"/>
                     </svg>
                 </div>
-                <span class="sb-label text-base font-bold tracking-tight text-slate-900 dark:text-white leading-none whitespace-nowrap">Finanças<span class="text-indigo-500">Pro</span></span>
+                <span class="sb-label text-base font-bold tracking-tight text-slate-900 dark:text-white leading-none whitespace-nowrap">Finanças<span class="text-indigo-600 dark:text-indigo-400">Pro</span></span>
             </div>
-            <button type="button" id="sidebar-toggle" data-on-click="toggleSidebar()" aria-expanded="true" aria-label="Recolher menu" data-label="Expandir menu" class="sb-item bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-md text-slate-500 dark:text-slate-300 hover:text-indigo-500 hover:border-indigo-400 transition">
+            <button type="button" id="sidebar-toggle" data-on-click="toggleSidebar()" aria-expanded="true" aria-label="Recolher menu" data-label="Expandir menu" class="sb-item bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-300 hover:text-indigo-500 hover:border-indigo-400 transition">
                 <i class="ph-bold ph-caret-left text-xs sb-ico-close"></i><i class="ph-bold ph-caret-right text-xs sb-ico-open"></i>
             </button>
         </div>
-        <nav class="flex-1 p-2.5 space-y-1">
-            <button type="button" data-on-click="switchTab('painel')" data-tab="painel" data-nav="side" data-label="Painel & Caixa" aria-label="Painel & Caixa" class="nav-item relative w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition whitespace-nowrap bg-indigo-600 text-white shadow-sm font-semibold">
+        <nav class="relative flex-1 p-2.5 space-y-1">
+            <button type="button" data-on-click="switchTab('painel')" data-tab="painel" data-nav="side" data-label="Painel & Caixa" aria-label="Painel & Caixa" class="nav-item relative w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition whitespace-nowrap text-white font-semibold">
                 <i class="ph-bold ph-squares-four text-lg shrink-0"></i><span class="sb-label">Painel & Caixa</span>
             </button>
             <button type="button" data-on-click="switchTab('controle')" data-tab="controle" data-nav="side" data-label="Controle Mensal" aria-label="Controle Mensal" class="nav-item relative w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition whitespace-nowrap text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 font-medium">
                 <i class="ph-bold ph-table text-lg shrink-0"></i><span class="sb-label">Controle Mensal</span>
             </button>
             <button type="button" data-on-click="switchTab('emprestimos')" data-tab="emprestimos" data-nav="side" data-label="Empréstimos" aria-label="Empréstimos" class="nav-item relative w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition whitespace-nowrap text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 font-medium">
-                <i class="ph-bold ph-hand-coins text-lg shrink-0"></i><span class="sb-label">Empréstimos</span><span class="loans-count-badge sb-badge px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400">0</span>
+                <i class="ph-bold ph-hand-coins text-lg shrink-0"></i><span class="sb-label">Empréstimos</span><span class="loans-count-badge sb-badge px-1.5 py-0.5 text-xs font-bold rounded-full text-amber-600 dark:text-amber-400">0</span>
             </button>
             <button type="button" data-on-click="switchTab('cartoes')" data-tab="cartoes" data-nav="side" data-label="Cartões & Gastos" aria-label="Cartões & Gastos" class="nav-item relative w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition whitespace-nowrap text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 font-medium">
                 <i class="ph-bold ph-credit-card text-lg shrink-0"></i><span class="sb-label">Cartões & Gastos</span>
@@ -232,28 +232,29 @@
             <button type="button" data-on-click="switchTab('guia')" data-tab="guia" data-nav="side" data-label="Como Funciona" aria-label="Como Funciona" class="nav-item relative w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition whitespace-nowrap text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 font-medium">
                 <i class="ph-bold ph-book-open-text text-lg shrink-0"></i><span class="sb-label">Como Funciona</span>
             </button>
+        <span id="sb-indicator" aria-hidden="true"></span>
         </nav>
     </aside>
 
     <!-- BARRA INFERIOR (celular) -->
-    <nav id="bottom-nav" aria-label="Navegação principal" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800" style="padding-bottom: env(safe-area-inset-bottom, 0px)">
-        <div class="grid grid-cols-6 px-1 pt-1.5 pb-1">
-            <button type="button" data-on-click="switchTab('painel')" data-tab="painel" data-nav="bottom" aria-label="Painel & Caixa" class="nav-item relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] leading-tight transition min-w-0 text-indigo-600 dark:text-indigo-400">
+    <nav id="bottom-nav" aria-label="Navegação principal" class="lg:hidden fixed z-40">
+        <div class="relative grid grid-cols-6 px-1 pt-1.5 pb-1"><span id="bn-indicator" aria-hidden="true"></span>
+            <button type="button" data-on-click="switchTab('painel')" data-tab="painel" data-nav="bottom" aria-label="Painel & Caixa" class="nav-item relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-xs leading-tight transition min-w-0 bn-on">
                 <span class="bn-pill"><i class="ph-bold ph-squares-four text-xl"></i></span><span class="bn-label">Painel</span>
             </button>
-            <button type="button" data-on-click="switchTab('controle')" data-tab="controle" data-nav="bottom" aria-label="Controle Mensal" class="nav-item relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] leading-tight transition min-w-0 text-slate-500 dark:text-slate-400">
+            <button type="button" data-on-click="switchTab('controle')" data-tab="controle" data-nav="bottom" aria-label="Controle Mensal" class="nav-item relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-xs leading-tight transition min-w-0 text-slate-500 dark:text-slate-400">
                 <span class="bn-pill"><i class="ph-bold ph-table text-xl"></i></span><span class="bn-label">Controle</span>
             </button>
-            <button type="button" data-on-click="switchTab('emprestimos')" data-tab="emprestimos" data-nav="bottom" aria-label="Empréstimos" class="nav-item relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] leading-tight transition min-w-0 text-slate-500 dark:text-slate-400">
-                <span class="bn-pill"><i class="ph-bold ph-hand-coins text-xl"></i><span class="loans-count-badge hidden absolute -top-0.5 right-1.5 min-w-[16px] px-1 text-center text-[9px] leading-4 font-bold rounded-full bg-amber-500 text-white" data-hide-zero="1">0</span></span><span class="bn-label">Emprést.</span>
+            <button type="button" data-on-click="switchTab('emprestimos')" data-tab="emprestimos" data-nav="bottom" aria-label="Empréstimos" class="nav-item relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-xs leading-tight transition min-w-0 text-slate-500 dark:text-slate-400">
+                <span class="bn-pill"><i class="ph-bold ph-hand-coins text-xl"></i><span class="loans-count-badge hidden absolute -top-0.5 right-1.5 min-w-[16px] px-1 text-center text-xs leading-4 font-bold rounded-full bg-amber-500 text-white" data-hide-zero="1">0</span></span><span class="bn-label">Emprést.</span>
             </button>
-            <button type="button" data-on-click="switchTab('cartoes')" data-tab="cartoes" data-nav="bottom" aria-label="Cartões & Gastos" class="nav-item relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] leading-tight transition min-w-0 text-slate-500 dark:text-slate-400">
+            <button type="button" data-on-click="switchTab('cartoes')" data-tab="cartoes" data-nav="bottom" aria-label="Cartões & Gastos" class="nav-item relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-xs leading-tight transition min-w-0 text-slate-500 dark:text-slate-400">
                 <span class="bn-pill"><i class="ph-bold ph-credit-card text-xl"></i></span><span class="bn-label">Cartões</span>
             </button>
-            <button type="button" data-on-click="switchTab('graficos')" data-tab="graficos" data-nav="bottom" aria-label="Gráficos & Análise" class="nav-item relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] leading-tight transition min-w-0 text-slate-500 dark:text-slate-400">
+            <button type="button" data-on-click="switchTab('graficos')" data-tab="graficos" data-nav="bottom" aria-label="Gráficos & Análise" class="nav-item relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-xs leading-tight transition min-w-0 text-slate-500 dark:text-slate-400">
                 <span class="bn-pill"><i class="ph-bold ph-chart-line-up text-xl"></i></span><span class="bn-label">Gráficos</span>
             </button>
-            <button type="button" data-on-click="switchTab('guia')" data-tab="guia" data-nav="bottom" aria-label="Como Funciona" class="nav-item relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] leading-tight transition min-w-0 text-slate-500 dark:text-slate-400">
+            <button type="button" data-on-click="switchTab('guia')" data-tab="guia" data-nav="bottom" aria-label="Como Funciona" class="nav-item relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-xs leading-tight transition min-w-0 text-slate-500 dark:text-slate-400">
                 <span class="bn-pill"><i class="ph-bold ph-book-open-text text-xl"></i></span><span class="bn-label">Guia</span>
             </button>
         </div>
@@ -262,37 +263,37 @@
     <!-- Alertas flutuantes de vencimentos: ficam acima do botão de ação rápida -->
     <div id="due-alert-float" class="fixed right-4 z-[60] hidden" style="bottom: calc(4.75rem + 4.25rem + env(safe-area-inset-bottom, 0px))">
         <button type="button" id="due-alert-toggle" data-on-click="toggleDueAlertsPopup()" aria-label="Ver vencimentos de empréstimos" aria-expanded="false" aria-controls="due-alert-popup"
-            class="relative w-12 h-12 rounded-full bg-amber-500 hover:bg-amber-600 active:scale-95 text-white shadow-xl shadow-amber-600/30 flex items-center justify-center transition-transform">
+            class="relative w-12 h-12 rounded-full bg-amber-500 hover:bg-amber-600 active:scale-95 text-white flex items-center justify-center transition-transform">
             <span class="due-ico due-ico-bell"><i class="ph-bold ph-bell-ringing text-xl"></i></span><span class="due-ico due-ico-x"><i class="ph-bold ph-plus text-2xl"></i></span>
-            <span id="due-alert-count" class="absolute -top-1 -right-1 min-w-[1.25rem] h-5 px-1 rounded-full bg-rose-600 border-2 border-slate-950 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
+            <span id="due-alert-count" class="absolute -top-1 -right-1 min-w-[1.25rem] h-5 px-1 rounded-full bg-rose-600 border-2 border-slate-950 text-white text-xs font-semibold flex items-center justify-center">0</span>
         </button>
-        <section id="due-alert-popup" class="hidden absolute right-0 bottom-[3.65rem] w-[min(25rem,calc(100vw-2rem))] max-h-[68vh] overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl">
+        <section id="due-alert-popup" class="hidden absolute right-0 bottom-[3.65rem] w-[min(25rem,calc(100vw-2rem))] max-h-[68vh] overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl">
             <div id="due-alert-popup-content" class="max-h-[68vh] overflow-y-auto p-3"></div>
         </section>
     </div>
 
     <!-- Botão Flutuante de ação rápida (celular e desktop) -->
     <button type="button" id="mobile-fab-btn" data-on-click="handleMobileFabClick()" aria-label="Adicionar" aria-haspopup="menu" aria-expanded="false" aria-controls="quick-add-menu"
-        class="fixed right-4 z-40 w-14 h-14 rounded-full bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white shadow-xl shadow-indigo-600/35 flex items-center justify-center transition-transform"
+        class="fixed right-4 z-40 w-14 h-14 rounded-full bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white flex items-center justify-center transition-transform"
         style="bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px))">
         <i class="ph-bold ph-plus text-2xl"></i>
     </button>
 
-    <div id="quick-add-menu" role="menu" aria-label="O que você quer adicionar?" class="hidden fixed right-4 z-[70] w-72 max-w-[calc(100vw-2rem)] p-2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl" style="bottom: calc(8.5rem + env(safe-area-inset-bottom, 0px))">
-        <p class="px-3 pt-2 pb-2.5 mb-1.5 text-[11px] leading-none font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800">Adicionar</p>
-        <button type="button" role="menuitem" data-on-click="quickAddGo('caixa')" class="w-full min-h-[3.5rem] flex items-center gap-3 px-3 py-2 mb-0.5 last:mb-0 rounded-xl text-left hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:bg-slate-100 dark:focus-visible:bg-slate-800 transition"><span class="w-9 h-9 shrink-0 rounded-lg bg-indigo-500/10 text-indigo-500 flex items-center justify-center"><i class="ph-bold ph-wallet text-lg"></i></span><span class="min-w-0"><span class="block text-sm font-semibold leading-tight text-slate-900 dark:text-white">Caixa Líquido</span><span class="block mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400">Ajustar o saldo de hoje</span></span></button>
-        <button type="button" role="menuitem" data-on-click="quickAddGo('data')" class="w-full min-h-[3.5rem] flex items-center gap-3 px-3 py-2 mb-0.5 last:mb-0 rounded-xl text-left hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:bg-slate-100 dark:focus-visible:bg-slate-800 transition"><span class="w-9 h-9 shrink-0 rounded-lg bg-indigo-500/10 text-indigo-500 flex items-center justify-center"><i class="ph-bold ph-calendar-plus text-lg"></i></span><span class="min-w-0"><span class="block text-sm font-semibold leading-tight text-slate-900 dark:text-white">Lançamento com Data</span><span class="block mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400">Parcela ou valor adicional</span></span></button>
-        <button type="button" role="menuitem" data-on-click="quickAddGo('emprestimo')" class="w-full min-h-[3.5rem] flex items-center gap-3 px-3 py-2 mb-0.5 last:mb-0 rounded-xl text-left hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:bg-slate-100 dark:focus-visible:bg-slate-800 transition"><span class="w-9 h-9 shrink-0 rounded-lg bg-indigo-500/10 text-indigo-500 flex items-center justify-center"><i class="ph-bold ph-hand-coins text-lg"></i></span><span class="min-w-0"><span class="block text-sm font-semibold leading-tight text-slate-900 dark:text-white">Novo Empréstimo</span><span class="block mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400">Registrar quem pegou e quanto</span></span></button>
-        <button type="button" role="menuitem" data-on-click="quickAddGo('gasto')" class="w-full min-h-[3.5rem] flex items-center gap-3 px-3 py-2 mb-0.5 last:mb-0 rounded-xl text-left hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:bg-slate-100 dark:focus-visible:bg-slate-800 transition"><span class="w-9 h-9 shrink-0 rounded-lg bg-indigo-500/10 text-indigo-500 flex items-center justify-center"><i class="ph-bold ph-receipt text-lg"></i></span><span class="min-w-0"><span class="block text-sm font-semibold leading-tight text-slate-900 dark:text-white">Lançamento de Gastos</span><span class="block mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400">Despesa à vista ou parcelada</span></span></button>
+    <div id="quick-add-menu" role="menu" aria-label="O que você quer adicionar?" class="hidden fixed right-4 z-[70] w-72 max-w-[calc(100vw-2rem)] p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl" style="bottom: calc(8.5rem + env(safe-area-inset-bottom, 0px))">
+        <p class="px-3 pt-2 pb-2.5 mb-1.5 text-xs leading-none font-bold tracking-[0.14em] text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800">Adicionar</p>
+        <button type="button" role="menuitem" data-on-click="quickAddGo('caixa')" class="w-full min-h-[3.5rem] flex items-center gap-3 px-3 py-2 mb-0.5 last:mb-0 rounded-xl text-left hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:bg-slate-100 dark:focus-visible:bg-slate-800 transition"><span class="w-9 h-9 shrink-0 rounded-lg text-indigo-600 dark:text-indigo-400 flex items-center justify-center"><i class="ph-bold ph-wallet text-lg"></i></span><span class="min-w-0"><span class="block text-sm font-semibold leading-tight text-slate-900 dark:text-white">Caixa Líquido</span><span class="block mt-0.5 text-xs leading-snug text-slate-500 dark:text-slate-400">Ajustar o saldo de hoje</span></span></button>
+        <button type="button" role="menuitem" data-on-click="quickAddGo('data')" class="w-full min-h-[3.5rem] flex items-center gap-3 px-3 py-2 mb-0.5 last:mb-0 rounded-xl text-left hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:bg-slate-100 dark:focus-visible:bg-slate-800 transition"><span class="w-9 h-9 shrink-0 rounded-lg text-indigo-600 dark:text-indigo-400 flex items-center justify-center"><i class="ph-bold ph-calendar-plus text-lg"></i></span><span class="min-w-0"><span class="block text-sm font-semibold leading-tight text-slate-900 dark:text-white">Lançamento com Data</span><span class="block mt-0.5 text-xs leading-snug text-slate-500 dark:text-slate-400">Parcela ou valor adicional</span></span></button>
+        <button type="button" role="menuitem" data-on-click="quickAddGo('emprestimo')" class="w-full min-h-[3.5rem] flex items-center gap-3 px-3 py-2 mb-0.5 last:mb-0 rounded-xl text-left hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:bg-slate-100 dark:focus-visible:bg-slate-800 transition"><span class="w-9 h-9 shrink-0 rounded-lg text-indigo-600 dark:text-indigo-400 flex items-center justify-center"><i class="ph-bold ph-hand-coins text-lg"></i></span><span class="min-w-0"><span class="block text-sm font-semibold leading-tight text-slate-900 dark:text-white">Novo Empréstimo</span><span class="block mt-0.5 text-xs leading-snug text-slate-500 dark:text-slate-400">Registrar quem pegou e quanto</span></span></button>
+        <button type="button" role="menuitem" data-on-click="quickAddGo('gasto')" class="w-full min-h-[3.5rem] flex items-center gap-3 px-3 py-2 mb-0.5 last:mb-0 rounded-xl text-left hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:bg-slate-100 dark:focus-visible:bg-slate-800 transition"><span class="w-9 h-9 shrink-0 rounded-lg text-indigo-600 dark:text-indigo-400 flex items-center justify-center"><i class="ph-bold ph-receipt text-lg"></i></span><span class="min-w-0"><span class="block text-sm font-semibold leading-tight text-slate-900 dark:text-white">Lançamento de Gastos</span><span class="block mt-0.5 text-xs leading-snug text-slate-500 dark:text-slate-400">Despesa à vista ou parcelada</span></span></button>
     </div>
 
-    <header class="sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <header class="sticky top-0 z-40 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
         <div class="px-3 sm:px-6 lg:px-8 py-2.5 lg:py-3 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-2">
             <!-- Linha 1 (celular): Marca + FinançasPro alinhada com o selo da Nuvem -->
             <div class="order-1 w-full flex items-center justify-between gap-2 lg:contents">
                 <!-- Marca (somente celular; no desktop ela fica no menu lateral) -->
                 <div class="lg:hidden min-w-0 flex items-center gap-2.5">
-                    <div class="w-9 h-9 shrink-0 rounded-[22.5%] shadow-lg shadow-indigo-500/20">
+                    <div class="w-9 h-9 shrink-0 rounded-[22.5%]">
                         <svg class="block w-full h-full" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FinançasPro">
                             <defs><linearGradient id="fp-logo-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset="0.5" stop-color="#4F46E5"/><stop offset="1" stop-color="#9333EA"/></linearGradient></defs>
                             <rect width="100" height="100" rx="22.5" fill="url(#fp-logo-grad)"/>
@@ -301,89 +302,89 @@
                             <rect x="63" y="24" width="14" height="50" rx="3.5" fill="#fff"/>
                         </svg>
                     </div>
-                    <h1 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-none truncate">Finanças<span class="text-indigo-500">Pro</span></h1>
+                    <h1 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-none truncate">Finanças<span class="text-indigo-600 dark:text-indigo-400">Pro</span></h1>
                 </div>
 
                 <!-- Status da Nuvem (alinhado com FinançasPro no celular; primeira posição no desktop) -->
                 <div class="shrink-0 lg:order-1 lg:mr-auto flex items-center gap-3 min-w-0">
                     <div class="hidden lg:flex items-center gap-2.5 pr-3 border-r border-slate-200 dark:border-slate-800">
                         <span id="desktop-tab-title" class="text-sm font-bold text-slate-900 dark:text-white">Painel & Caixa</span>
-                        <div id="header-scroll-cash" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs font-bold text-indigo-600 dark:text-indigo-400 transition-all">
+                        <div id="header-scroll-cash" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-bold text-indigo-600 dark:text-indigo-400 transition-all">
                             <i class="ph-bold ph-wallet"></i>
                             <span class="text-slate-500 dark:text-slate-400 font-medium">Caixa:</span>
                             <span id="header-scroll-cash-val" class="money-val">R$ 0,00</span>
                         </div>
                     </div>
-                    <button type="button" data-on-click="openBackupModal()" id="sync-status-badge" aria-live="polite" class="whitespace-nowrap text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">Salvo Localmente</button>
+                    <button type="button" data-on-click="openBackupModal()" id="sync-status-badge" aria-live="polite" class="whitespace-nowrap text-xs font-semibold px-2.5 py-1 rounded text-emerald-600 dark:text-emerald-400 border border-slate-200">Salvo Localmente</button>
                 </div>
             </div>
 
             <!-- Linha 2 (celular): Data Ref. à esquerda + ícones (voltar, olhinho, três pontinhos) à direita -->
             <div class="order-2 flex-1 lg:flex-none lg:order-2 min-w-0">
-                <div class="flex items-center justify-between lg:justify-start gap-1.5 w-full lg:w-auto bg-slate-100 dark:bg-slate-800/90 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700" title="Define o ponto de corte entre Caixa Real (Hoje) e Projeções Futuras">
+                <div class="flex items-center justify-between lg:justify-start gap-1.5 w-full lg:w-auto bg-slate-100 dark:bg-slate-800/90 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700" title="Define o ponto de corte entre Caixa Real (Hoje) e Projeções Futuras">
                     <div class="flex items-center gap-1.5 min-w-0">
-                        <i class="ph-bold ph-calendar-check text-indigo-500 shrink-0"></i>
+                        <i class="ph-bold ph-calendar-check text-indigo-600 dark:text-indigo-400 shrink-0"></i>
                         <span class="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">Data Ref.:</span>
                         <input type="date" id="reference-date-input" data-on-change="handleReferenceDateChange(this.value)" class="min-w-0 bg-transparent text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer">
                     </div>
-                    <button type="button" data-on-click="setReferenceToday()" id="ref-today-btn" class="shrink-0 px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wide transition" title="Data de referência">Auto</button>
+                    <button type="button" data-on-click="setReferenceToday()" id="ref-today-btn" class="shrink-0 px-2 py-0.5 rounded-lg text-xs font-bold transition" title="Data de referência">Auto</button>
                 </div>
             </div>
 
             <!-- Ações (ao lado da data no celular) -->
             <div class="order-3 lg:order-3 relative shrink-0 flex items-center gap-1.5">
-                <button type="button" data-on-click="undoLastAction()" id="undo-btn" disabled class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition disabled:opacity-40 disabled:pointer-events-none" title="Desfazer Última Ação (Ctrl+Z)">
+                <button type="button" data-on-click="undoLastAction()" id="undo-btn" disabled class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition disabled:opacity-40 disabled:pointer-events-none" title="Desfazer Última Ação (Ctrl+Z)">
                         <i class="ph-bold ph-arrow-u-up-left text-base"></i>
                     </button>
-                <button id="privacy-toggle" type="button" data-on-click="togglePrivacyMode()" class="lg:order-[8] p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition" title="Modo Privacidade (ocultar valores)">
+                <button id="privacy-toggle" type="button" data-on-click="togglePrivacyMode()" class="lg:order-[8] p-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition" title="Modo Privacidade (ocultar valores)">
                         <i id="privacy-icon" class="ph-bold ph-eye text-base"></i>
                     </button>
-                <button id="hdr-more-btn" type="button" data-on-click="toggleHeaderMenu(event)" aria-haspopup="true" aria-expanded="false" aria-controls="hdr-secondary" title="Mais ações" class="lg:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition">
+                <button id="hdr-more-btn" type="button" data-on-click="toggleHeaderMenu(event)" aria-haspopup="true" aria-expanded="false" aria-controls="hdr-secondary" title="Mais ações" class="lg:hidden p-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition">
                     <i class="ph-bold ph-dots-three-outline-vertical text-base"></i>
                 </button>
                 <div id="hdr-secondary" class="contents">
-                    <button type="button" data-on-click="exportXLSX()" class="hdr-act p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition" title="Exportar Planilha Excel (.xlsx)">
+                    <button type="button" data-on-click="exportXLSX()" class="hdr-act p-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition" title="Exportar Planilha Excel (.xlsx)">
                         <i class="ph-bold ph-microsoft-excel-logo text-base"></i>
                     <span class="hdr-lbl">Exportar Excel</span></button>
-                    <button type="button" data-on-click="exportJSON()" class="hdr-act p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition" title="Exportar Backup JSON (completo)">
+                    <button type="button" data-on-click="exportJSON()" class="hdr-act p-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition" title="Exportar Backup JSON (completo)">
                         <i class="ph-bold ph-upload-simple text-base"></i>
                     <span class="hdr-lbl">Exportar backup</span></button>
-                    <label class="hdr-act p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition cursor-pointer" title="Importar Backup JSON">
+                    <label class="hdr-act p-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition cursor-pointer" title="Importar Backup JSON">
                         <i class="ph-bold ph-download-simple text-base"></i>
                         <span class="hdr-lbl">Importar backup</span><input type="file" accept=".json" class="hidden" data-on-change="importJSON(event)">
                     </label>
-                    <button type="button" data-on-click="exportCSV()" class="hdr-act p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition" title="Exportar Relatório CSV">
+                    <button type="button" data-on-click="exportCSV()" class="hdr-act p-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition" title="Exportar Relatório CSV">
                         <i class="ph-bold ph-file-csv text-base"></i>
                     <span class="hdr-lbl">Exportar CSV</span></button>
-                    <button type="button" data-on-click="openBackupModal()" class="hdr-act p-2 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 transition" title="Backups automáticos & Restauração">
+                    <button type="button" data-on-click="openBackupModal()" class="hdr-act p-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition" title="Backups automáticos & Restauração">
                         <i class="ph-bold ph-shield-check text-base"></i>
                     <span class="hdr-lbl">Backups</span></button>
-                    <button type="button" data-on-click="confirmResetZero()" class="hdr-act p-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/20 transition" title="Zerar Tudo Manualmente">
+                    <button type="button" data-on-click="confirmResetZero()" class="hdr-act p-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-rose-600 dark:text-rose-400 border border-slate-200 dark:border-slate-700 transition" title="Zerar Tudo Manualmente">
                         <i class="ph-bold ph-arrow-counter-clockwise text-base"></i>
                     <span class="hdr-lbl">Zerar tudo</span></button>
-                    <button type="button" id="install-app-btn" data-on-click="installApp()" class="hdr-act lg:order-[9] hidden p-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition" title="Instalar como aplicativo">
+                    <button type="button" id="install-app-btn" data-on-click="installApp()" class="hdr-act lg:order-[9] hidden p-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition" title="Instalar como aplicativo">
                         <i class="ph-bold ph-device-mobile text-base"></i>
                     <span class="hdr-lbl">Instalar app</span></button>
                     <div id="theme-picker" class="relative lg:order-[10]">
-                        <button id="theme-toggle" type="button" aria-haspopup="menu" aria-expanded="false" class="hdr-act p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition" title="Alternar Tema">
+                        <button id="theme-toggle" type="button" aria-haspopup="menu" aria-expanded="false" class="hdr-act p-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition" title="Alternar Tema">
                             <i id="theme-icon" class="ph-bold ph-moon text-base"></i><span class="hdr-lbl">Tema</span>
                         </button>
-                        <div id="theme-menu" role="menu" class="hidden absolute right-0 top-full mt-2 w-48 z-50 p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl">
-                            <p class="px-2.5 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Tema</p>
-                            <button type="button" role="menuitemradio" aria-checked="false" data-theme="default" data-on-click="setTheme('default')" class="theme-opt w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
-                                <span class="w-4 h-4 rounded-full border border-slate-300 dark:border-slate-600 shrink-0" style="background:#0f172a"></span>
+                        <div id="theme-menu" role="menu" class="hidden absolute right-0 top-full mt-2 w-48 z-50 p-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl">
+                            <p class="px-2.5 pt-1.5 pb-1 text-xs font-bold text-slate-400 dark:text-slate-500">Tema</p>
+                            <button type="button" role="menuitemradio" aria-checked="false" data-theme="default" data-on-click="setTheme('default')" class="theme-opt w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
+                                <span class="w-4 h-4 rounded-full border border-slate-300 dark:border-slate-600 shrink-0" style="background:#0e1118"></span>
                                 <span class="flex-1">Padrão</span>
-                                <i class="theme-check ph-bold ph-check text-indigo-500 hidden"></i>
+                                <i class="theme-check ph-bold ph-check text-indigo-600 dark:text-indigo-400 hidden"></i>
                             </button>
-                            <button type="button" role="menuitemradio" aria-checked="false" data-theme="light" data-on-click="setTheme('light')" class="theme-opt w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
+                            <button type="button" role="menuitemradio" aria-checked="false" data-theme="light" data-on-click="setTheme('light')" class="theme-opt w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
                                 <span class="w-4 h-4 rounded-full border border-slate-300 dark:border-slate-600 shrink-0" style="background:#ffffff"></span>
                                 <span class="flex-1">Claro</span>
-                                <i class="theme-check ph-bold ph-check text-indigo-500 hidden"></i>
+                                <i class="theme-check ph-bold ph-check text-indigo-600 dark:text-indigo-400 hidden"></i>
                             </button>
-                            <button type="button" role="menuitemradio" aria-checked="false" data-theme="black" data-on-click="setTheme('black')" class="theme-opt w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
+                            <button type="button" role="menuitemradio" aria-checked="false" data-theme="black" data-on-click="setTheme('black')" class="theme-opt w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
                                 <span class="w-4 h-4 rounded-full border border-slate-300 dark:border-slate-600 shrink-0" style="background:#000000"></span>
                                 <span class="flex-1">Dark</span>
-                                <i class="theme-check ph-bold ph-check text-indigo-500 hidden"></i>
+                                <i class="theme-check ph-bold ph-check text-indigo-600 dark:text-indigo-400 hidden"></i>
                             </button>
                         </div>
                     </div>
@@ -394,350 +395,215 @@
 
     <main class="flex-1 max-w-[1600px] w-full mx-auto lg:mx-0 px-4 sm:px-6 lg:px-8 py-6">
 
-        <div id="backup-reminder-banner" class="hidden mb-5 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-800 dark:text-amber-200">
+        <div id="backup-reminder-banner" class="hidden mb-5 p-3.5 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-800 dark:text-amber-200">
             <div class="flex items-center gap-2.5">
-                <i class="ph-fill ph-floppy-disk text-lg text-amber-500 shrink-0"></i>
+                <i class="ph-fill ph-floppy-disk text-lg text-amber-600 dark:text-amber-400 shrink-0"></i>
                 <span>Você fez alterações sem backup recente. Vincule um <strong>arquivo de backup automático</strong> ou salve uma cópia em <strong>.XLSX</strong>/<strong>JSON</strong>.</span>
             </div>
             <div class="flex items-center gap-2">
                 <button type="button" data-on-click="openBackupModal()" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition">Configurar</button>
                 <button type="button" data-on-click="exportJSON()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition">Baixar JSON</button>
-                <button type="button" data-on-click="dismissBackupReminder()" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 font-medium transition">Ok</button>
+                <button type="button" data-on-click="dismissBackupReminder()" class="px-2.5 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition">Ok</button>
             </div>
         </div>
 
         <!-- ABA 1: PAINEL -->
         <div id="due-alerts" class="hidden" aria-hidden="true"></div>
         <div id="view-painel" class="tab-view space-y-6">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-                <!-- Cartão Principal em Destaque (5 colunas) -->
-                <div class="lg:col-span-5 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 dark:from-slate-900 dark:to-indigo-950/70 text-white rounded-2xl p-4 border-2 border-indigo-500/40 shadow-xl shadow-indigo-500/10 flex flex-col justify-between">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-300">Caixa Líquido Hoje</span>
-                        <div class="w-9 h-9 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center"><i class="ph-bold ph-wallet text-xl"></i></div>
+            <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800">
+                <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 lg:items-end">
+                    <div class="lg:col-span-5">
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Caixa líquido hoje</p>
+                        <div id="kpi-cash-today" class="mt-1 text-4xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-100">R$ 0,00</div>
+                        <div class="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                            <span id="kpi-cash-month-delta" class="text-sm font-medium tabular-nums sem-in">Mês: +R$ 0,00</span>
+                            <p id="kpi-cash-today-sub" class="text-xs text-slate-500 dark:text-slate-400">Disponível em conta</p>
+                        </div>
                     </div>
-                    <div id="kpi-cash-today" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">R$ 0,00</div>
-                    <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t border-white/10">
-                        <p id="kpi-cash-today-sub" class="text-xs text-slate-300">Disponível em conta</p>
-                        <span id="kpi-cash-month-delta" class="px-2 py-0.5 rounded-full text-xs font-bold sem-badge-in">Mês: +R$ 0,00</span>
+                    <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 sm:divide-x divide-slate-200 dark:divide-slate-800 border-t lg:border-t-0 border-slate-200 dark:border-slate-800 pt-3 lg:pt-0">
+                        <div class="sm:px-6 first:sm:pl-0 last:sm:pr-0 py-3 sm:py-0"><p class="text-xs text-slate-500 dark:text-slate-400">A receber</p><div id="kpi-loans-receivable" class="mt-1 text-xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-100">R$ 0,00</div><p id="kpi-loans-sub" class="mt-1 text-xs text-slate-500 dark:text-slate-400">Principal + Juros</p></div>
+                        <div class="sm:px-6 first:sm:pl-0 last:sm:pr-0 py-3 sm:py-0"><p class="text-xs text-slate-500 dark:text-slate-400">Patrimônio</p><div id="kpi-net-worth-today" class="mt-1 text-xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-100">R$ 0,00</div><p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Caixa + A receber</p></div>
+                        <div class="sm:px-6 first:sm:pl-0 last:sm:pr-0 py-3 sm:py-0"><p class="text-xs text-slate-500 dark:text-slate-400">Projeção total</p><div id="kpi-projected-total" class="mt-1 text-xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-100">R$ 0,00</div><p id="kpi-projected-sub" class="mt-1 text-xs text-slate-500 dark:text-slate-400">Com eventos futuros</p></div>
                     </div>
                 </div>
-
-                <!-- 3 Cartões Secundários ao lado (7 colunas) -->
-                <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">A Receber</span>
-                            <div class="w-8 h-8 rounded-lg bg-amber-500/10 sem-warn flex items-center justify-center"><i class="ph-bold ph-hand-coins text-lg"></i></div>
-                        </div>
-                        <div id="kpi-loans-receivable" class="text-xl font-extrabold tracking-tight sem-warn">R$ 0,00</div>
-                        <p id="kpi-loans-sub" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Principal + Juros</p>
-                    </div>
-
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Patrimônio</span>
-                            <div class="w-8 h-8 rounded-lg bg-emerald-500/10 sem-in flex items-center justify-center"><i class="ph-bold ph-shield-check text-lg"></i></div>
-                        </div>
-                        <div id="kpi-net-worth-today" class="text-xl font-extrabold tracking-tight sem-in">R$ 0,00</div>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Caixa + A receber</p>
-                    </div>
-
-                    <div class="bg-gradient-to-br from-indigo-600 to-purple-700 rounded-2xl p-4 text-white shadow-lg shadow-indigo-500/15 flex flex-col justify-between">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-100">Projeção Total</span>
-                            <div class="w-8 h-8 rounded-lg bg-white/15 text-white flex items-center justify-center"><i class="ph-bold ph-rocket-launch text-lg"></i></div>
-                        </div>
-                        <div id="kpi-projected-total" class="text-xl font-extrabold tracking-tight">R$ 0,00</div>
-                        <p id="kpi-projected-sub" class="text-xs text-indigo-100/85 mt-1.5">Com eventos futuros</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 gap-6">
-                <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-indigo-200 dark:border-indigo-500/30 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <div class="grid grid-cols-1 lg:grid-cols-[2fr_1fr_auto] gap-3 items-stretch">
-                            <!-- Meta de Reserva -->
-                            <div id="reserve-goal-card" class="min-h-[3rem] px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-800 flex flex-col justify-center min-w-0">
-                                <div class="flex items-center justify-between gap-2 min-w-0">
-                                    <div class="flex items-center gap-1.5 min-w-0">
-                                        <i class="ph-bold ph-target text-emerald-500 text-sm shrink-0"></i>
-                                        <span class="text-[11px] font-bold text-slate-800 dark:text-slate-200 whitespace-nowrap">Meta de Reserva</span>
-                                        <span id="goal-summary-text" class="text-[11px] text-slate-500 dark:text-slate-400 money-val truncate">Nenhuma meta definida</span>
-                                    </div>
-                                    <div class="flex items-center gap-1.5 shrink-0">
-                                        <span id="goal-pct-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">0%</span>
-                                        <form id="goal-edit-form" data-on-submit="saveReserveGoal(event)" class="hidden items-center gap-1">
-                                            <input data-money type="text" inputmode="decimal" autocomplete="off" id="goal-input" placeholder="Ex: 20.000,00" class="w-24 px-2 py-0.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                                            <button type="submit" class="px-2 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-semibold">Salvar</button>
-                                            <button type="button" data-on-click="toggleGoalEditor(false)" class="px-1.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 text-[10px]">Cancelar</button>
-                                        </form>
-                                        <button id="goal-edit-btn" type="button" data-on-click="toggleGoalEditor(true)" class="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-slate-200/70 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-200 transition">Definir meta</button>
-                                    </div>
+                <div class="px-5 sm:px-6 py-5 border-t border-slate-200 dark:border-slate-800">
+                    <div class="grid grid-cols-1 lg:grid-cols-[2fr_1fr_auto] gap-4 lg:gap-6 items-center">
+                        <div id="reserve-goal-card" class="min-w-0">
+                            <div class="flex items-center justify-between gap-2 min-w-0">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <i class="ph-bold ph-target text-indigo-600 dark:text-indigo-400 text-sm shrink-0"></i>
+                                    <span class="text-sm font-medium text-slate-900 dark:text-slate-100 whitespace-nowrap">Meta de reserva</span>
+                                    <span id="goal-summary-text" class="text-xs text-slate-500 dark:text-slate-400 money-val truncate">Nenhuma meta definida</span>
                                 </div>
-                                <div id="goal-progress-wrap" class="hidden mt-1 w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
-                                    <div id="goal-progress-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300" style="width: 0%"></div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <span id="goal-pct-badge" class="hidden text-xs font-medium tabular-nums text-slate-900 dark:text-slate-100">0%</span>
+                                    <form id="goal-edit-form" data-on-submit="saveReserveGoal(event)" class="hidden items-center gap-1.5">
+                                        <input data-money type="text" inputmode="decimal" autocomplete="off" id="goal-input" placeholder="Ex: 20.000,00" class="w-28 px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs tabular-nums font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium">Salvar</button>
+                                        <button type="button" data-on-click="toggleGoalEditor(false)" class="px-2 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 text-xs">Cancelar</button>
+                                    </form>
+                                    <button id="goal-edit-btn" type="button" data-on-click="toggleGoalEditor(true)" class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Definir meta</button>
                                 </div>
                             </div>
-
-                            <!-- Novo Caixa Líquido Hoje -->
-                            <label for="bank-actual-input" class="min-h-[3rem] px-3 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60 flex items-center gap-2 cursor-text focus-within:ring-2 focus-within:ring-indigo-500">
-                                <span class="text-sm font-bold text-slate-400">R$</span>
-                                <input data-money="signed" type="text" inputmode="decimal" autocomplete="off" id="bank-actual-input" aria-label="Caixa Líquido Hoje (R$)" data-on-keydown="onBankInputKeydown(event)" placeholder="Caixa Líquido Hoje (R$)" class="w-full bg-transparent text-sm font-semibold text-slate-900 dark:text-white placeholder:font-normal placeholder:text-slate-400 focus:outline-none">
-                            </label>
-
-                            <button type="button" data-on-click="applyBankReconciliation()" class="min-h-[3rem] inline-flex items-center justify-center gap-2 px-5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-500/20 transition whitespace-nowrap">
-                                <i class="ph-bold ph-check-circle text-lg"></i><span>Aplicar Ajuste no Caixa</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="mt-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Histórico de Ajustes do Caixa</span>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <input type="text" id="yield-history-search" data-on-input="renderYieldHistoryList()" placeholder="Filtrar mês ou tipo..." class="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] w-40 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                            <div id="goal-progress-wrap" class="hidden mt-2 w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                                <div id="goal-progress-bar" class="h-full rounded-full bg-indigo-500 transition-all duration-300" style="width: 0%"></div>
                             </div>
                         </div>
-                        <div id="yield-history-list" class="max-h-40 overflow-y-auto space-y-1.5 text-xs"></div>
+                        <label for="bank-actual-input" class="min-h-[2.75rem] px-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 flex items-center gap-2 cursor-text focus-within:ring-2 focus-within:ring-indigo-500">
+                            <span class="text-sm text-slate-500 dark:text-slate-400">R$</span>
+                            <input data-money="signed" type="text" inputmode="decimal" autocomplete="off" id="bank-actual-input" aria-label="Caixa Líquido Hoje (R$)" data-on-keydown="onBankInputKeydown(event)" placeholder="Caixa Líquido Hoje (R$)" class="w-full bg-transparent text-sm font-medium tabular-nums text-slate-900 dark:text-slate-100 placeholder:font-normal placeholder:text-slate-400 focus:outline-none">
+                        </label>
+                        <button type="button" data-on-click="applyBankReconciliation()" class="min-h-[2.75rem] inline-flex items-center justify-center gap-2 px-4 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-500 text-white transition whitespace-nowrap">
+                            <i class="ph-bold ph-check-circle text-lg"></i><span>Aplicar Ajuste no Caixa</span>
+                        </button>
                     </div>
                 </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
-                    <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">Composição do Caixa & Patrimônio</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Demonstrativo transparente entre o dinheiro em conta, a receber e futuro</p>
-                    <div class="space-y-2.5 text-sm">
-                        <div class="flex items-start justify-between gap-3 py-2 border-b border-slate-100 dark:border-slate-800">
-                            <div>
-                                <div class="font-semibold text-slate-800 dark:text-slate-200" id="comp-reserve-title">Acumulado Reserva</div>
-                                <div class="text-[11px] text-slate-500 dark:text-slate-400">Saldo inicial + entradas - despesas/retiradas</div>
-                            </div>
-                            <span id="comp-monthly-acc" class="font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">R$ 0,00</span>
-                        </div>
-
-                        <div class="flex items-start justify-between gap-3 py-2 border-b border-slate-100 dark:border-slate-800">
-                            <div>
-                                <div class="font-semibold text-slate-800 dark:text-slate-200">(-) Capital Emprestado</div>
-                                <div class="text-[11px] text-slate-500 dark:text-slate-400">Principal emprestado até a data de referência</div>
-                            </div>
-                            <span id="comp-loans-out" class="font-mono font-bold text-rose-500 whitespace-nowrap">-R$ 0,00</span>
-                        </div>
-
-                        <div class="flex items-start justify-between gap-3 py-2 border-b border-slate-100 dark:border-slate-800">
-                            <div>
-                                <div class="font-semibold text-slate-800 dark:text-slate-200">(+) Empréstimos Já Recebidos</div>
-                                <div class="text-[11px] text-slate-500 dark:text-slate-400">Pagamentos recebidos até a data de referência</div>
-                            </div>
-                            <span id="comp-loans-in" class="font-mono font-bold text-emerald-500 whitespace-nowrap">+R$ 0,00</span>
-                        </div>
-
-                        <div class="flex items-start justify-between gap-3 p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-800/60">
-                            <div>
-                                <div class="text-xs font-extrabold uppercase tracking-wide text-indigo-700 dark:text-indigo-300">= CAIXA LÍQUIDO HOJE (NA CONTA)</div>
-                                <div class="text-[11px] text-indigo-600/80 dark:text-indigo-300/75">Saldo líquido disponível na conta hoje</div>
-                            </div>
-                            <span id="comp-cash-total" class="font-mono text-base font-extrabold text-indigo-600 dark:text-indigo-400 whitespace-nowrap">R$ 0,00</span>
-                        </div>
-
-                        <div class="flex items-start justify-between gap-3 py-2 border-b border-slate-100 dark:border-slate-800">
-                            <div>
-                                <div class="font-semibold text-slate-800 dark:text-slate-200">(+) Saldo a Receber de Empréstimos</div>
-                                <div id="comp-loans-interest-sub" class="text-[11px] text-slate-500 dark:text-slate-400">Inclui R$ 0,00 de juros previstos</div>
-                            </div>
-                            <span id="comp-loans-receivable" class="font-mono font-bold text-amber-500 whitespace-nowrap">R$ 0,00</span>
-                        </div>
-
-                        <div class="flex items-start justify-between gap-3 p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200/80 dark:border-emerald-800/50">
-                            <div>
-                                <div class="text-xs font-extrabold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">= PATRIMÔNIO ATUAL REAL</div>
-                                <div class="text-[11px] text-emerald-600/80 dark:text-emerald-300/75">Caixa na conta + saldo a receber</div>
-                            </div>
-                            <span id="comp-net-worth" class="font-mono text-base font-extrabold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">R$ 0,00</span>
-                        </div>
-
-                        <div class="flex items-start justify-between gap-3 py-2 border-b border-slate-100 dark:border-slate-800">
-                            <div>
-                                <div class="font-semibold text-slate-800 dark:text-slate-200">(+/-) Lançamentos Futuros na Tabela Mensal</div>
-                                <div id="comp-future-months-sub" class="text-[11px] text-slate-500 dark:text-slate-400">Movimentações em meses posteriores</div>
-                            </div>
-                            <span id="comp-future-months" class="font-mono font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap">R$ 0,00</span>
-                        </div>
-
-                        <div class="flex items-start justify-between gap-3 py-2 border-b border-slate-100 dark:border-slate-800">
-                            <div>
-                                <div class="font-semibold text-slate-800 dark:text-slate-200">(+) Juros de Empréstimos Futuros</div>
-                                <div class="text-[11px] text-slate-500 dark:text-slate-400">Empréstimos com data posterior à data de referência (o principal só sai do caixa na data)</div>
-                            </div>
-                            <span id="comp-future-loans" class="font-mono font-bold text-amber-500 whitespace-nowrap">R$ 0,00</span>
-                        </div>
-
-                        <div class="flex items-start justify-between gap-3 py-2 border-b border-slate-100 dark:border-slate-800">
-                            <div>
-                                <div class="font-semibold text-slate-800 dark:text-slate-200">(+) Projeções Extras Ativas</div>
-                                <div class="text-[11px] text-slate-500 dark:text-slate-400">Eventos futuros marcados ao lado</div>
-                            </div>
-                            <span id="comp-future-events" class="font-mono font-bold text-indigo-500 whitespace-nowrap">R$ 0,00</span>
-                        </div>
-
-                        <div class="flex items-start justify-between gap-3 p-3 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white shadow-sm">
-                            <div>
-                                <div class="text-xs font-extrabold uppercase tracking-wide">= PROJEÇÃO FUTURA COMPLETA</div>
-                                <div class="text-[11px] text-slate-300 dark:text-indigo-100">Patrimônio atual + projeções ativas</div>
-                            </div>
-                            <span id="comp-projected-total" class="font-mono text-base font-extrabold whitespace-nowrap">R$ 0,00</span>
-                        </div>
+                <div class="px-5 sm:px-6 py-5 border-t border-slate-200 dark:border-slate-800">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Histórico de ajustes do caixa</h3>
+                        <input type="text" id="yield-history-search" data-on-input="renderYieldHistoryList()" placeholder="Filtrar mês ou tipo..." class="border px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-xs w-44 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     </div>
+                    <div id="yield-history-list" class="max-h-48 overflow-y-auto text-xs"></div>
                 </div>
+            </section>
 
-                <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+            <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 grid grid-cols-1 lg:grid-cols-2 lg:divide-x divide-slate-200 dark:divide-slate-800">
+                <div class="p-5 sm:p-6">
+                    <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Composição do caixa e patrimônio</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Do dinheiro em conta ao que está a receber e ao futuro</p>
+                    <div class="text-sm"><div class="flex items-start justify-between gap-3 py-2.5 border-b border-slate-100 dark:border-slate-800"><div class="min-w-0"><div class="font-medium text-slate-900 dark:text-slate-100" id="comp-reserve-title">Acumulado Reserva</div><div class="text-xs text-slate-500 dark:text-slate-400">Saldo inicial + entradas - despesas/retiradas</div></div><span id="comp-monthly-acc" class="font-medium tabular-nums whitespace-nowrap ">R$ 0,00</span></div><div class="flex items-start justify-between gap-3 py-2.5 border-b border-slate-100 dark:border-slate-800"><div class="min-w-0"><div class="font-medium text-slate-900 dark:text-slate-100">(-) Capital Emprestado</div><div class="text-xs text-slate-500 dark:text-slate-400">Principal emprestado até a data de referência</div></div><span id="comp-loans-out" class="font-medium tabular-nums whitespace-nowrap text-rose-600 dark:text-rose-400">R$ 0,00</span></div><div class="flex items-start justify-between gap-3 py-2.5 border-b border-slate-100 dark:border-slate-800"><div class="min-w-0"><div class="font-medium text-slate-900 dark:text-slate-100">(+) Empréstimos Já Recebidos</div><div class="text-xs text-slate-500 dark:text-slate-400">Pagamentos recebidos até a data de referência</div></div><span id="comp-loans-in" class="font-medium tabular-nums whitespace-nowrap text-emerald-600 dark:text-emerald-400">R$ 0,00</span></div><div class="flex items-start justify-between gap-3 py-2.5 border-b border-slate-300 dark:border-slate-700 pt-3 mt-1"><div class="min-w-0"><div class="font-semibold text-slate-900 dark:text-slate-100">= Caixa líquido hoje (na conta)</div><div class="text-xs text-slate-500 dark:text-slate-400">Saldo líquido disponível na conta hoje</div></div><span id="comp-cash-total" class="text-base font-semibold tabular-nums whitespace-nowrap ">R$ 0,00</span></div><div class="flex items-start justify-between gap-3 py-2.5 border-b border-slate-100 dark:border-slate-800"><div class="min-w-0"><div class="font-medium text-slate-900 dark:text-slate-100">(+) Saldo a Receber de Empréstimos</div><div id="comp-loans-interest-sub" class="text-xs text-slate-500 dark:text-slate-400">Inclui R$ 0,00 de juros previstos</div></div><span id="comp-loans-receivable" class="font-medium tabular-nums whitespace-nowrap ">R$ 0,00</span></div><div class="flex items-start justify-between gap-3 py-2.5 border-b border-slate-300 dark:border-slate-700 pt-3 mt-1"><div class="min-w-0"><div class="font-semibold text-slate-900 dark:text-slate-100">= Patrimônio atual real</div><div class="text-xs text-slate-500 dark:text-slate-400">Caixa na conta + saldo a receber</div></div><span id="comp-net-worth" class="text-base font-semibold tabular-nums whitespace-nowrap ">R$ 0,00</span></div><div class="flex items-start justify-between gap-3 py-2.5 border-b border-slate-100 dark:border-slate-800"><div class="min-w-0"><div class="font-medium text-slate-900 dark:text-slate-100">(+/-) Lançamentos Futuros na Tabela Mensal</div><div id="comp-future-months-sub" class="text-xs text-slate-500 dark:text-slate-400">Movimentações em meses posteriores</div></div><span id="comp-future-months" class="font-medium tabular-nums whitespace-nowrap ">R$ 0,00</span></div><div class="flex items-start justify-between gap-3 py-2.5 border-b border-slate-100 dark:border-slate-800"><div class="min-w-0"><div class="font-medium text-slate-900 dark:text-slate-100">(+) Juros de Empréstimos Futuros</div><div class="text-xs text-slate-500 dark:text-slate-400">Empréstimos com data posterior à data de referência (o principal só sai do caixa na data)</div></div><span id="comp-future-loans" class="font-medium tabular-nums whitespace-nowrap ">R$ 0,00</span></div><div class="flex items-start justify-between gap-3 py-2.5 border-b border-slate-100 dark:border-slate-800"><div class="min-w-0"><div class="font-medium text-slate-900 dark:text-slate-100">(+) Projeções Extras Ativas</div><div class="text-xs text-slate-500 dark:text-slate-400">Eventos futuros marcados ao lado</div></div><span id="comp-future-events" class="font-medium tabular-nums whitespace-nowrap ">R$ 0,00</span></div><div class="flex items-start justify-between gap-3 py-2.5 border-b border-slate-300 dark:border-slate-700 pt-3 mt-1"><div class="min-w-0"><div class="font-semibold text-slate-900 dark:text-slate-100">= Projeção futura completa</div><div class="text-xs text-slate-500 dark:text-slate-400">Patrimônio atual + projeções ativas</div></div><span id="comp-projected-total" class="text-base font-semibold tabular-nums whitespace-nowrap ">R$ 0,00</span></div></div>
+                </div>
+                <div class="p-5 sm:p-6 flex flex-col justify-between border-t lg:border-t-0 border-slate-200 dark:border-slate-800">
                     <div>
-                        <div class="flex items-center justify-between mb-1">
-                            <h3 class="text-base font-bold text-slate-900 dark:text-white">Projeções & Eventos Futuros</h3>
-                            <span id="future-months-net-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Meses futuros: R$ 0,00</span>
+                        <div class="flex items-center justify-between gap-3 mb-1">
+                            <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Projeções e eventos futuros</h3>
+                            <span id="future-months-net-badge" class="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">Meses futuros: R$ 0,00</span>
                         </div>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Ative ou desative previsões para simular seu saldo futuro</p>
-                        <div id="future-events-list" class="space-y-2 mb-4"></div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Ative ou desative previsões para simular seu saldo futuro</p>
+                        <div id="future-events-list" class="mb-4"></div>
                     </div>
-                    <form data-on-submit="addFutureEvent(event)" class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap sm:flex-nowrap gap-2">
-                        <input type="text" id="new-event-name" placeholder="Ex: Bônus / Férias" required class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        <input data-money="signed" data-money-ref="entries" type="text" inputmode="decimal" autocomplete="off" id="new-event-amount" placeholder="Valor (+ ou -)" required class="w-32 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        <button type="submit" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">+ Incluir</button>
+                    <form data-on-submit="addFutureEvent(event)" class="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap sm:flex-nowrap gap-2">
+                        <input type="text" id="new-event-name" placeholder="Ex: Bônus / Férias" required class="border flex-1 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <input data-money="signed" data-money-ref="entries" type="text" inputmode="decimal" autocomplete="off" id="new-event-amount" placeholder="Valor (+ ou -)" required class="border w-32 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button type="submit" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition whitespace-nowrap shrink-0">+ Incluir</button>
                     </form>
                 </div>
-            </div>
+            </section>
         </div>
 
         <!-- ABA 2: CONTROLE MENSAL -->
         <div id="view-controle" class="tab-view hidden space-y-6">
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
                 <div id="monthly-table-wrap" class="overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>
-                            <tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 font-semibold uppercase tracking-wider">
+                            <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-medium">
                                 <th class="py-3 px-3">Mês/Ano</th>
                                 <th class="py-3 px-2 text-right">1ª Parc</th>
                                 <th class="py-3 px-2 text-right">2ª Parc</th>
                                 <th class="py-3 px-2 text-right">Adicional</th>
-                                <th class="py-3 px-2 text-right text-rose-600 dark:text-rose-400">Despesas (−)</th>
-                                <th class="py-3 px-2 text-right text-purple-600 dark:text-purple-400" title="Total automático das faturas Nubank + Mercado Pago importadas">Cartão (−)</th>
-                                <th class="py-3 px-2 text-right text-amber-600 dark:text-amber-400">Retiradas (−)</th>
+                                <th class="py-3 px-2 text-right">Despesas (−)</th>
+                                <th class="py-3 px-2 text-right" title="Total automático das faturas Nubank + Mercado Pago importadas">Cartão (−)</th>
+                                <th class="py-3 px-2 text-right">Retiradas (−)</th>
                                 <th class="py-3 px-3 text-right">Saldo Mês</th>
                                 <th class="py-3 px-3 text-right">Acumulado</th>
                                 <th class="py-3 px-2 text-center">Ação</th>
                             </tr>
                         </thead>
                         <tbody id="monthly-table-body" class="divide-y divide-slate-100 dark:divide-slate-800/70"></tbody>
-                        <tfoot id="monthly-table-foot" class="bg-slate-100/80 dark:bg-slate-800/90 font-bold border-t-2 border-slate-200 dark:border-slate-700"></tfoot>
+                        <tfoot id="monthly-table-foot" class="font-semibold border-t border-slate-300 dark:border-slate-600"></tfoot>
                     </table>
                 </div>
-                <div id="monthly-mobile-view" class="hidden p-3 space-y-3" aria-label="Controle mensal em cartões"></div>
+                <div id="monthly-mobile-view" class="hidden px-2 py-1" aria-label="Controle mensal em cartões"></div>
                 <div id="monthly-mobile-totals" class="hidden p-3 pt-0" aria-label="Resumo dos totais do controle mensal"></div>
             </div>
-            <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <div class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-xl border border-slate-200 dark:border-slate-800 space-y-3">
                 <div>
-                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">Lançamentos com Data</h3>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">O caixa de hoje soma apenas lançamentos com data até a Data Ref.; os posteriores entram só na projeção (e também aparecem na tabela do mês).</p>
+                    <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Lançamentos com Data</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">O caixa de hoje soma apenas lançamentos com data até a Data Ref.; os posteriores entram só na projeção (e também aparecem na tabela do mês).</p>
                 </div>
                 <form data-on-submit="addDatedEntry(event)" class="mobile-form grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-                    <input type="date" id="ent-date" required class="w-full min-w-0 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
-                    <select id="ent-type" required data-on-change="toggleDatedInstallments()" class="w-full min-w-0 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+                    <input type="date" id="ent-date" required class="w-full min-w-0 px-3 py-2 min-h-[2.75rem] rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm">
+                    <select id="ent-type" required data-on-change="toggleDatedInstallments()" class="w-full min-w-0 px-3 py-2 min-h-[2.75rem] rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm font-medium">
                         <option value="" selected disabled>Lançamento</option>
                         <option value="parcelado">Parcelado</option><option value="adicional">Adicional</option>
                         <option value="despesas">Despesa (−)</option><option value="retiradas">Retirada (−)</option>
                     </select>
                     <div id="ent-installments-wrap" class="hidden min-w-0">
-                        <input type="number" id="ent-installments" min="1" max="120" step="1" inputmode="numeric" autocomplete="off" placeholder="Quantidade de Parcelas" aria-label="Quantidade de Parcelas" class="w-full min-w-0 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                        <input type="number" id="ent-installments" min="1" max="120" step="1" inputmode="numeric" autocomplete="off" placeholder="Quantidade de Parcelas" aria-label="Quantidade de Parcelas" class="w-full min-w-0 px-3 py-2 min-h-[2.75rem] rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm font-medium">
                     </div>
-                    <input data-money="signed" data-money-ref="entries" type="text" inputmode="decimal" autocomplete="off" id="ent-amount" placeholder="Valor total (R$)" required class="w-full min-w-0 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
-                    <input type="text" id="ent-note" placeholder="Observação (opcional)" class="w-full min-w-0 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
-                    <button type="submit" class="w-full px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">+ Adicionar</button>
+                    <input data-money="signed" data-money-ref="entries" type="text" inputmode="decimal" autocomplete="off" id="ent-amount" placeholder="Valor total (R$)" required class="w-full min-w-0 px-3 py-2 min-h-[2.75rem] rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm font-medium">
+                    <input type="text" id="ent-note" placeholder="Observação (opcional)" class="w-full min-w-0 px-3 py-2 min-h-[2.75rem] rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm">
+                    <button type="submit" class="w-full min-h-[2.75rem] px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition">+ Adicionar</button>
                 </form>
-                <div id="dated-entries-list" class="max-h-56 overflow-y-auto space-y-1.5 text-xs"></div>
+                <div id="dated-entries-list" class="max-h-56 overflow-y-auto text-sm"></div>
             </div>
         </div>
 
         <!-- ABA 3: EMPRÉSTIMOS -->
         <div id="view-emprestimos" class="tab-view hidden space-y-6">
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-                    <span class="text-[11px] font-medium text-slate-500 uppercase">Total Emprestado</span>
-                    <div id="loans-kpi-principal" class="text-lg font-extrabold mt-1">R$ 0,00</div>
-                </div>
-                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-                    <span class="text-[11px] font-medium text-slate-500 uppercase">Juros Previstos</span>
-                    <div id="loans-kpi-interest" class="text-lg font-extrabold text-indigo-500 mt-1">R$ 0,00</div>
-                </div>
-                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-                    <span class="text-[11px] font-medium text-slate-500 uppercase">Total Bruto</span>
-                    <div id="loans-kpi-total" class="text-lg font-extrabold mt-1">R$ 0,00</div>
-                </div>
-                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-                    <span class="text-[11px] font-medium text-slate-500 uppercase">Já Recebido</span>
-                    <div id="loans-kpi-paid" class="text-lg font-extrabold text-emerald-500 mt-1">R$ 0,00</div>
-                </div>
-                <div class="col-span-2 sm:col-span-1 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-amber-500/30">
-                    <span class="text-[11px] font-semibold text-amber-500 uppercase">Saldo a Receber</span>
-                    <div id="loans-kpi-remaining" class="text-lg font-extrabold text-amber-500 mt-1">R$ 0,00</div>
-                </div>
-            </div>
+            <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 grid grid-cols-2 sm:grid-cols-5 gap-y-5 sm:gap-y-0 sm:divide-x divide-slate-200 dark:divide-slate-800">
+                <div class="sm:px-5 first:sm:pl-0 last:sm:pr-0 "><span class="text-xs text-slate-500 dark:text-slate-400">Total emprestado</span><div id="loans-kpi-principal" class="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">R$ 0,00</div></div>
+                <div class="sm:px-5 first:sm:pl-0 last:sm:pr-0 "><span class="text-xs text-slate-500 dark:text-slate-400">Juros previstos</span><div id="loans-kpi-interest" class="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">R$ 0,00</div></div>
+                <div class="sm:px-5 first:sm:pl-0 last:sm:pr-0 "><span class="text-xs text-slate-500 dark:text-slate-400">Total bruto</span><div id="loans-kpi-total" class="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">R$ 0,00</div></div>
+                <div class="sm:px-5 first:sm:pl-0 last:sm:pr-0 "><span class="text-xs text-slate-500 dark:text-slate-400">Já recebido</span><div id="loans-kpi-paid" class="mt-1 text-xl font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">R$ 0,00</div></div>
+                <div class="sm:px-5 first:sm:pl-0 last:sm:pr-0 col-span-2 sm:col-span-1"><span class="text-xs text-slate-500 dark:text-slate-400">Saldo a receber</span><div id="loans-kpi-remaining" class="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">R$ 0,00</div></div>
+                </section>
 
-            <form data-on-submit="addNewLoan(event)" class="mobile-form bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-                <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-4">Novo Empréstimo</h3>
+            <form data-on-submit="addNewLoan(event)" class="mobile-form bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-xl border border-slate-200 dark:border-slate-800">
+                <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-4">Novo empréstimo</h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-                    <input type="text" id="loan-name" placeholder="Nome / Pessoa" required class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
-                    <input type="date" id="loan-date" title="Data do empréstimo (o principal só sai do caixa a partir desta data)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
-                    <input data-money data-money-ref="loans" type="text" inputmode="decimal" autocomplete="off" id="loan-principal" placeholder="Valor Emprestado (R$)" required class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                    <input type="text" id="loan-name" placeholder="Nome / Pessoa" required class="min-h-[2.75rem] px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm font-medium">
+                    <input type="date" id="loan-date" title="Data do empréstimo (o principal só sai do caixa a partir desta data)" class="min-h-[2.75rem] px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm">
+                    <input data-money data-money-ref="loans" type="text" inputmode="decimal" autocomplete="off" id="loan-principal" placeholder="Valor Emprestado (R$)" required class="min-h-[2.75rem] px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm font-semibold">
                     <div class="relative">
-                        <input type="text" inputmode="decimal" autocomplete="off" data-pct id="loan-interest-rate" placeholder="Juros (ex: 25)" class="w-full pl-3 pr-8 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                        <input type="text" inputmode="decimal" autocomplete="off" data-pct id="loan-interest-rate" placeholder="Juros (ex: 25)" class="w-full min-h-[2.75rem] pl-3 pr-8 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm">
                         <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 pointer-events-none">%</span>
                     </div>
-                    <input type="date" id="loan-due-date" title="Data de vencimento" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">+ Adicionar</button>
+                    <input type="date" id="loan-due-date" title="Data de vencimento" class="min-h-[2.75rem] px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm">
+                    <button type="submit" class="min-h-[2.75rem] px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition">+ Adicionar</button>
                 </div>
                 <div class="mt-2 flex flex-wrap items-center gap-1.5">
-                    <span class="text-[11px] text-slate-500 dark:text-slate-400 mr-0.5">Juros:</span>
-                    <button type="button" data-qfor="loan-interest-rate" data-qset="5" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-300 transition">5%</button>
-                    <button type="button" data-qfor="loan-interest-rate" data-qset="10" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-300 transition">10%</button>
-                    <button type="button" data-qfor="loan-interest-rate" data-qset="15" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-300 transition">15%</button>
-                    <button type="button" data-qfor="loan-interest-rate" data-qset="25" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-300 transition">25%</button>
+                    <span class="text-xs text-slate-500 dark:text-slate-400 mr-0.5">Juros:</span>
+                    <button type="button" data-qfor="loan-interest-rate" data-qset="5" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">5%</button>
+                    <button type="button" data-qfor="loan-interest-rate" data-qset="10" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">10%</button>
+                    <button type="button" data-qfor="loan-interest-rate" data-qset="15" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">15%</button>
+                    <button type="button" data-qfor="loan-interest-rate" data-qset="25" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">25%</button>
                 </div>
                 <div class="mt-2.5">
-                    <input type="text" id="loan-note" placeholder="Observação opcional (ex: combinado via Pix, parcelado em 2x...)" class="w-full px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                    <input type="text" id="loan-note" placeholder="Observação opcional (ex: combinado via Pix, parcelado em 2x...)" class="w-full min-h-[2.75rem] px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm">
                 </div>
             </form>
 
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
                 <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-slate-200 dark:border-slate-800">
                     <div class="flex flex-wrap items-center gap-2">
-                        <h3 class="text-sm font-bold text-slate-900 dark:text-white mr-1">Empréstimos</h3>
-                        <div id="loan-filter-pills" class="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-[11px] font-semibold">
-                            <button type="button" data-filter="all" data-on-click="setLoanFilter('all')" class="loan-filter-btn px-2.5 py-1 rounded-lg bg-indigo-600 text-white transition">Todos</button>
-                            <button type="button" data-filter="open" data-on-click="setLoanFilter('open')" class="loan-filter-btn px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition">Em aberto</button>
-                            <button type="button" data-filter="overdue" data-on-click="setLoanFilter('overdue')" class="loan-filter-btn px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition">Atrasados</button>
-                            <button type="button" data-filter="paid" data-on-click="setLoanFilter('paid')" class="loan-filter-btn px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition">Quitados</button>
+                        <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100 mr-1">Empréstimos</h3>
+                        <div id="loan-filter-pills" class="inline-flex items-center gap-1 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium">
+                            <button type="button" data-filter="all" data-on-click="setLoanFilter('all')" class="loan-filter-btn px-2.5 py-1.5 rounded-md bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-slate-100 transition">Todos</button>
+                            <button type="button" data-filter="open" data-on-click="setLoanFilter('open')" class="loan-filter-btn px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Em aberto</button>
+                            <button type="button" data-filter="overdue" data-on-click="setLoanFilter('overdue')" class="loan-filter-btn px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Atrasados</button>
+                            <button type="button" data-filter="paid" data-on-click="setLoanFilter('paid')" class="loan-filter-btn px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Quitados</button>
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <select id="loan-sort-select" data-on-change="setLoanSort(this.value)" class="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 focus:outline-none">
+                        <select id="loan-sort-select" data-on-change="setLoanSort(this.value)" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none">
                             <option value="default">Ordem: Padrão</option>
                             <option value="due">Ordenar: Vencimento</option>
                             <option value="remaining">Ordenar: Maior saldo</option>
                             <option value="name">Ordenar: Pessoa (A-Z)</option>
                         </select>
-                        <button id="btn-group-person" type="button" data-on-click="toggleLoanGroupByPerson()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
+                        <button id="btn-group-person" type="button" data-on-click="toggleLoanGroupByPerson()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
                             <i class="ph-bold ph-users text-sm"></i><span>Por pessoa</span>
                         </button>
-                        <button id="btn-toggle-merge-mode" type="button" data-on-click="startLoanMergeMode()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 transition">
+                        <button id="btn-toggle-merge-mode" type="button" data-on-click="startLoanMergeMode()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
                             <i class="ph-bold ph-git-merge text-sm"></i><span>Unificar Empréstimos</span>
                         </button>
                     </div>
                 </div>
-                <div id="loans-by-person-panel" class="hidden px-4 py-3 bg-slate-50/70 dark:bg-slate-800/30 border-b border-slate-200 dark:border-slate-800"></div>
-                <div id="loan-merge-bar" class="hidden items-center justify-between gap-3 mx-4 my-3 p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60 text-xs">
-                    <span id="loan-merge-count" class="font-semibold text-indigo-700 dark:text-indigo-300">Selecione 2 ou mais empréstimos da mesma pessoa para unificar</span>
+                <div id="loans-by-person-panel" class="hidden px-4 py-3 border-b border-slate-200 dark:border-slate-800"></div>
+                <div id="loan-merge-bar" class="hidden items-center justify-between gap-3 mx-4 my-3 p-3 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-xs">
+                    <span id="loan-merge-count" class="font-medium text-slate-900 dark:text-slate-100">Selecione 2 ou mais empréstimos da mesma pessoa para unificar</span>
                     <div class="flex items-center gap-2 shrink-0">
                         <button type="button" data-on-click="cancelLoanMergeMode()" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition">Cancelar</button>
                         <button id="btn-confirm-merge" type="button" data-on-click="mergeSelectedLoans()" disabled class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold transition">Unificar selecionados</button>
@@ -746,7 +612,7 @@
                 <div class="hidden md:block overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>
-                            <tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 font-semibold uppercase tracking-wide text-xs">
+                            <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-medium text-xs">
                                 <th class="py-2.5 px-2">Pessoa</th>
                                 <th class="py-2.5 px-1.5">Data</th>
                                 <th class="py-2.5 px-1.5 text-right">Emprestado</th>
@@ -767,88 +633,56 @@
                 <div id="loans-mobile-cards" class="md:hidden divide-y divide-slate-100 dark:divide-slate-800"></div>
             </div>
 
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
-                <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-4">Histórico de Pagamentos Recebidos</h3>
-                <div id="loan-payments-history" class="space-y-1.5 max-h-48 overflow-y-auto text-xs"></div>
+            <div class="bg-white dark:bg-slate-900 rounded-xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800">
+                <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-4">Histórico de Pagamentos Recebidos</h3>
+                <div id="loan-payments-history" class="max-h-48 overflow-y-auto text-xs"></div>
             </div>
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">Histórico de Alterações</h3>
-                    <input type="text" id="audit-log-search" data-on-input="renderAuditLog()" placeholder="Buscar pessoa, mês ou ação..." class="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] w-52 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                    <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Histórico de Alterações</h3>
+                    <input type="text" id="audit-log-search" data-on-input="renderAuditLog()" placeholder="Buscar pessoa, mês ou ação..." class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs w-52 focus:outline-none focus:ring-1 focus:ring-indigo-500">
                 </div>
-                <div id="audit-log-list" class="space-y-1.5 max-h-56 overflow-y-auto text-xs"></div>
+                <div id="audit-log-list" class="max-h-56 overflow-y-auto text-xs"></div>
             </div>
         </div>
 
         <!-- ABA 3.5: CARTÕES & GASTOS -->
         <div id="view-cartoes" class="tab-view hidden space-y-6">
             <!-- KPIs dos Cartões -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Faturas (Filtro)</span>
-                        <i class="ph-bold ph-credit-card text-purple-500 text-base"></i>
-                    </div>
-                    <div id="cards-kpi-total" class="text-xl font-extrabold text-slate-900 dark:text-white money-val">R$ 0,00</div>
-                    <p id="cards-kpi-total-sub" class="text-[11px] text-slate-400 mt-1">0 lançamentos</p>
-                </div>
-
-                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-purple-500/25 shadow-sm">
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-purple-600 dark:text-purple-400">Nubank</span>
-                        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-500/10 text-purple-600 dark:text-purple-400">NU</span>
-                    </div>
-                    <div id="cards-kpi-nubank" class="text-xl font-extrabold text-purple-600 dark:text-purple-400 money-val">R$ 0,00</div>
-                    <p id="cards-kpi-nubank-sub" class="text-[11px] text-slate-400 mt-1">0 compras</p>
-                </div>
-
-                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-sky-500/25 shadow-sm">
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">Mercado Pago</span>
-                        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-500/10 text-sky-600 dark:text-sky-400">MP</span>
-                    </div>
-                    <div id="cards-kpi-mp" class="text-xl font-extrabold text-sky-600 dark:text-sky-400 money-val">R$ 0,00</div>
-                    <p id="cards-kpi-mp-sub" class="text-[11px] text-slate-400 mt-1">0 compras</p>
-                </div>
-
-                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Maior Categoria</span>
-                        <i class="ph-bold ph-tag text-amber-500 text-base"></i>
-                    </div>
-                    <div id="cards-kpi-top-cat" class="text-lg font-extrabold text-slate-900 dark:text-white truncate">—</div>
-                    <p id="cards-kpi-top-cat-sub" class="text-[11px] text-slate-400 mt-1 money-val">R$ 0,00 (0%)</p>
-                </div>
-            </div>
+            <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 grid grid-cols-2 lg:grid-cols-4 gap-y-5 lg:gap-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800">
+                <div class="sm:px-5 first:sm:pl-0 last:sm:pr-0"><span class="text-xs text-slate-500 dark:text-slate-400">Total faturas (filtro)</span><div id="cards-kpi-total" class="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-100 money-val">R$ 0,00</div><p id="cards-kpi-total-sub" class="mt-1 text-xs text-slate-500 dark:text-slate-400">0 lançamentos</p></div>
+                <div class="sm:px-5 first:sm:pl-0 last:sm:pr-0"><span class="text-xs text-slate-500 dark:text-slate-400">Nubank</span><div id="cards-kpi-nubank" class="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-100 money-val">R$ 0,00</div><p id="cards-kpi-nubank-sub" class="mt-1 text-xs text-slate-500 dark:text-slate-400">0 compras</p></div>
+                <div class="sm:px-5 first:sm:pl-0 last:sm:pr-0"><span class="text-xs text-slate-500 dark:text-slate-400">Mercado Pago</span><div id="cards-kpi-mp" class="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-100 money-val">R$ 0,00</div><p id="cards-kpi-mp-sub" class="mt-1 text-xs text-slate-500 dark:text-slate-400">0 compras</p></div>
+                <div class="sm:px-5 first:sm:pl-0 last:sm:pr-0"><span class="text-xs text-slate-500 dark:text-slate-400">Maior categoria</span><div id="cards-kpi-top-cat" class="mt-1 text-lg font-semibold tabular-nums text-slate-900 dark:text-slate-100 truncate">R$ 0,00</div><p id="cards-kpi-top-cat-sub" class="mt-1 text-xs text-slate-500 dark:text-slate-400">R$ 0,00 (0%)</p></div>
+                </section>
 
             <!-- Painel de Importação de Extrato + Lançamento Avulso -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-purple-200 dark:border-purple-500/30 shadow-sm space-y-4">
+                <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-xl p-6 border border-slate-200 dark:border-slate-800 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5">
-                            <div class="w-9 h-9 rounded-xl bg-purple-500/10 text-purple-500 flex items-center justify-center"><i class="ph-bold ph-file-arrow-up text-xl"></i></div>
                             <div>
-                                <h2 class="text-sm font-bold text-slate-900 dark:text-white">Importar Fatura do Cartão (CSV, OFX ou XLSX)</h2>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400">O total é somado automaticamente na coluna <strong>Cartão (−)</strong> do mês da fatura</p>
+                                <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Importar Fatura do Cartão (CSV, OFX ou XLSX)</h2>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">O total é somado automaticamente na coluna <strong>Cartão (−)</strong> do mês da fatura</p>
                             </div>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
-                            <label for="import-card-brand" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">1. Cartão</label>
-                            <select id="import-card-brand" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-500">
+                            <label for="import-card-brand" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">1. Cartão</label>
+                            <select id="import-card-brand" class="w-full min-h-[2.75rem] px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
                                 <option value="Nubank">Nubank</option>
                                 <option value="Mercado Pago">Mercado Pago</option>
                             </select>
                         </div>
                         <div>
-                            <label for="import-card-month" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">2. Mês da Fatura no Controle</label>
-                            <select id="import-card-month" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-500"></select>
+                            <label for="import-card-month" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">2. Mês da Fatura no Controle</label>
+                            <select id="import-card-month" class="w-full min-h-[2.75rem] px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
                         </div>
                         <div>
-                            <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">3. Arquivo da Fatura</label>
-                            <label for="card-statement-file" class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold cursor-pointer shadow-sm transition">
+                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">3. Arquivo da Fatura</label>
+                            <label for="card-statement-file" class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold cursor-pointer transition">
                                 <i class="ph-bold ph-upload-simple text-sm"></i>
                                 <span>Selecionar CSV / OFX / XLSX</span>
                                 <input type="file" id="card-statement-file" accept=".csv,.ofx,.qfx,.xlsx,.xls,.txt" class="hidden" data-on-change="handleCardStatementUpload(event)">
@@ -860,24 +694,24 @@
                     <div id="card-import-preview-box" class="hidden pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <span id="import-preview-title" class="text-xs font-bold text-slate-900 dark:text-white">Pré-visualização</span>
-                                <span id="import-preview-summary" class="block text-[11px] text-slate-500"></span>
+                                <span id="import-preview-title" class="text-xs font-semibold text-slate-900 dark:text-white">Pré-visualização</span>
+                                <span id="import-preview-summary" class="block text-xs text-slate-500"></span>
                             </div>
                             <div class="flex flex-wrap items-center gap-3">
-                                <button type="button" data-on-click="addImportPreviewRow()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-purple-500/10 hover:bg-purple-500/20 text-purple-600 dark:text-purple-400 border border-purple-500/20 transition">
+                                <button type="button" data-on-click="addImportPreviewRow()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 transition">
                                     <i class="ph-bold ph-plus"></i><span>Adicionar linha</span>
                                 </button>
-                                <label for="import-skip-payments" class="inline-flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300 cursor-pointer">
-                                    <input type="checkbox" id="import-skip-payments" checked data-on-change="recalcImportPreview()" class="rounded text-purple-600">
+                                <label for="import-skip-payments" class="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+                                    <input type="checkbox" id="import-skip-payments" checked data-on-change="recalcImportPreview()" class="rounded text-slate-900 dark:text-slate-100">
                                     <span>Ignorar pagamento da fatura / estornos negativos</span>
                                 </label>
                             </div>
                         </div>
 
                         <div class="max-h-72 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800">
-                            <table class="w-full text-left border-collapse text-[11px]">
+                            <table class="w-full text-left border-collapse text-xs">
                                 <thead>
-                                    <tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 font-semibold uppercase text-[10px]">
+                                    <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-medium text-xs">
                                         <th class="py-2 px-2 w-7 text-center"><input type="checkbox" checked data-on-change="toggleAllImportPreview(this.checked)"></th>
                                         <th class="py-2 px-2">Data</th>
                                         <th class="py-2 px-2">Estabelecimento / Descrição</th>
@@ -890,22 +724,22 @@
                         </div>
 
                         <!-- Conferência opcional com o valor total da fatura no app -->
-                        <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 text-[11px]">
+                        <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs">
                             <div class="flex flex-wrap items-center gap-2">
                                 <label for="import-target-invoice-total" class="font-semibold text-slate-600 dark:text-slate-300">Valor total da fatura no app (opcional):</label>
-                                <input data-money data-money-ref="card" type="text" inputmode="decimal" autocomplete="off" id="import-target-invoice-total" data-on-input="updateImportTargetDiff()" placeholder="Ex: 1.450,80" class="w-28 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-xs font-mono font-bold text-right focus:outline-none focus:ring-2 focus:ring-purple-500">
+                                <input data-money data-money-ref="card" type="text" inputmode="decimal" autocomplete="off" id="import-target-invoice-total" data-on-input="updateImportTargetDiff()" placeholder="Ex: 1.450,80" class="w-28 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-xs tabular-nums font-semibold text-right focus:outline-none focus:ring-2 focus:ring-indigo-500">
                                 <span id="import-target-diff-badge" class="font-semibold text-slate-400"></span>
                             </div>
-                            <button type="button" id="btn-apply-import-diff" data-on-click="applyImportTargetDiffLine()" class="hidden px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-semibold transition">
+                            <button type="button" id="btn-apply-import-diff" data-on-click="applyImportTargetDiffLine()" class="hidden px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold transition">
                                 + Lançar diferença de ajuste
                             </button>
                         </div>
 
                         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                            <span id="import-selected-total" class="text-xs font-bold text-purple-600 dark:text-purple-400">Selecionado: R$ 0,00</span>
+                            <span id="import-selected-total" class="text-xs font-semibold text-slate-900 dark:text-slate-100">Selecionado: R$ 0,00</span>
                             <div class="flex items-center gap-2">
                                 <button type="button" data-on-click="cancelCardImportPreview()" class="px-3.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">Cancelar</button>
-                                <button type="button" data-on-click="confirmCardImport()" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+                                <button type="button" data-on-click="confirmCardImport()" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition">
                                     <i class="ph-bold ph-check-circle"></i><span>Confirmar & Somar no Mês</span>
                                 </button>
                             </div>
@@ -915,13 +749,13 @@
                     <!-- Lista de Arquivos / Faturas Importadas -->
                     <div class="pt-3 border-t border-slate-100 dark:border-slate-800">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                                <i class="ph-bold ph-files text-purple-500"></i>
+                            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                                <i class="ph-bold ph-files text-slate-500 dark:text-slate-400"></i>
                                 <span>Arquivos / Faturas Importadas</span>
                             </span>
                             <div class="flex items-center gap-2">
-                                <span id="imported-batches-count" class="text-[11px] text-slate-400">0 arquivo(s)</span>
-                                <button type="button" id="btn-delete-all-statements" data-on-click="deleteAllImportedStatements()" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition" title="Apaga todos os extratos/faturas importados e todos os seus lançamentos">
+                                <span id="imported-batches-count" class="text-xs text-slate-400">0 arquivo(s)</span>
+                                <button type="button" id="btn-delete-all-statements" data-on-click="deleteAllImportedStatements()" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition" title="Apaga todos os extratos/faturas importados e todos os seus lançamentos">
                                     <i class="ph-bold ph-trash"></i><span>Apagar Extrato Completo</span>
                                 </button>
                             </div>
@@ -931,33 +765,33 @@
                 </div>
 
                 <!-- Lançamento de Gastos (com parcelamento) -->
-                <form data-on-submit="addGasto(event)" class="mobile-form bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-3">
+                <form data-on-submit="addGasto(event)" class="mobile-form bg-white dark:bg-slate-900 rounded-xl p-6 border border-slate-200 dark:border-slate-800 flex flex-col justify-between space-y-3">
                     <div>
-                        <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-1">Lançamento de Gastos</h3>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">Aceita data futura e parcelamento. Entra em Despesas no Controle Mensal.</p>
+                        <h3 class="text-sm font-semibold text-slate-900 dark:text-white mb-1">Lançamento de Gastos</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Aceita data futura e parcelamento. Entra em Despesas no Controle Mensal.</p>
                         <div class="space-y-2.5">
                             <div class="grid grid-cols-2 gap-2">
-                                <input type="date" id="gasto-date" required class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" title="Data do gasto (pode ser futura)">
-                                <select id="gasto-tipo" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold" title="Tipo da despesa">
+                                <input type="date" id="gasto-date" required class="min-h-[2.75rem] px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs" title="Data do gasto (pode ser futura)">
+                                <select id="gasto-tipo" class="px-2.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-semibold" title="Tipo da despesa">
                                     <option value="Cartão de Joana">Cartão de Joana</option>
                                     <option value="Outros">Outros</option>
                                 </select>
                             </div>
-                            <input type="text" id="gasto-desc" maxlength="120" placeholder="Descrição (opcional)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                            <input type="text" id="gasto-desc" maxlength="120" placeholder="Descrição (opcional)" class="w-full min-h-[2.75rem] px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs">
                             <div class="grid grid-cols-2 gap-2">
-                                <input data-money data-money-ref="card" type="text" inputmode="decimal" autocomplete="off" id="gasto-amount" placeholder="Valor total (R$)" data-on-input="updateGastoHint()" required class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
-                                <input type="text" inputmode="numeric" autocomplete="off" data-int id="gasto-parcelas" min="1" max="120" value="1" data-on-input="updateGastoHint()" placeholder="Nº de parcelas" required class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold" title="Número de parcelas (1 = à vista)">
+                                <input data-money data-money-ref="card" type="text" inputmode="decimal" autocomplete="off" id="gasto-amount" placeholder="Valor total (R$)" data-on-input="updateGastoHint()" required class="min-h-[2.75rem] px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-semibold">
+                                <input type="text" inputmode="numeric" autocomplete="off" data-int id="gasto-parcelas" min="1" max="120" value="1" data-on-input="updateGastoHint()" placeholder="Nº de parcelas" required class="min-h-[2.75rem] px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-semibold" title="Número de parcelas (1 = à vista)">
                             </div>
                             <div class="flex flex-wrap items-center gap-1.5">
-                                <button type="button" data-qfor="gasto-parcelas" data-qstep="-1" aria-label="Menos uma parcela" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-300 transition px-3">−</button>
-                                <button type="button" data-qfor="gasto-parcelas" data-qstep="1" aria-label="Mais uma parcela" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-300 transition px-3">+</button>
+                                <button type="button" data-qfor="gasto-parcelas" data-qstep="-1" aria-label="Menos uma parcela" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-300 transition px-3">−</button>
+                                <button type="button" data-qfor="gasto-parcelas" data-qstep="1" aria-label="Mais uma parcela" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-300 transition px-3">+</button>
                                 <span class="w-1"></span>
-                                <button type="button" data-qfor="gasto-parcelas" data-qset="1" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-300 transition">1x</button>
-                                <button type="button" data-qfor="gasto-parcelas" data-qset="3" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-300 transition">3x</button>
-                                <button type="button" data-qfor="gasto-parcelas" data-qset="6" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-300 transition">6x</button>
-                                <button type="button" data-qfor="gasto-parcelas" data-qset="12" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-300 transition">12x</button>
+                                <button type="button" data-qfor="gasto-parcelas" data-qset="1" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-300 transition">1x</button>
+                                <button type="button" data-qfor="gasto-parcelas" data-qset="3" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-300 transition">3x</button>
+                                <button type="button" data-qfor="gasto-parcelas" data-qset="6" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-300 transition">6x</button>
+                                <button type="button" data-qfor="gasto-parcelas" data-qset="12" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-300 transition">12x</button>
                             </div>
-                            <p id="gasto-hint" class="text-[11px] text-slate-400">1x — à vista</p>
+                            <p id="gasto-hint" class="text-xs text-slate-400">1x — à vista</p>
                         </div>
                     </div>
                     <button type="submit" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">+ Lançar Gasto</button>
@@ -966,22 +800,22 @@
 
             <!-- Resumo por Categoria + Gráfico -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-xl p-6 border border-slate-200 dark:border-slate-800">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                         <div>
-                            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Gastos por Categoria</h3>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Distribuição dos gastos do filtro selecionado</p>
+                            <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Gastos por Categoria</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Distribuição dos gastos do filtro selecionado</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <select id="cards-filter-month" data-on-change="syncCardFilters('month', this.value)" class="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold"></select>
-                            <select id="cards-filter-brand" data-on-change="syncCardFilters('brand', this.value)" class="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                            <select id="cards-filter-month" data-on-change="syncCardFilters('month', this.value)" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-semibold"></select>
+                            <select id="cards-filter-brand" data-on-change="syncCardFilters('brand', this.value)" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-semibold">
                                 <option value="ALL">Todos os Gastos</option>
                                 <option value="Nubank">Nubank</option>
                                 <option value="Mercado Pago">Mercado Pago</option>
                                 <option value="Cartão de Joana">Cartão de Joana</option>
                                 <option value="Outros">Outros</option>
                             </select>
-                            <select id="cards-filter-category" data-on-change="syncCardFilters('category', this.value)" class="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                            <select id="cards-filter-category" data-on-change="syncCardFilters('category', this.value)" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-semibold">
                                 <option value="ALL">Todas as Categorias</option>
                             </select>
                         </div>
@@ -989,35 +823,35 @@
                     <div id="cards-category-breakdown" class="space-y-2.5"></div>
                 </div>
 
-                <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                <div class="bg-white dark:bg-slate-900 rounded-xl p-6 border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
                     <div>
-                        <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-1">Gráfico por Categoria</h3>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">Proporção dos gastos filtrados</p>
+                        <h3 class="text-sm font-semibold text-slate-900 dark:text-white mb-1">Gráfico por Categoria</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Proporção dos gastos filtrados</p>
                     </div>
                     <div class="h-56 relative"><canvas id="chart-card-categories"></canvas></div>
                 </div>
             </div>
 
             <!-- Tabela Detalhada de Lançamentos dos Cartões -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
                 <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-slate-200 dark:border-slate-800">
                     <div class="flex items-center gap-2">
-                        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Lançamentos Detalhados</h3>
-                        <span id="cards-list-count-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0 itens</span>
+                        <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Lançamentos Detalhados</h3>
+                        <span id="cards-list-count-badge" class="text-xs text-slate-500 dark:text-slate-400">0 itens</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <select id="cards-detail-brand" data-on-change="syncCardFilters('brand', this.value)" title="Filtrar por cartão" class="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-purple-500">
+                        <select id="cards-detail-brand" data-on-change="syncCardFilters('brand', this.value)" title="Filtrar por cartão" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500">
                             <option value="ALL">Todos os Gastos</option>
                             <option value="Nubank">Nubank</option>
                             <option value="Mercado Pago">Mercado Pago</option>
                             <option value="Cartão de Joana">Cartão de Joana</option>
                             <option value="Outros">Outros</option>
                         </select>
-                        <select id="cards-detail-month" data-on-change="syncCardFilters('month', this.value)" title="Filtrar por mês de competência" class="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-purple-500"></select>
-                        <select id="cards-detail-category" data-on-change="syncCardFilters('category', this.value)" title="Filtrar por categoria" class="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-purple-500">
+                        <select id="cards-detail-month" data-on-change="syncCardFilters('month', this.value)" title="Filtrar por mês de competência" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"></select>
+                        <select id="cards-detail-category" data-on-change="syncCardFilters('category', this.value)" title="Filtrar por categoria" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500">
                             <option value="ALL">Todas as Categorias</option>
                         </select>
-                        <input type="text" id="cards-search-input" data-on-input="renderCardsTab()" placeholder="Buscar estabelecimento..." class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs w-44 focus:outline-none focus:ring-1 focus:ring-purple-500">
+                        <input type="text" id="cards-search-input" data-on-input="renderCardsTab()" placeholder="Buscar estabelecimento..." class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs w-44 focus:outline-none focus:ring-1 focus:ring-indigo-500">
                         <button type="button" data-on-click="resetCardViewFilters()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition" title="Exibir todos os cartões e meses sem apagar nenhum dado">
                             <i class="ph-bold ph-funnel-x"></i><span>Limpar Filtros</span>
                         </button>
@@ -1026,7 +860,7 @@
                 <div class="hidden md:block overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>
-                            <tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 font-semibold uppercase tracking-wider text-xs">
+                            <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-medium text-xs">
                                 <th class="py-2.5 px-3">Competência</th>
                                 <th class="py-2.5 px-2">Cartão</th>
                                 <th class="py-2.5 px-2">Data</th>
@@ -1046,18 +880,18 @@
         <!-- ABA 4: GRÁFICOS -->
         <div id="view-graficos" class="tab-view hidden space-y-6">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-                    <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">Evolução Mensal da Reserva</h3>
+                <div class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-xl border border-slate-200 dark:border-slate-800">
+                    <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-1">Evolução Mensal da Reserva</h3>
                     <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Entradas vs. Saídas e Saldo Acumulado</p>
                     <div class="h-72 relative"><canvas id="chart-monthly-evolution"></canvas></div>
                 </div>
-                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-                    <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">Composição do Patrimônio</h3>
+                <div class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-xl border border-slate-200 dark:border-slate-800">
+                    <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-1">Composição do Patrimônio</h3>
                     <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Distribuição entre Caixa Líquido, Empréstimos a Receber e Projeções</p>
                     <div class="h-72 relative"><canvas id="chart-composition"></canvas></div>
                 </div>
-                <div class="lg:col-span-2 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-                    <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">Empréstimos por Devedor</h3>
+                <div class="lg:col-span-2 bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-xl border border-slate-200 dark:border-slate-800">
+                    <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-1">Empréstimos por Devedor</h3>
                     <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Comparativo entre valor já recebido e saldo pendente</p>
                     <div class="h-72 relative"><canvas id="chart-loans"></canvas></div>
                 </div>
@@ -1066,26 +900,26 @@
 
         <!-- ABA 5: GUIA -->
         <div id="view-guia" class="tab-view hidden space-y-6">
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+            <div class="bg-white dark:bg-slate-900 rounded-xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 space-y-5">
                 <div>
-                    <h2 class="text-lg font-bold text-slate-900 dark:text-white">Guia Rápido — Como Usar o FinançasPro</h2>
+                    <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">Guia Rápido — Como Usar o FinançasPro</h2>
                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tudo roda 100% no seu navegador. Para não depender só dele, vincule um arquivo de backup automático (botão do escudo).</p>
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs leading-relaxed">
-                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-1.5">
-                        <div class="font-bold text-sm text-indigo-500">1. Começando com o Saldo Inicial</div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-0 text-sm leading-relaxed">
+                    <div class="py-4 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
+                        <div class="font-semibold text-slate-900 dark:text-slate-100">1. Começando com o Saldo Inicial</div>
                         <p class="text-slate-600 dark:text-slate-300">Na aba <strong>Controle Mensal</strong>, informe quanto você já tinha guardado antes do primeiro mês da tabela no campo <strong>Saldo Inicial (R$)</strong>. Depois preencha entradas (<em>1ª Parc, 2ª Parc, Adicional</em>) e saídas com sinal negativo (<em>Despesas, Retiradas</em>).</p>
                     </div>
-                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-1.5">
-                        <div class="font-bold text-sm text-emerald-500">2. Ajuste do Caixa Líquido</div>
+                    <div class="py-4 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
+                        <div class="font-semibold text-slate-900 dark:text-slate-100">2. Ajuste do Caixa Líquido</div>
                         <p class="text-slate-600 dark:text-slate-300">No <strong>Painel & Caixa</strong>, digite o valor correto do <strong>Caixa Líquido Hoje</strong> e clique em <strong>Aplicar Ajuste no Caixa</strong>. O sistema calcula a diferença (para mais ou para menos) e a registra no campo <strong>Adicional</strong> do mês da Data Ref.</p>
                     </div>
-                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-1.5">
-                        <div class="font-bold text-sm text-amber-500">3. Empréstimos e Caixa Real</div>
+                    <div class="py-4 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
+                        <div class="font-semibold text-slate-900 dark:text-slate-100">3. Empréstimos e Caixa Real</div>
                         <p class="text-slate-600 dark:text-slate-300">O principal sai do <strong>Caixa Líquido Hoje</strong> a partir da <strong>data do empréstimo</strong> (empréstimos com data posterior à Data Ref. aparecem como <em>Futuro</em>). Recebimentos têm data própria e nunca podem passar do saldo devedor. Alterar a Data Ref. recalcula caixa e patrimônio conforme as datas.</p>
                     </div>
-                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-1.5">
-                        <div class="font-bold text-sm text-purple-500">4. Backup e Exportação</div>
+                    <div class="py-4 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
+                        <div class="font-semibold text-slate-900 dark:text-slate-100">4. Backup e Exportação</div>
                         <p class="text-slate-600 dark:text-slate-300">O <strong>JSON</strong> é o backup integral. O <strong>.XLSX</strong> e o CSV trazem controle mensal, empréstimos, pagamentos, eventos futuros e histórico de caixa. O botão do escudo gerencia o arquivo automático e as cópias de restauração.</p>
                     </div>
                 </div>
@@ -1095,13 +929,13 @@
     </main>
 
     <div id="supabase-auth-modal" role="dialog" aria-modal="true" aria-labelledby="sb-auth-title" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-  <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl">
+  <div class="w-full max-w-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl">
     <div class="flex items-center justify-between mb-4">
       <div class="flex items-center gap-2">
         <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold">FP</div>
         <div>
           <h2 id="sb-auth-title" class="text-base font-bold text-slate-900 dark:text-white">Sincronizar Nuvem</h2>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">Entre com sua conta do Supabase</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Entre com sua conta do Supabase</p>
         </div>
       </div>
       <button type="button" data-on-click="closeSupabaseAuthModal()" aria-label="Fechar" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
@@ -1116,14 +950,14 @@
         <label for="sb-password" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Senha</label>
         <input id="sb-password" type="password" required placeholder="••••••••" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500">
       </div>
-      <p id="sb-auth-error" class="text-xs text-rose-500 hidden"></p>
+      <p id="sb-auth-error" class="text-xs text-rose-600 dark:text-rose-400 hidden"></p>
       <button type="submit" id="sb-login-submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
         Entrar e Sincronizar
       </button>
     </form>
 
     <div id="supabase-account-box" class="hidden space-y-3">
-      <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-700 dark:text-emerald-300">
+      <div class="p-3 rounded-xl border border-slate-200 text-xs text-emerald-700 dark:text-emerald-300">
         Conectado como <strong id="sb-user-email"></strong>
       </div>
       <div class="grid grid-cols-2 gap-2">
@@ -1134,7 +968,7 @@
           Enviar p/ Nuvem
         </button>
       </div>
-      <button type="button" data-on-click="handleSupabaseLogout()" class="w-full py-2 rounded-xl border border-rose-500/30 text-rose-500 hover:bg-rose-500/10 text-xs font-semibold transition">
+      <button type="button" data-on-click="handleSupabaseLogout()" class="w-full py-2 rounded-xl border border-slate-200 text-rose-600 dark:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition">
         Sair da Conta
       </button>
     </div>
@@ -1142,7 +976,7 @@
 </div>
 
 <div id="sync-conflict-modal" class="fixed inset-0 z-[110] hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="sync-conflict-title">
-  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl max-w-md w-full p-6 shadow-2xl">
     <h3 id="sync-conflict-title" class="text-base font-bold text-slate-900 dark:text-white mb-2">Dados diferentes na nuvem</h3>
     <p class="text-sm text-slate-600 dark:text-slate-400 mb-2">Outro aparelho salvou alterações na nuvem e este aparelho também tem alterações que ainda não subiram.</p>
     <p id="sync-conflict-detail" class="text-xs text-slate-500 dark:text-slate-400 mb-4"></p>

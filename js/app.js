@@ -417,7 +417,7 @@
             function injectStyle() {
                 const st = document.createElement('style');
                 st.textContent = `
-                    input[aria-invalid="true"] { border-color: #f43f5e !important; box-shadow: 0 0 0 2px rgb(244 63 94 / .35) !important; }
+                    input[aria-invalid="true"] { border-color: #e05d5d !important; box-shadow: 0 0 0 2px rgb(224 93 93 / .35) !important; }
                     .mi-bar { position: fixed; z-index: 9999; display: none; align-items: center; gap: 6px; padding: 6px 8px; overflow-x: auto;
                         background: #fff; border: 1px solid rgb(var(--s-200)); box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
                     html.dark .mi-bar { background: rgb(var(--s-900)); border-color: rgb(var(--s-700)); }
@@ -429,7 +429,7 @@
                     html.dark .mi-btn { background: rgb(var(--s-800)); color: rgb(var(--s-200)); }
                     .mi-btn:active { background: rgb(var(--s-200)); }
                     html.dark .mi-btn:active { background: rgb(var(--s-700)); }
-                    .mi-btn[aria-pressed="true"] { background: #4f46e5; color: #fff; }
+                    .mi-btn[aria-pressed="true"] { background: #1696b3; color: #fff; }
                     .mi-sp { flex: 1 1 auto; }`;
                 document.head.appendChild(st);
             }
@@ -1098,7 +1098,7 @@
             const container = document.getElementById('toast-container');
             const colors = { success: 'bg-emerald-600 text-white', error: 'bg-rose-600 text-white', info: 'bg-indigo-600 text-white' };
             const el = document.createElement('div');
-            el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.success}`;
+            el.className = `pointer-events-auto px-4 py-3 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.success}`;
             el.innerHTML = `<i class="ph-bold ph-info text-base"></i><span>${esc(message)}</span>`;
             container.appendChild(el);
             setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3600);
@@ -1228,22 +1228,22 @@
                 }
 
                 let status = 'Em aberto';
-                let badgeClass = 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20';
+                let badgeClass = 'text-amber-700 dark:text-amber-400';
                 if (isFuture) {
                     status = 'Futuro';
-                    badgeClass = 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20';
+                    badgeClass = 'text-slate-500 dark:text-slate-400';
                 } else if (principal === 0 && totalDue === 0) {
                     status = 'Sem valor';
-                    badgeClass = 'bg-slate-500/10 text-slate-500 border border-slate-500/20';
+                    badgeClass = 'text-slate-500 dark:text-slate-400';
                 } else if (remainingToday <= 0.005) {
                     status = 'Quitado';
-                    badgeClass = 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20';
+                    badgeClass = 'text-emerald-700 dark:text-emerald-400';
                 } else if (l.dueDate && l.dueDate < refDate) {
                     status = 'Atrasado';
-                    badgeClass = 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20';
+                    badgeClass = 'text-rose-600 dark:text-rose-400 font-semibold';
                 } else if (paidAsOf > 0) {
                     status = 'Parcial';
-                    badgeClass = 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20';
+                    badgeClass = 'text-slate-700 dark:text-slate-300';
                 }
 
                 return { ...l, origIdx, principal, interestRate, interestAmount, exceptional, totalDue, paid, remaining, paidAsOf, remainingToday, isFuture, status, badgeClass };
@@ -1276,11 +1276,11 @@
             if (appState.autoReferenceDate) {
                 refBtn.textContent = 'Auto';
                 refBtn.title = 'A data de referência acompanha o dia atual';
-                refBtn.className = 'px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wide transition bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 cursor-default';
+                refBtn.className = 'px-2 py-0.5 rounded-lg text-xs font-bold transition text-emerald-600 dark:text-emerald-400 border border-slate-200 cursor-default';
             } else {
                 refBtn.textContent = 'Hoje';
                 refBtn.title = 'Data manual (simulação). Clique para voltar ao dia atual';
-                refBtn.className = 'px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wide transition bg-amber-500 hover:bg-amber-600 text-white';
+                refBtn.className = 'px-2 py-0.5 rounded-lg text-xs font-bold transition bg-amber-500 hover:bg-amber-600 text-white';
             }
             const initBalEl = document.getElementById('initial-balance-input'); if (initBalEl) initBalEl.value = fmtIn(appState.initialBalance || 0);
             const loansCount = m.computedLoans.filter(l => !l.isFuture && l.remainingToday > 0.005).length;
@@ -1337,7 +1337,7 @@
 
             const cashEl = document.getElementById('kpi-cash-today');
             cashEl.textContent = formatBRL(m.cashToday);
-            cashEl.className = `text-2xl font-extrabold tracking-tight ${m.cashToday < 0 ? 'text-rose-500' : 'text-slate-900 dark:text-white'}`;
+            cashEl.className = `mt-1 text-4xl font-semibold tracking-tight tabular-nums ${m.cashToday < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-slate-100'}`;
             document.getElementById('kpi-cash-today-sub').textContent = `Disponível em conta até ${refLabel}`;
 
             document.getElementById('kpi-loans-receivable').textContent = formatBRL(m.receivableToday);
@@ -1389,16 +1389,16 @@
             // Desktop: tabela original preservada, inclusive navegação por Enter/Tab.
             tbody.innerHTML = monthRows.map(({ row, idx }) => {
                 const isRefMonth = row.id === m.refMonthId;
-                const rowBg = isRefMonth ? 'bg-indigo-50/70 dark:bg-indigo-950/30'
+                const rowBg = isRefMonth ? 'is-ref-row bg-slate-100 dark:bg-slate-800'
                     : !row.isCurrentOrPast ? 'bg-slate-50/50 dark:bg-slate-900/40 text-slate-500 dark:text-slate-400' : '';
 
                 return `
                     <tr class="${rowBg} hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
-                        <td class="py-2.5 px-3 font-semibold whitespace-nowrap">
+                        <td class="py-2.5 px-3 font-medium whitespace-nowrap">
                             <div class="flex items-center gap-1.5">
                                 <span>${esc(row.label)}</span>
-                                ${isRefMonth ? '<span class="px-1.5 py-0.5 text-[9px] font-bold uppercase rounded bg-indigo-600 text-white">Atual</span>' : ''}
-                                ${!row.isCurrentOrPast ? '<span class="px-1.5 py-0.5 text-[9px] font-medium uppercase rounded bg-slate-200 dark:bg-slate-800 text-slate-500">Futuro</span>' : ''}
+                                ${isRefMonth ? '<span class="text-xs font-medium text-indigo-600 dark:text-indigo-400">Atual</span>' : ''}
+                                ${!row.isCurrentOrPast ? '<span class="text-xs text-slate-500 dark:text-slate-400">Futuro</span>' : ''}
                             </div>
                         </td>
                         ${renderEditableMonthCell(idx, 'parc1', row.parc1)}
@@ -1406,14 +1406,14 @@
                         ${renderEditableMonthCell(idx, 'adicional', row.adicional)}
                         ${renderEditableMonthCell(idx, 'despesas', row.despesas, 'text-rose-600 dark:text-rose-400')}
                         <td class="py-1.5 px-1.5 text-right whitespace-nowrap">
-                            <button type="button" data-on-click="openMonthCardDetails('${esc(row.id)}')" title="Clique para ver ou importar faturas de ${esc(row.label)}" class="inline-flex items-center justify-end gap-1 w-24 font-mono text-xs px-2 py-1 rounded-lg bg-purple-500/5 hover:bg-purple-500/15 text-purple-600 dark:text-purple-400 font-semibold transition">
+                            <button type="button" data-on-click="openMonthCardDetails('${esc(row.id)}')" title="Clique para ver ou importar faturas de ${esc(row.label)}" class="inline-flex items-center justify-end gap-1 w-24 tabular-nums text-xs px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold transition">
                                 <span>${fmtIn(row.cartao)}</span>
-                                <i class="ph-bold ph-credit-card text-[11px] opacity-75"></i>
+                                <i class="ph-bold ph-credit-card text-xs opacity-75"></i>
                             </button>
                         </td>
                         ${renderEditableMonthCell(idx, 'retiradas', row.retiradas, 'text-amber-600 dark:text-amber-400')}
-                        <td class="py-2.5 px-3 text-right font-mono font-bold whitespace-nowrap ${row.monthBalance >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">${formatBRL(row.monthBalance)}</td>
-                        <td class="py-2.5 px-3 text-right font-mono font-extrabold whitespace-nowrap text-slate-900 dark:text-white">${formatBRL(row.accumulated)}</td>
+                        <td class="py-2.5 px-3 text-right tabular-nums font-semibold whitespace-nowrap ${row.monthBalance >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${formatBRL(row.monthBalance)}</td>
+                        <td class="py-2.5 px-3 text-right tabular-nums font-semibold whitespace-nowrap text-slate-900 dark:text-white">${formatBRL(row.accumulated)}</td>
                         <td class="py-2.5 px-2 text-center">
                             <button type="button" data-on-click="deleteMonthRow(${idx})" class="p-1 text-slate-400 hover:text-rose-500 transition" title="Excluir mês"><i class="ph-bold ph-trash"></i></button>
                         </td>
@@ -1430,10 +1430,10 @@
             mobileView.innerHTML = monthRows.map(({ row, idx }) => {
                 const isRefMonth = row.id === m.refMonthId;
                 const statusBadge = isRefMonth
-                    ? '<span class="px-2 py-1 text-[10px] font-extrabold uppercase rounded-full bg-indigo-600 text-white">Mês atual</span>'
+                    ? '<span class="text-xs font-medium text-indigo-600 dark:text-indigo-400">Mês atual</span>'
                     : !row.isCurrentOrPast
-                        ? '<span class="px-2 py-1 text-[10px] font-bold uppercase rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Futuro</span>'
-                        : '<span class="px-2 py-1 text-[10px] font-bold uppercase rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">Realizado</span>';
+                        ? '<span class="text-xs text-slate-500 dark:text-slate-400">Futuro</span>'
+                        : '<span class="text-xs text-slate-400">Realizado</span>';
                 const balanceClass = row.monthBalance >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400';
                 const accumulatedClass = row.accumulated >= 0 ? 'text-slate-900 dark:text-white' : 'text-rose-600 dark:text-rose-400';
                 const input = (field, label, value, tone = '') => `
@@ -1450,27 +1450,27 @@
                         <summary class="monthly-card-summary flex items-center justify-between gap-3 px-4 py-3">
                             <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <h3 class="text-base font-extrabold text-slate-900 dark:text-white">${esc(row.label)}</h3>
+                                    <h3 class="text-base font-semibold text-slate-900 dark:text-white">${esc(row.label)}</h3>
                                     ${statusBadge}
                                 </div>
-                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-[11px]">
-                                    <span class="text-slate-500 dark:text-slate-400">Saldo: <strong class="font-mono ${balanceClass}">${formatBRL(row.monthBalance)}</strong></span>
-                                    <span class="text-slate-500 dark:text-slate-400">Acumulado: <strong class="font-mono ${accumulatedClass}">${formatBRL(row.accumulated)}</strong></span>
+                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-xs">
+                                    <span class="text-slate-500 dark:text-slate-400">Saldo: <strong class="tabular-nums ${balanceClass}">${formatBRL(row.monthBalance)}</strong></span>
+                                    <span class="text-slate-500 dark:text-slate-400">Acumulado: <strong class="tabular-nums ${accumulatedClass}">${formatBRL(row.accumulated)}</strong></span>
                                 </div>
                             </div>
-                            <span class="monthly-card-chevron shrink-0 flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300" aria-hidden="true">
+                            <span class="monthly-card-chevron shrink-0 flex items-center justify-center w-9 h-9 rounded-full text-slate-500 dark:text-slate-300" aria-hidden="true">
                                 <i class="ph-bold ph-caret-down"></i>
                             </span>
                         </summary>
                         <div class="border-t border-slate-100 dark:border-slate-800">
-                        <div class="grid grid-cols-2 gap-2 p-3 bg-slate-50/80 dark:bg-slate-950/30">
-                            <div class="rounded-xl p-3 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
-                                <span class="block text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Saldo do mês</span>
-                                <strong class="block mt-1 text-base font-extrabold font-mono ${balanceClass}">${formatBRL(row.monthBalance)}</strong>
+                        <div class="grid grid-cols-2 gap-3 px-4 pt-3">
+                            <div class="py-1">
+                                <span class="block text-xs text-slate-500 dark:text-slate-400">Saldo do mês</span>
+                                <strong class="block mt-1 text-base font-semibold tabular-nums ${balanceClass}">${formatBRL(row.monthBalance)}</strong>
                             </div>
-                            <div class="rounded-xl p-3 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
-                                <span class="block text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Acumulado</span>
-                                <strong class="block mt-1 text-base font-extrabold font-mono ${accumulatedClass}">${formatBRL(row.accumulated)}</strong>
+                            <div class="py-1">
+                                <span class="block text-xs text-slate-500 dark:text-slate-400">Acumulado</span>
+                                <strong class="block mt-1 text-base font-semibold tabular-nums ${accumulatedClass}">${formatBRL(row.accumulated)}</strong>
                             </div>
                         </div>
                         <div class="p-3 space-y-3">
@@ -1488,8 +1488,8 @@
                                     ${input('despesas', 'Despesas', row.despesas, 'sem-out')}
                                     <div class="min-w-0">
                                         <span class="monthly-card-label">Cartão</span>
-                                        <button type="button" data-on-click="openMonthCardDetails('${esc(row.id)}')" aria-label="Ver ou importar faturas de ${esc(row.label)}" class="w-full min-h-[44px] flex items-center justify-between gap-2 px-3 rounded-xl border border-purple-200 dark:border-purple-900/60 bg-purple-50/70 dark:bg-purple-950/30 text-purple-700 dark:text-purple-300 font-semibold text-sm">
-                                            <span class="font-mono">${fmtIn(row.cartao)}</span><i class="ph-bold ph-credit-card"></i>
+                                        <button type="button" data-on-click="openMonthCardDetails('${esc(row.id)}')" aria-label="Ver ou importar faturas de ${esc(row.label)}" class="w-full min-h-[44px] flex items-center justify-between gap-2 px-3 rounded-xl border border-slate-300 dark:border-slate-700 border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 dark:bg-purple-950/30 text-slate-700 dark:text-slate-200 font-semibold text-sm">
+                                            <span class="tabular-nums">${fmtIn(row.cartao)}</span><i class="ph-bold ph-credit-card"></i>
                                         </button>
                                     </div>
                                     ${input('retiradas', 'Retiradas', row.retiradas, 'sem-warn')}
@@ -1497,8 +1497,8 @@
                             </section>
                         </div>
                         <div class="flex items-center justify-between gap-3 px-3 py-2 border-t border-slate-100 dark:border-slate-800">
-                            <span class="text-[11px] text-slate-500 dark:text-slate-400">Edite os campos diretamente</span>
-                            <button type="button" data-on-click="deleteMonthRow(${idx})" class="inline-flex items-center gap-2 min-h-[40px] px-3 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-xs font-semibold" aria-label="Excluir ${esc(row.label)}">
+                            <span class="text-xs text-slate-500 dark:text-slate-400">Edite os campos diretamente</span>
+                            <button type="button" data-on-click="deleteMonthRow(${idx})" class="inline-flex items-center gap-2 min-h-[40px] px-3 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold" aria-label="Excluir ${esc(row.label)}">
                                 <i class="ph-bold ph-trash"></i> Excluir mês
                             </button>
                         </div>
@@ -1510,17 +1510,17 @@
             const finalAcc = m.computedMonths.length > 0 ? m.computedMonths[m.computedMonths.length - 1].accumulated : appState.initialBalance;
             const totals = [
                 ['1ª parcela', sumParc1, 'sem-in'], ['2ª parcela', sumParc2, 'sem-in'], ['Adicional', sumAdic, 'sem-in'],
-                ['Despesas', sumDesp, 'sem-out'], ['Cartão', sumCard, 'text-purple-600 dark:text-purple-400'],
+                ['Despesas', sumDesp, 'sem-out'], ['Cartão', sumCard, 'text-slate-700 dark:text-slate-200'],
                 ['Retiradas', sumRet, 'sem-warn'], ['Saldo líquido dos meses', sumNet, sumNet >= 0 ? 'sem-in' : 'sem-out'],
-                ['Acumulado final', finalAcc, finalAcc >= 0 ? 'text-indigo-600 dark:text-indigo-400' : 'sem-out']
+                ['Acumulado final', finalAcc, finalAcc >= 0 ? 'text-slate-900 dark:text-slate-100' : 'sem-out']
             ];
             mobileTotals.innerHTML = `
-                <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 overflow-hidden">
+                <section class="border-t border-slate-200 dark:border-slate-800">
                     <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800">
-                        <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Resumo geral do controle</h3>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Totais de todos os meses exibidos</p>
+                        <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Resumo geral do controle</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Totais de todos os meses exibidos</p>
                     </div>
-                    ${totals.map(([label, value, cls]) => `<div class="monthly-total-item"><span class="text-slate-600 dark:text-slate-300">${label}</span><strong class="font-mono font-bold ${cls}">${formatBRL(value)}</strong></div>`).join('')}
+                    ${totals.map(([label, value, cls]) => `<div class="monthly-total-item"><span class="text-slate-600 dark:text-slate-300">${label}</span><strong class="tabular-nums font-semibold ${cls}">${formatBRL(value)}</strong></div>`).join('')}
                 </section>`;
 
             if (pendingMonthCellFocus) {
@@ -1531,15 +1531,15 @@
 
             document.getElementById('monthly-table-foot').innerHTML = `
                 <tr>
-                    <td class="py-3 px-3 uppercase text-xs">Totais</td>
-                    <td class="py-3 px-2 text-right font-mono text-xs">${formatBRL(sumParc1)}</td>
-                    <td class="py-3 px-2 text-right font-mono text-xs">${formatBRL(sumParc2)}</td>
-                    <td class="py-3 px-2 text-right font-mono text-xs">${formatBRL(sumAdic)}</td>
-                    <td class="py-3 px-2 text-right font-mono text-xs text-rose-600 dark:text-rose-400">${formatBRL(sumDesp)}</td>
-                    <td class="py-3 px-2 text-right font-mono text-xs text-purple-600 dark:text-purple-400">${formatBRL(sumCard)}</td>
-                    <td class="py-3 px-2 text-right font-mono text-xs text-amber-600 dark:text-amber-400">${formatBRL(sumRet)}</td>
-                    <td class="py-3 px-3 text-right font-mono text-xs ${sumNet >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">${formatBRL(sumNet)}</td>
-                    <td class="py-3 px-3 text-right font-mono text-xs text-indigo-600 dark:text-indigo-400">${formatBRL(finalAcc)}</td>
+                    <td class="py-3 px-3 text-xs">Totais</td>
+                    <td class="py-3 px-2 text-right tabular-nums text-xs">${formatBRL(sumParc1)}</td>
+                    <td class="py-3 px-2 text-right tabular-nums text-xs">${formatBRL(sumParc2)}</td>
+                    <td class="py-3 px-2 text-right tabular-nums text-xs">${formatBRL(sumAdic)}</td>
+                    <td class="py-3 px-2 text-right tabular-nums text-xs text-rose-600 dark:text-rose-400">${formatBRL(sumDesp)}</td>
+                    <td class="py-3 px-2 text-right tabular-nums text-xs text-slate-700 dark:text-slate-200">${formatBRL(sumCard)}</td>
+                    <td class="py-3 px-2 text-right tabular-nums text-xs text-amber-600 dark:text-amber-400">${formatBRL(sumRet)}</td>
+                    <td class="py-3 px-3 text-right tabular-nums text-xs ${sumNet >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${formatBRL(sumNet)}</td>
+                    <td class="py-3 px-3 text-right tabular-nums text-xs text-indigo-600 dark:text-indigo-400">${formatBRL(finalAcc)}</td>
                     <td></td>
                 </tr>
             `;
@@ -1578,7 +1578,7 @@
                 <td class="py-1.5 px-1.5 text-right">
                     <input type="text" inputmode="decimal" autocomplete="off" data-month-cell="${idx}:${field}" ${(field === 'despesas' || field === 'retiradas') ? 'data-money' : 'data-money="signed"'} data-on-keydown="handleMonthCellKeydown(event, ${idx}, '${field}')" value="${fmtIn(value)}"
                         data-on-change="updateMonthField(${idx}, '${field}', this.value)"
-                        class="w-24 text-right font-mono text-xs px-2 py-1 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-indigo-500 focus:outline-none transition ${extraClass}">
+                        class="w-24 text-right tabular-nums text-xs px-2 py-1 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-indigo-500 focus:outline-none transition ${extraClass}">
                 </td>
             `;
         }
@@ -1597,8 +1597,8 @@
             document.querySelectorAll('.loan-filter-btn').forEach(btn => {
                 const active = btn.dataset.filter === loanFilter;
                 btn.className = active
-                    ? 'loan-filter-btn px-2.5 py-1 rounded-lg bg-indigo-600 text-white transition'
-                    : 'loan-filter-btn px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition';
+                    ? 'loan-filter-btn px-2.5 py-1.5 rounded-md bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-slate-100 transition'
+                    : 'loan-filter-btn px-2.5 py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
             });
 
             let filtered = m.computedLoans.filter(l => {
@@ -1627,41 +1627,41 @@
                     const hasNote = !!(loan.note && String(loan.note).trim());
                     return `
                     <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
-                        <td class="py-2 px-1.5 font-bold text-slate-900 dark:text-white"><div class="flex items-center gap-1">
+                        <td class="py-2 px-1.5 font-semibold text-slate-900 dark:text-white"><div class="flex items-center gap-1">
                             ${loanMergeMode ? `<input type="checkbox" class="loan-sel w-3.5 h-3.5 rounded cursor-pointer shrink-0" value="${esc(loan.id)}" data-on-change="updateMergeBar()" title="Selecionar para unificar">` : ''}
-                            <input type="text" value="${esc(loan.name)}" data-on-change="updateLoanField(${idx}, 'name', this.value)" class="w-[70px] bg-transparent font-bold text-[11px] focus:outline-none focus:underline"></div>
+                            <input type="text" value="${esc(loan.name)}" data-on-change="updateLoanField(${idx}, 'name', this.value)" class="w-[70px] bg-transparent font-semibold text-xs focus:outline-none focus:underline"></div>
                         </td>
                         <td class="py-2 px-1">
-                            <input type="date" value="${esc(loan.date || '')}" data-on-change="updateLoanField(${idx}, 'date', this.value)" class="w-[98px] bg-transparent text-[11px] text-slate-500 dark:text-slate-400 focus:outline-none">
+                            <input type="date" value="${esc(loan.date || '')}" data-on-change="updateLoanField(${idx}, 'date', this.value)" class="w-[98px] bg-transparent text-xs text-slate-500 dark:text-slate-400 focus:outline-none">
                         </td>
                         <td class="py-2 px-1 text-right">
-                            <input type="text" inputmode="decimal" autocomplete="off" data-money data-money-ref="loans" value="${fmtIn(loan.principal)}" data-on-change="updateLoanField(${idx}, 'principal', this.value)" class="w-[68px] text-right font-mono text-[11px] bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 px-1 py-0.5 rounded focus:outline-none">
+                            <input type="text" inputmode="decimal" autocomplete="off" data-money data-money-ref="loans" value="${fmtIn(loan.principal)}" data-on-change="updateLoanField(${idx}, 'principal', this.value)" class="w-[68px] text-right tabular-nums text-xs bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 px-1 py-0.5 rounded focus:outline-none">
                         </td>
                         <td class="py-2 px-1 text-right whitespace-nowrap">
                             <div class="inline-flex items-center justify-end">
-                                <input type="text" inputmode="decimal" autocomplete="off" data-pct value="${fmtPct(loan.interestRate)}" data-on-change="updateLoanField(${idx}, 'interestRate', this.value)" class="w-9 text-right font-mono text-[11px] bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 px-0.5 py-0.5 rounded focus:outline-none"><span class="text-slate-400">%</span>
+                                <input type="text" inputmode="decimal" autocomplete="off" data-pct value="${fmtPct(loan.interestRate)}" data-on-change="updateLoanField(${idx}, 'interestRate', this.value)" class="w-9 text-right tabular-nums text-xs bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 px-0.5 py-0.5 rounded focus:outline-none"><span class="text-slate-400">%</span>
                             </div>
                         </td>
-                        <td class="py-2 px-1 text-right font-mono text-[11px] text-slate-500 whitespace-nowrap">${formatBRL(loan.interestAmount)}</td>
+                        <td class="py-2 px-1 text-right tabular-nums text-xs text-slate-500 whitespace-nowrap">${formatBRL(loan.interestAmount)}</td>
                         <td class="py-2 px-1 text-right">
-                            <input type="text" inputmode="decimal" autocomplete="off" data-money="signed" value="${fmtIn(loan.exceptional)}" data-on-change="updateLoanField(${idx}, 'exceptional', this.value)" class="w-[54px] text-right font-mono text-[11px] bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 px-1 py-0.5 rounded focus:outline-none">
+                            <input type="text" inputmode="decimal" autocomplete="off" data-money="signed" value="${fmtIn(loan.exceptional)}" data-on-change="updateLoanField(${idx}, 'exceptional', this.value)" class="w-[54px] text-right tabular-nums text-xs bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 px-1 py-0.5 rounded focus:outline-none">
                         </td>
-                        <td class="py-2 px-1 text-right font-mono font-bold text-slate-800 dark:text-slate-200 whitespace-nowrap">${formatBRL(loan.totalDue)}</td>
-                        <td class="py-2 px-1 text-right font-mono font-semibold text-emerald-500 whitespace-nowrap">${formatBRL(shownPaid)}</td>
-                        <td class="py-2 px-1 text-right font-mono font-bold text-amber-500 whitespace-nowrap">${formatBRL(shownRemaining)}</td>
+                        <td class="py-2 px-1 text-right tabular-nums font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap">${formatBRL(loan.totalDue)}</td>
+                        <td class="py-2 px-1 text-right tabular-nums font-medium text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${formatBRL(shownPaid)}</td>
+                        <td class="py-2 px-1 text-right tabular-nums font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">${formatBRL(shownRemaining)}</td>
                         <td class="py-2 px-1">
-                            <input type="date" value="${esc(loan.dueDate || '')}" data-on-change="updateLoanField(${idx}, 'dueDate', this.value)" class="w-[98px] bg-transparent text-[11px] text-slate-500 dark:text-slate-400 focus:outline-none">
+                            <input type="date" value="${esc(loan.dueDate || '')}" data-on-change="updateLoanField(${idx}, 'dueDate', this.value)" class="w-[98px] bg-transparent text-xs text-slate-500 dark:text-slate-400 focus:outline-none">
                         </td>
                         <td class="py-2 px-1 text-center">
-                            <span class="inline-block px-1.5 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap ${loan.badgeClass}">${loan.status}</span>
+                            <span class="inline-block text-xs font-medium whitespace-nowrap ${loan.badgeClass}">${loan.status}</span>
                         </td>
                         <td class="py-2 px-1.5 text-right whitespace-nowrap">
                             <div class="inline-flex items-center gap-0.5">
                                 ${loan.remaining > 0.005 && !loan.isFuture ? `
-                                    <button data-id="${esc(loan.id)}" data-on-click="openPaymentModal(this.dataset.id)" class="px-1.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-semibold transition" title="Registrar recebimento">+ Receber</button>
+                                    <button data-id="${esc(loan.id)}" data-on-click="openPaymentModal(this.dataset.id)" class="px-1.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition" title="Registrar recebimento">+ Receber</button>
                                     <button data-id="${esc(loan.id)}" data-on-click="openRenewModal(this.dataset.id)" class="p-1 text-slate-400 hover:text-amber-500 transition" title="Renovar / rolar prazo"><i class="ph-bold ph-arrows-clockwise text-sm"></i></button>
                                 ` : ''}
-                                <button data-id="${esc(loan.id)}" data-on-click="openNoteModal(this.dataset.id)" class="p-1 ${hasNote ? 'text-indigo-500' : 'text-slate-400 hover:text-indigo-500'} transition" title="${hasNote ? 'Nota: ' + esc(loan.note) : 'Adicionar observação'}"><i class="ph-bold ph-note-pencil text-sm"></i></button>
+                                <button data-id="${esc(loan.id)}" data-on-click="openNoteModal(this.dataset.id)" class="p-1 ${hasNote ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400 hover:text-indigo-500'} transition" title="${hasNote ? 'Nota: ' + esc(loan.note) : 'Adicionar observação'}"><i class="ph-bold ph-note-pencil text-sm"></i></button>
                                 <button data-id="${esc(loan.id)}" data-on-click="copyLoanSummary(this.dataset.id)" class="p-1 text-slate-400 hover:text-emerald-500 transition" title="Copiar resumo para cobrança"><i class="ph-bold ph-copy text-sm"></i></button>
                                 <button data-on-click="deleteLoan(${idx})" class="p-1 text-slate-400 hover:text-rose-500 transition" title="Excluir"><i class="ph-bold ph-trash text-sm"></i></button>
                             </div>
@@ -1675,14 +1675,14 @@
                 paymentsBox.innerHTML = `<div class="text-slate-400 italic py-2">Nenhum pagamento de empréstimo registrado ainda.</div>`;
             } else {
                 paymentsBox.innerHTML = appState.loanPayments.map(p => `
-                    <div class="flex items-center justify-between py-1.5 px-3 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+                    <div class="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800">
                         <div>
-                            <span class="font-bold text-slate-800 dark:text-slate-200">${esc(p.loanName)}</span>
+                            <span class="font-semibold text-slate-800 dark:text-slate-200">${esc(p.loanName)}</span>
                             <span class="text-slate-400 ml-2">em ${formatDateBR(p.date)}</span>
-                            ${p.date > m.refDate ? '<span class="ml-2 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-sky-500/10 text-sky-500">Após Data Ref.</span>' : ''}
+                            ${p.date > m.refDate ? '<span class="ml-2 text-xs text-slate-500 dark:text-slate-400">Após Data Ref.</span>' : ''}
                         </div>
                         <div class="flex items-center gap-3">
-                            <span class="font-mono font-bold text-emerald-500">+${formatBRL(p.amount)}</span>
+                            <span class="tabular-nums font-medium text-emerald-600 dark:text-emerald-400">+${formatBRL(p.amount)}</span>
                             <button data-id="${esc(p.id)}" data-on-click="deleteLoanPayment(this.dataset.id)" class="text-slate-400 hover:text-rose-500 transition" title="Remover pagamento"><i class="ph-bold ph-trash"></i></button>
                         </div>
                     </div>
@@ -1699,13 +1699,13 @@
             if (!previewEl) return;
             if (inputVal === '' || isNaN(num(inputVal))) {
                 previewEl.textContent = 'Diferença: R$ 0,00';
-                previewEl.className = 'text-[11px] font-bold text-slate-500';
+                previewEl.className = 'text-xs font-bold text-slate-500';
                 return;
             }
             const m = calculateFinancialMetrics();
             const diff = Money.sub(round2(num(inputVal)), m.cashToday);
             previewEl.textContent = `Diferença: ${diff >= 0 ? '+' : ''}${formatBRL(diff)}${Math.abs(diff) > Math.max(100, Math.abs(m.cashToday) * 0.05) ? ' ⚠ grande, confira' : ''}`;
-            previewEl.className = `text-[11px] font-bold ${diff > 0 ? 'text-emerald-500' : diff < 0 ? 'text-rose-500' : 'text-slate-500'}`;
+            previewEl.className = `text-xs font-bold ${diff > 0 ? 'text-emerald-600 dark:text-emerald-400' : diff < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-500'}`;
         }
 
         function applyBankReconciliation(skipConfirm = false) {
@@ -2003,10 +2003,23 @@
         // =========================================================================
         // 7. GRÁFICOS
         // =========================================================================
+        function chartTokens() {
+            // Cores dos gráficos (canvas) vêm das variáveis CSS do tema, lidas a cada desenho
+            const cs = getComputedStyle(document.documentElement);
+            const light = !document.documentElement.classList.contains('dark');
+            const sh = light ? 600 : 400;
+            const rgb = (name, a) => { const v = cs.getPropertyValue(name).trim().split(/\s+/).join(', '); return a == null ? 'rgb(' + v + ')' : 'rgba(' + v + ', ' + a + ')'; };
+            return {
+                text: rgb(light ? '--s-700' : '--s-300'), grid: rgb('--s-500', light ? 0.2 : 0.18),
+                accent: rgb('--ac-' + sh), income: rgb('--in-' + sh), expense: rgb('--ex-' + sh), warn: rgb('--wa-' + sh), info: '#1696b3',
+                incomeA: rgb('--in-' + sh, 0.75), expenseA: rgb('--ex-' + sh, 0.75)
+            };
+        }
+
         function renderCharts(m) {
-            const isDark = document.documentElement.classList.contains('dark');
-            const textColor = isDark ? '#cbd5e1' : '#334155';
-            const gridColor = isDark ? 'rgba(148, 163, 184, 0.1)' : 'rgba(148, 163, 184, 0.2)';
+            const tk = chartTokens();
+            const textColor = tk.text;
+            const gridColor = tk.grid;
 
             const ctx1 = document.getElementById('chart-monthly-evolution').getContext('2d');
             if (charts.evolution) charts.evolution.destroy();
@@ -2015,9 +2028,9 @@
                 data: {
                     labels: m.computedMonths.map(x => x.label),
                     datasets: [
-                        { type: 'line', label: 'Saldo Acumulado', data: m.computedMonths.map(x => x.accumulated), borderColor: '#6366f1', backgroundColor: '#6366f1', borderWidth: 3, tension: 0.3, yAxisID: 'y' },
-                        { label: 'Entradas', data: m.computedMonths.map(x => x.totalIn), backgroundColor: 'rgba(16, 185, 129, 0.75)', borderRadius: 6 },
-                        { label: 'Despesas + Retiradas', data: m.computedMonths.map(x => x.totalOut), backgroundColor: 'rgba(244, 63, 94, 0.75)', borderRadius: 6 }
+                        { type: 'line', label: 'Saldo Acumulado', data: m.computedMonths.map(x => x.accumulated), borderColor: tk.info, backgroundColor: tk.info, borderWidth: 3, tension: 0.3, yAxisID: 'y' },
+                        { label: 'Entradas', data: m.computedMonths.map(x => x.totalIn), backgroundColor: tk.incomeA, borderRadius: 6 },
+                        { label: 'Despesas + Retiradas', data: m.computedMonths.map(x => x.totalOut), backgroundColor: tk.expenseA, borderRadius: 6 }
                     ]
                 },
                 options: {
@@ -2041,7 +2054,7 @@
                     labels: ['Caixa Líquido Hoje', 'Empréstimos a Receber', 'Projeções Extras Ativas'],
                     datasets: [{
                         data: [Math.max(0, m.cashToday), Math.max(0, m.receivableToday), Math.max(0, m.activeFutureEventsTotal)],
-                        backgroundColor: ['#4f46e5', '#f59e0b', '#10b981'],
+                        backgroundColor: [tk.info, tk.warn, tk.accent],
                         borderWidth: 0
                     }]
                 },
@@ -2062,8 +2075,8 @@
                 data: {
                     labels: activeLoans.map(l => l.name),
                     datasets: [
-                        { label: 'Já Recebido (R$)', data: activeLoans.map(l => l.paid), backgroundColor: '#10b981', borderRadius: 6 },
-                        { label: 'Saldo Pendente (R$)', data: activeLoans.map(l => l.remaining), backgroundColor: '#f59e0b', borderRadius: 6 }
+                        { label: 'Já Recebido (R$)', data: activeLoans.map(l => l.paid), backgroundColor: tk.income, borderRadius: 6 },
+                        { label: 'Saldo Pendente (R$)', data: activeLoans.map(l => l.remaining), backgroundColor: tk.warn, borderRadius: 6 }
                     ]
                 },
                 options: {
@@ -2086,12 +2099,12 @@
         // ===== Navegação (menu lateral + barra inferior) =====
         const NAV_STATE = {
             side: {
-                on: 'bg-indigo-600 text-white shadow-sm font-semibold',
+                on: 'text-white font-semibold',
                 off: 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 font-medium'
             },
             bottom: {
-                on: 'text-indigo-600 dark:text-indigo-400',
-                off: 'text-slate-500 dark:text-slate-400'
+                on: 'bn-on',
+                off: 'bn-off'
             }
         };
         const SIDEBAR_KEY = 'financas_pro_sidebar';
@@ -2385,7 +2398,8 @@
             document.querySelectorAll('#theme-menu .theme-opt').forEach(btn => {
                 const on = btn.dataset.theme === t;
                 btn.setAttribute('aria-checked', on ? 'true' : 'false');
-                btn.classList.toggle('bg-indigo-500/10', on);
+                btn.classList.toggle('bg-slate-100', on);
+                btn.classList.toggle('dark:bg-slate-800', on);
                 btn.querySelector('.theme-check').classList.toggle('hidden', !on);
             });
         }
@@ -2410,6 +2424,7 @@
             if (!document.getElementById('view-graficos').classList.contains('hidden')) {
                 renderCharts(calculateFinancialMetrics());
             }
+            if (!document.getElementById('view-cartoes').classList.contains('hidden')) renderCardsTab();
         }
 
         document.getElementById('theme-toggle').addEventListener('click', (e) => {
@@ -2550,13 +2565,13 @@
             const badge = document.getElementById('sync-status-badge');
             // Quando a sincronização na nuvem está ativa, ela é a dona do indicador (evita os dois sistemas se sobrescreverem)
             if (badge && !window.__cloudOwnsBadge) {
-                const base = 'text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border ';
+                const base = 'text-xs font-semibold px-2 py-0.5 rounded-full border ';
                 if (fileStatus === 'ok') {
                     badge.textContent = 'Salvo + Arquivo';
-                    badge.className = base + 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20';
+                    badge.className = base + 'text-emerald-600 dark:text-emerald-400 border-slate-200';
                 } else if (fileStatus === 'needs-permission' || fileStatus === 'error') {
                     badge.textContent = 'Reativar Backup';
-                    badge.className = base + 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30';
+                    badge.className = base + 'text-amber-600 dark:text-amber-400 border-slate-200';
                 } else {
                     badge.textContent = 'Salvo Localmente';
                     badge.className = base + 'bg-slate-500/10 text-slate-600 dark:text-slate-300 border-slate-500/20';
@@ -2587,9 +2602,9 @@
                 st.innerHTML = `<div class="text-slate-500 dark:text-slate-400">Nenhum arquivo vinculado.</div>
                     <button data-on-click="linkBackupFile()" class="${btn}bg-indigo-600 hover:bg-indigo-700 text-white">Escolher onde salvar o backup</button>`;
             } else {
-                const label = fileStatus === 'ok' ? `<span class="text-emerald-500 font-semibold">Ativo</span>${lastFileBackup ? ' · último: ' + esc(lastFileBackup) : ''}`
-                    : fileStatus === 'needs-permission' ? '<span class="text-amber-500 font-semibold">Aguardando sua autorização</span>'
-                    : '<span class="text-rose-500 font-semibold">Erro ao gravar</span>';
+                const label = fileStatus === 'ok' ? `<span class="text-emerald-600 dark:text-emerald-400 font-semibold">Ativo</span>${lastFileBackup ? ' · último: ' + esc(lastFileBackup) : ''}`
+                    : fileStatus === 'needs-permission' ? '<span class="text-amber-600 dark:text-amber-400 font-semibold">Aguardando sua autorização</span>'
+                    : '<span class="text-rose-600 dark:text-rose-400 font-semibold">Erro ao gravar</span>';
                 st.innerHTML = `<div>Arquivo: <strong>${esc(backupFileHandle.name)}</strong> — ${label}</div>
                     <div class="flex flex-wrap gap-2">
                         ${fileStatus !== 'ok' ? `<button data-on-click="reauthorizeBackupFile()" class="${btn}bg-amber-500 hover:bg-amber-600 text-white">Reativar</button>` : `<button data-on-click="writeBackupFileAndRefresh()" class="${btn}bg-emerald-600 hover:bg-emerald-700 text-white">Gravar agora</button>`}
@@ -2605,7 +2620,7 @@
                 : list.map((b, i) => `
                     <div class="flex items-center justify-between py-1.5 px-3 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
                         <span class="text-slate-600 dark:text-slate-300">${esc(b.label)}</span>
-                        <button data-on-click="restoreSnapshot(${i})" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition">Restaurar</button>
+                        <button data-on-click="restoreSnapshot(${i})" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">Restaurar</button>
                     </div>`).join('');
         }
 
@@ -2856,15 +2871,15 @@
                     const neg = en.amount < 0;
                     const fut = en.date > m.refDate;
                     const installmentLabel = en.installmentIndex && en.installmentCount ? ` (${en.installmentIndex}/${en.installmentCount})` : '';
-                    return `<div class="dated-entry-row flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-2 py-2 px-3 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 ${fut ? 'opacity-75' : ''}">
+                    return `<div class="dated-entry-row flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-2 py-2.5 border-b border-slate-100 dark:border-slate-800 ${fut ? 'opacity-75' : ''}">
                         <div class="dated-entry-main flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0 w-full sm:flex-1">
                             <input type="date" value="${esc(en.date)}" data-on-change="updateDatedEntryDate('${en.id}', this.value)" class="dated-entry-date bg-transparent text-xs focus:outline-none shrink-0">
-                            ${fut ? '<span class="px-1.5 py-0.5 text-[9px] font-medium uppercase rounded bg-sky-500/10 text-sky-500">Futuro</span>' : ''}
-                            <span class="font-semibold ${neg ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'}">${DATED_LABELS[en.field] || esc(en.field)}${installmentLabel}</span>
+                            ${fut ? '<span class="text-xs text-slate-500 dark:text-slate-400">Futuro</span>' : ''}
+                            <span class="font-semibold ${neg ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">${DATED_LABELS[en.field] || esc(en.field)}${installmentLabel}</span>
                             ${en.note ? `<span class="text-slate-400 min-w-0 break-words">${esc(en.note)}</span>` : ''}
                         </div>
                         <div class="dated-entry-value flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto sm:shrink-0">
-                            <span class="money-val font-mono font-bold whitespace-nowrap ${neg ? 'text-rose-500' : 'text-emerald-500'}">${formatBRL(en.amount)}</span>
+                            <span class="money-val tabular-nums font-semibold whitespace-nowrap ${neg ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">${formatBRL(en.amount)}</span>
                             <button data-on-click="deleteDatedEntry('${en.id}')" class="p-1 text-slate-400 hover:text-rose-500 transition shrink-0" title="Excluir"><i class="ph-bold ph-trash"></i></button>
                         </div>
                     </div>`;
@@ -2881,7 +2896,7 @@
             if (!el) return;
             const q = (document.getElementById('audit-log-search')?.value || '').trim().toLowerCase();
             const l = (appState.auditLog || []).filter(x => !q || String(x.text || '').toLowerCase().includes(q) || String(x.ts || '').toLowerCase().includes(q));
-            el.innerHTML = l.length ? l.map(x => `<div class="flex justify-between gap-3 py-1 px-2 rounded-lg bg-slate-50 dark:bg-slate-800/50"><span>${esc(x.text)}</span><span class="text-slate-400 shrink-0">${esc(x.ts)}</span></div>`).join('')
+            el.innerHTML = l.length ? l.map(x => `<div class="flex justify-between gap-3 py-2 border-b border-slate-100 dark:border-slate-800"><span>${esc(x.text)}</span><span class="text-slate-400 shrink-0">${esc(x.ts)}</span></div>`).join('')
                 : `<div class="text-slate-400 italic">${q ? 'Nenhuma alteração encontrada para essa busca.' : 'Nenhuma alteração registrada ainda.'}</div>`;
         }
         function renderDueAlerts(m) {
@@ -2903,18 +2918,18 @@
             }
             float.classList.remove('hidden');
             count.textContent = items.length > 99 ? '99+' : String(items.length);
-            const tag = d => d < 0 ? ['Atrasado há ' + (-d) + ' dia(s)', 'bg-rose-500/10 border-rose-500/40', 'bg-rose-500/20 text-rose-400']
-                : d === 0 ? ['Vence hoje', 'bg-amber-500/10 border-amber-500/40', 'bg-amber-500/20 text-amber-400']
+            const tag = d => d < 0 ? ['Atrasado há ' + (-d) + ' dia(s)', 'border-slate-200', 'text-rose-400']
+                : d === 0 ? ['Vence hoje', 'border-slate-200', 'text-amber-400']
                 : d <= 2 ? ['Vence em ' + d + ' dia(s)', 'bg-orange-500/10 border-orange-500/30', 'bg-orange-500/20 text-orange-400']
-                : ['Vence em ' + d + ' dia(s)', 'bg-sky-500/10 border-sky-500/30', 'bg-sky-500/20 text-sky-400'];
+                : ['Vence em ' + d + ' dia(s)', 'border-sky-500/30', 'text-slate-900'];
             const totalDue = items.reduce((sum, x) => sum + x.l.remainingToday, 0);
             host.innerHTML = `<div class="flex items-start justify-between gap-3 px-1 pb-3 mb-2 border-b border-slate-200 dark:border-slate-700">
                 <div class="min-w-0"><h3 class="text-sm font-bold text-slate-900 dark:text-white">Vencimentos de Empréstimos</h3><p class="text-xs text-slate-500 dark:text-slate-400">Próximos 7 dias e atrasados</p></div>
-                <div class="text-right shrink-0"><div class="text-sm font-extrabold text-slate-900 dark:text-white whitespace-nowrap tabular-nums">${formatBRL(totalDue)}</div><div class="text-xs text-slate-500 dark:text-slate-400">${items.length} ${items.length === 1 ? 'item' : 'itens'}</div></div>
+                <div class="text-right shrink-0"><div class="text-sm font-semibold text-slate-900 dark:text-white whitespace-nowrap tabular-nums">${formatBRL(totalDue)}</div><div class="text-xs text-slate-500 dark:text-slate-400">${items.length} ${items.length === 1 ? 'item' : 'itens'}</div></div>
             </div>
             <div class="space-y-2">${items.map(({ l, d }) => { const [t, c, chip] = tag(d); return `<article class="rounded-xl border ${c} p-3">
-                <div class="flex items-center justify-between gap-2"><span class="font-bold text-sm text-slate-900 dark:text-white break-words min-w-0">${esc(l.name)}</span><span class="font-extrabold text-sm text-slate-900 dark:text-white whitespace-nowrap tabular-nums">${formatBRL(l.remainingToday)}</span></div>
-                <div class="mt-1.5 flex flex-wrap items-center gap-2 text-[11px]"><span class="px-2 py-0.5 rounded-full font-bold ${chip}">${t}</span><span class="text-slate-500 dark:text-slate-400">Venc. ${formatDateBR(l.dueDate)}</span></div>
+                <div class="flex items-center justify-between gap-2"><span class="font-bold text-sm text-slate-900 dark:text-white break-words min-w-0">${esc(l.name)}</span><span class="font-semibold text-sm text-slate-900 dark:text-white whitespace-nowrap tabular-nums">${formatBRL(l.remainingToday)}</span></div>
+                <div class="mt-1.5 flex flex-wrap items-center gap-2 text-xs"><span class="px-2 py-0.5 rounded-full font-bold ${chip}">${t}</span><span class="text-slate-500 dark:text-slate-400">Venc. ${formatDateBR(l.dueDate)}</span></div>
                 <div class="grid grid-cols-2 gap-2 mt-2.5">
                     <button type="button" data-id="${esc(l.id)}" data-on-click="closeDueAlertsPopup(); openPaymentModal(this.dataset.id)" class="min-h-9 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Receber</button>
                     <button type="button" data-on-click="toggleNextSiblingHidden(this)" class="min-h-9 px-2 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 text-xs font-semibold transition">Alterar data</button>
@@ -3042,7 +3057,7 @@
             const icon = document.getElementById('privacy-icon');
             if (!icon) return;
             const blurred = document.documentElement.classList.contains('privacy-blur');
-            icon.className = blurred ? 'ph-bold ph-eye-slash text-base text-indigo-500' : 'ph-bold ph-eye text-base';
+            icon.className = blurred ? 'ph-bold ph-eye-slash text-base text-indigo-600 dark:text-indigo-400' : 'ph-bold ph-eye text-base';
         }
         function togglePrivacyMode() {
             const blurred = document.documentElement.classList.toggle('privacy-blur');
@@ -3117,13 +3132,13 @@
                 histList.innerHTML = `<div class="text-slate-400 italic py-2">${q ? 'Nenhum registro encontrado para esse filtro.' : 'Nenhuma conciliação ou rendimento registrado ainda.'}</div>`;
             } else {
                 histList.innerHTML = filtered.map(item => `
-                    <div class="flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+                    <div class="flex items-center justify-between gap-2 py-2 border-b border-slate-100 dark:border-slate-800 last:border-b-0">
                         <div class="flex items-center gap-2 min-w-0">
-                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${item.entryType === 'despesa' ? 'bg-rose-500/10 text-rose-500' : item.entryType === 'aporte_ajuste' ? 'bg-indigo-500/10 text-indigo-500' : 'bg-emerald-500/10 text-emerald-500'}">${typeLabel(item.entryType)}</span>
+                            <span class="w-12 shrink-0 text-xs font-medium ${item.entryType === 'despesa' ? 'text-rose-600 dark:text-rose-400' : item.entryType === 'aporte_ajuste' ? 'text-slate-500 dark:text-slate-400' : 'text-emerald-600 dark:text-emerald-400'}">${typeLabel(item.entryType)}</span>
                             <span class="text-slate-500 dark:text-slate-400 truncate">${esc(item.timestamp || formatDateBR(item.date))} (${esc(item.monthLabel)})</span>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
-                            <span class="font-mono font-bold ${item.diff >= 0 ? 'text-emerald-500' : 'text-rose-500'}">${item.diff >= 0 ? '+' : ''}${formatBRL(item.diff)}</span>
+                            <span class="font-medium tabular-nums ${item.diff >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${item.diff >= 0 ? '+' : ''}${formatBRL(item.diff)}</span>
                             <button type="button" data-id="${esc(item.id)}" data-on-click="reverseYieldEntry(this.dataset.id)" class="p-1 text-slate-400 hover:text-rose-500 transition" title="Estornar este lançamento do mês"><i class="ph-bold ph-arrow-u-up-left"></i></button>
                         </div>
                     </div>
@@ -3163,22 +3178,22 @@
             eventsList.innerHTML = appState.futureEvents.map(evt => {
                 if (editingFutureEventId === evt.id) {
                     return `
-                        <form data-on-submit="saveFutureEventEdit(event, this.dataset.id)" data-id="${esc(evt.id)}" class="flex flex-wrap sm:flex-nowrap items-center gap-2 p-2.5 rounded-xl border border-indigo-400 dark:border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/40">
+                        <form data-on-submit="saveFutureEventEdit(event, this.dataset.id)" data-id="${esc(evt.id)}" class="flex flex-wrap sm:flex-nowrap items-center gap-2 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-indigo-50/70 dark:bg-indigo-950/40">
                             <input type="text" id="edit-evt-name" value="${esc(evt.name)}" required class="flex-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none">
-                            <input data-money="signed" data-money-ref="entries" type="text" id="edit-evt-amount" inputmode="decimal" autocomplete="off" value="${fmtIn(evt.amount)}" required class="w-28 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono font-semibold text-right focus:outline-none">
-                            <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">OK</button>
-                            <button type="button" data-on-click="cancelFutureEventEdit()" class="px-2 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-[11px]">X</button>
+                            <input data-money="signed" data-money-ref="entries" type="text" id="edit-evt-amount" inputmode="decimal" autocomplete="off" value="${fmtIn(evt.amount)}" required class="w-28 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs tabular-nums font-semibold text-right focus:outline-none">
+                            <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">OK</button>
+                            <button type="button" data-on-click="cancelFutureEventEdit()" class="px-2 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs">X</button>
                         </form>
                     `;
                 }
                 return `
-                    <div class="flex items-center justify-between gap-2 p-3 rounded-xl border ${evt.active ? 'bg-indigo-50/50 dark:bg-indigo-950/20 border-indigo-200 dark:border-indigo-800/60' : 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800 opacity-60'} transition">
+                    <div class="flex items-center justify-between gap-2 py-2.5 border-b border-slate-100 dark:border-slate-800 ${evt.active ? '' : 'opacity-60'} transition">
                         <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
                             <input type="checkbox" ${evt.active ? 'checked' : ''} data-id="${esc(evt.id)}" data-on-change="toggleFutureEvent(this.dataset.id)" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer">
                             <span class="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">${esc(evt.name)}</span>
                         </label>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <span class="text-xs font-mono font-bold mr-1 ${evt.amount >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">${formatBRL(evt.amount)}</span>
+                            <span class="text-xs font-medium tabular-nums mr-1 ${evt.amount >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${formatBRL(evt.amount)}</span>
                             <button type="button" data-id="${esc(evt.id)}" data-on-click="realizeFutureEvent(this.dataset.id)" class="p-1 text-slate-400 hover:text-emerald-500 transition" title="Efetivar no mês atual"><i class="ph-bold ph-check-circle"></i></button>
                             <button type="button" data-id="${esc(evt.id)}" data-on-click="startFutureEventEdit(this.dataset.id)" class="p-1 text-slate-400 hover:text-indigo-500 transition" title="Editar evento"><i class="ph-bold ph-pencil-simple"></i></button>
                             <button type="button" data-id="${esc(evt.id)}" data-on-click="deleteFutureEvent(this.dataset.id)" class="p-1 text-slate-400 hover:text-rose-500 transition" title="Remover evento"><i class="ph-bold ph-trash"></i></button>
@@ -3249,8 +3264,8 @@
             const btn = document.getElementById('btn-group-person');
             if (btn) {
                 btn.className = loanGroupByPerson
-                    ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white border border-indigo-600 transition'
-                    : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition';
+                    ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-600 transition'
+                    : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition';
             }
             renderLoansByPersonPanel(calculateFinancialMetrics());
         }
@@ -3274,15 +3289,15 @@
                 panel.innerHTML = '<div class="text-xs text-slate-400 italic">Nenhum empréstimo cadastrado.</div>';
                 return;
             }
-            panel.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">${groups.map(g => `
-                <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+            panel.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-0">${groups.map(g => `
+                <div class="py-3 border-b border-slate-100 dark:border-slate-800 text-xs">
                     <div class="flex items-center justify-between mb-1">
-                        <span class="font-bold text-slate-900 dark:text-white truncate">${esc(g.name)}</span>
-                        <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-500">${g.count} reg.</span>
+                        <span class="font-semibold text-slate-900 dark:text-white truncate">${esc(g.name)}</span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">${g.count} reg.</span>
                     </div>
-                    <div class="flex justify-between text-[11px] text-slate-500"><span>Emprestado:</span><span class="font-mono">${formatBRL(g.principal)}</span></div>
-                    <div class="flex justify-between text-[11px] text-emerald-500"><span>Recebido:</span><span class="font-mono">${formatBRL(g.paid)}</span></div>
-                    <div class="flex justify-between text-[11px] font-bold text-amber-500 pt-1 mt-1 border-t border-slate-100 dark:border-slate-800"><span>Saldo:</span><span class="font-mono">${formatBRL(g.remaining)}</span></div>
+                    <div class="flex justify-between text-xs text-slate-500 dark:text-slate-400"><span>Emprestado:</span><span class="tabular-nums">${formatBRL(g.principal)}</span></div>
+                    <div class="flex justify-between text-xs text-emerald-600 dark:text-emerald-400"><span>Recebido:</span><span class="tabular-nums">${formatBRL(g.paid)}</span></div>
+                    <div class="flex justify-between text-xs font-semibold text-slate-900 dark:text-slate-100 pt-1 mt-1 border-t border-slate-100 dark:border-slate-800"><span>Saldo:</span><span class="tabular-nums">${formatBRL(g.remaining)}</span></div>
                 </div>
             `).join('')}</div>`;
         }
@@ -3417,7 +3432,7 @@
             { name: 'Compras & Marketplace', color: '#ec4899', keywords: ['mercadolivre', 'mercado livre', 'mercadopago', 'amazon', 'shopee', 'shein', 'aliexpress', 'magalu', 'magazine', 'americanas', 'casas bahia', 'loja', 'vestuario', 'calcados'] },
             { name: 'Saúde & Farmácia', color: '#14b8a6', keywords: ['farmacia', 'drogaria', 'pague menos', 'drogasil', 'raia', 'extrafarma', 'clinica', 'hospital', 'laboratorio', 'exame', 'dentista', 'medico', 'otica'] },
             { name: 'Contas & Serviços', color: '#eab308', keywords: ['energia', 'cosern', 'agua', 'caern', 'internet', 'vivo', 'claro', 'tim ', 'oi ', 'recarga', 'seguro', 'imposto', 'iof', 'anuidade'] },
-            { name: 'Lazer', color: '#6366f1', keywords: ['cinema', 'cinemark', 'moviecom', 'ingresso', 'show', 'teatro', 'parque', 'steam', 'playstation', 'xbox', 'nintendo', 'clube', 'boliche'] },
+            { name: 'Lazer', color: '#1696b3', keywords: ['cinema', 'cinemark', 'moviecom', 'ingresso', 'show', 'teatro', 'parque', 'steam', 'playstation', 'xbox', 'nintendo', 'clube', 'boliche'] },
             { name: 'Outros', color: '#64748b', keywords: [] }
         ];
         // Ordem usada na detecção automática (prioridade das palavras-chave) — mantém a lógica original
@@ -3777,18 +3792,18 @@
                             <input type="checkbox" ${effectiveSelected ? 'checked' : ''} data-on-change="toggleImportRow(${idx}, this.checked)">
                         </td>
                         <td class="py-1.5 px-1.5 whitespace-nowrap">
-                            <input type="date" value="${esc(item.date || '')}" data-on-change="updateImportRowField(${idx}, 'date', this.value)" class="w-[104px] px-1.5 py-0.5 rounded bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent focus:border-purple-500 focus:outline-none text-[11px] text-slate-600 dark:text-slate-300">
+                            <input type="date" value="${esc(item.date || '')}" data-on-change="updateImportRowField(${idx}, 'date', this.value)" class="w-[104px] px-1.5 py-0.5 rounded bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent focus:border-purple-500 focus:outline-none text-xs text-slate-600 dark:text-slate-300">
                         </td>
                         <td class="py-1.5 px-1.5">
-                            <input type="text" value="${esc(item.description)}" data-on-change="updateImportRowField(${idx}, 'description', this.value)" class="w-full min-w-[140px] px-1.5 py-0.5 rounded bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent focus:border-purple-500 focus:outline-none font-medium text-slate-800 dark:text-slate-200 text-[11px]">
+                            <input type="text" value="${esc(item.description)}" data-on-change="updateImportRowField(${idx}, 'description', this.value)" class="w-full min-w-[140px] px-1.5 py-0.5 rounded bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent focus:border-purple-500 focus:outline-none font-medium text-slate-800 dark:text-slate-200 text-xs">
                         </td>
                         <td class="py-1.5 px-1.5">
-                            <select data-on-change="changeImportRowCategory(${idx}, this.value)" class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px]">
+                            <select data-on-change="changeImportRowCategory(${idx}, this.value)" class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
                                 ${CARD_CATEGORIES.map(c => `<option value="${esc(c.name)}" ${c.name === item.category ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
                             </select>
                         </td>
                         <td class="py-1.5 px-1.5 text-right whitespace-nowrap">
-                            <input type="text" inputmode="decimal" autocomplete="off" data-money="signed" data-money-ref="card" value="${fmtIn(item.amount)}" data-on-change="updateImportRowAmount(${idx}, this.value)" class="w-24 text-right font-mono font-bold px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:border-purple-500 focus:outline-none text-[11px] ${item.amount < 0 ? 'text-emerald-500' : 'text-rose-500'}">
+                            <input type="text" inputmode="decimal" autocomplete="off" data-money="signed" data-money-ref="card" value="${fmtIn(item.amount)}" data-on-change="updateImportRowAmount(${idx}, this.value)" class="w-24 text-right tabular-nums font-semibold px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:border-purple-500 focus:outline-none text-xs ${item.amount < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
                         </td>
                     </tr>
                 `;
@@ -3848,11 +3863,11 @@
             const diff = Money.sub(target, current);
             if (Math.abs(diff) < 0.005) {
                 badge.textContent = '✓ Bateu exato com a fatura!';
-                badge.className = 'font-bold text-emerald-500';
+                badge.className = 'font-bold text-emerald-600 dark:text-emerald-400';
                 btn.classList.add('hidden');
             } else {
                 badge.textContent = `Diferença: ${diff >= 0 ? '+' : ''}${formatBRL(diff)}`;
-                badge.className = 'font-bold text-amber-500';
+                badge.className = 'font-bold text-amber-600 dark:text-amber-400';
                 btn.classList.remove('hidden');
             }
         }
@@ -4053,31 +4068,31 @@
             if (delAllBtn) delAllBtn.classList.toggle('hidden', batches.length === 0);
 
             if (batches.length === 0) {
-                listEl.innerHTML = `<div class="text-[11px] text-slate-400 italic py-1.5">Nenhuma fatura importada via arquivo ainda.</div>`;
+                listEl.innerHTML = `<div class="text-xs text-slate-400 italic py-1.5">Nenhuma fatura importada via arquivo ainda.</div>`;
                 return;
             }
 
             listEl.innerHTML = batches.map(b => {
                 const isNu = b.card === 'Nubank';
                 const badgeCls = isNu
-                    ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20'
-                    : 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20';
+                    ? 'text-slate-900 dark:text-slate-100 border border-slate-200'
+                    : 'text-slate-900 dark:text-slate-100 border border-slate-200';
                 return `
                     <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70">
                         <div class="flex items-center gap-2 min-w-0">
-                            <i class="ph-bold ph-file-text text-purple-500 text-sm shrink-0"></i>
+                            <i class="ph-bold ph-file-text text-slate-500 dark:text-slate-400 text-sm shrink-0"></i>
                             <div class="min-w-0">
                                 <div class="font-semibold text-slate-800 dark:text-slate-200 truncate" title="${esc(b.fileName)}">${esc(b.fileName)}</div>
-                                <div class="text-[10px] text-slate-500 flex flex-wrap items-center gap-1.5">
-                                    <span class="px-1.5 py-0.2 rounded font-bold ${badgeCls}">${esc(b.card)}</span>
+                                <div class="text-xs text-slate-500 flex flex-wrap items-center gap-1.5">
+                                    <span class="px-1.5 py-0.2 rounded font-semibold ${badgeCls}">${esc(b.card)}</span>
                                     <span>Competência: <strong>${esc(monthMap.get(b.monthId) || b.monthId)}</strong></span>
                                     <span>• ${b.activeCount} item(ns)</span>
                                 </div>
                             </div>
                         </div>
                         <div class="flex items-center gap-2.5 shrink-0">
-                            <span class="font-mono font-bold text-rose-500 money-val">${formatBRL(b.activeTotal)}</span>
-                            <button type="button" data-on-click="deleteImportedCardBatch('${esc(b.id)}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 transition" title="Excluir este arquivo e todos os seus lançamentos">
+                            <span class="tabular-nums font-semibold text-rose-600 dark:text-rose-400 money-val">${formatBRL(b.activeTotal)}</span>
+                            <button type="button" data-on-click="deleteImportedCardBatch('${esc(b.id)}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 text-rose-600 dark:text-rose-400 border border-slate-200 transition" title="Excluir este arquivo e todos os seus lançamentos">
                                 <i class="ph-bold ph-trash"></i><span>Excluir Arquivo</span>
                             </button>
                         </div>
@@ -4251,7 +4266,7 @@
             renderImportedBatchesList();
             const list = getFilteredCardTransactions();
             const gastos = getFilteredGastos();
-            const GASTO_COLORS = { 'Gastos · Cartão de Joana': '#f59e0b', 'Gastos · Outros': '#14b8a6' };
+            const GASTO_COLORS = { 'Gastos · Cartão de Joana': '#cdae4b', 'Gastos · Outros': '#14b8a6' };
 
             let total = 0, nuTotal = 0, nuCount = 0, mpTotal = 0, mpCount = 0;
             const byCat = new Map();
@@ -4302,9 +4317,9 @@
                                     <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${catMeta.color}"></span>
                                     <span class="font-semibold text-slate-800 dark:text-slate-200">${esc(catName)}</span>
                                 </div>
-                                <div class="flex items-center gap-2 font-mono">
-                                    <span class="text-[11px] text-slate-400">${pct.toFixed(1).replace('.', ',')}%</span>
-                                    <span class="font-bold text-slate-900 dark:text-white money-val">${formatBRL(val)}</span>
+                                <div class="flex items-center gap-2 tabular-nums">
+                                    <span class="text-xs text-slate-400">${pct.toFixed(1).replace('.', ',')}%</span>
+                                    <span class="font-semibold text-slate-900 dark:text-white money-val">${formatBRL(val)}</span>
                                 </div>
                             </div>
                             <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
@@ -4325,18 +4340,18 @@
                 const gastoRows = gastos.map(g => {
                     const isJ = g.tipo === 'Cartão de Joana';
                     const badge = isJ
-                        ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'
-                        : 'bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20';
+                        ? 'text-amber-700 dark:text-amber-400'
+                        : 'text-slate-600 dark:text-slate-300';
                     const fut = g.date > (appState.referenceDate || '');
                     const parcLabel = g.total > 1 ? `Parcela ${g.parcela}/${g.total}` : 'À vista';
                     return `
                         <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
                             <td class="py-2 px-3 font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300">${esc(monthMap.get(g.date.slice(0, 7)) || g.date.slice(0, 7))}</td>
-                            <td class="py-2 px-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badge}">${esc(g.tipo)}</span></td>
-                            <td class="py-2 px-2 whitespace-nowrap text-slate-500">${formatDateBR(g.date)}${fut ? ' <span class="px-1.5 py-0.5 text-[9px] font-medium uppercase rounded bg-sky-500/10 text-sky-500">Futuro</span>' : ''}</td>
+                            <td class="py-2 px-2 whitespace-nowrap"><span class="text-xs font-medium ${badge}">${esc(g.tipo)}</span></td>
+                            <td class="py-2 px-2 whitespace-nowrap text-slate-500">${formatDateBR(g.date)}${fut ? ' <span class="text-xs text-slate-500 dark:text-slate-400">Futuro</span>' : ''}</td>
                             <td class="py-2 px-3 font-medium text-slate-900 dark:text-white">${esc(g.desc)}</td>
-                            <td class="py-2 px-2 text-[11px] text-slate-500">${esc(parcLabel)}</td>
-                            <td class="py-2 px-3 text-right whitespace-nowrap font-mono font-bold text-rose-500 money-val">${formatBRL(Math.abs(g.amount))}</td>
+                            <td class="py-2 px-2 text-xs text-slate-500">${esc(parcLabel)}</td>
+                            <td class="py-2 px-3 text-right whitespace-nowrap tabular-nums font-semibold text-rose-600 dark:text-rose-400 money-val">${formatBRL(Math.abs(g.amount))}</td>
                             <td class="py-2 px-2 text-center whitespace-nowrap">
                                 <button type="button" data-id="${esc(g.id)}" data-on-click="deleteGastoEntry(this.dataset.id, false)" class="p-1 text-slate-400 hover:text-rose-500 transition" title="${g.total > 1 ? 'Excluir esta parcela' : 'Excluir gasto'}"><i class="ph-bold ph-trash"></i></button>
                                 ${g.total > 1 ? `<button type="button" data-id="${esc(g.id)}" data-on-click="deleteGastoEntry(this.dataset.id, true)" class="p-1 text-slate-400 hover:text-rose-500 transition" title="Excluir todas as parcelas"><i class="ph-bold ph-stack"></i></button>` : ''}
@@ -4346,21 +4361,21 @@
                 tbody.innerHTML = gastoRows + list.map(t => {
                     const isNu = t.card === 'Nubank';
                     const cardBadge = isNu
-                        ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20'
-                        : 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20';
+                        ? 'text-slate-900 dark:text-slate-100 border border-slate-200'
+                        : 'text-slate-900 dark:text-slate-100 border border-slate-200';
                     return `
                         <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
                             <td class="py-2 px-3 font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300">${esc(monthMap.get(t.monthId) || t.monthId)}</td>
-                            <td class="py-2 px-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${cardBadge}">${esc(t.card)}</span></td>
+                            <td class="py-2 px-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${cardBadge}">${esc(t.card)}</span></td>
                             <td class="py-2 px-2 whitespace-nowrap text-slate-500">${t.date ? formatDateBR(t.date) : '—'}</td>
                             <td class="py-2 px-3 font-medium text-slate-900 dark:text-white">${esc(t.description)}</td>
                             <td class="py-2 px-2">
-                                <select data-id="${esc(t.id)}" data-on-change="updateCardTransactionCategory(this.dataset.id, this.value)" class="px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px]">
+                                <select data-id="${esc(t.id)}" data-on-change="updateCardTransactionCategory(this.dataset.id, this.value)" class="px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
                                     ${CARD_CATEGORIES.map(c => `<option value="${esc(c.name)}" ${c.name === t.category ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
                                 </select>
                             </td>
                             <td class="py-1.5 px-2 text-right whitespace-nowrap">
-                                <input type="text" inputmode="decimal" autocomplete="off" data-money="signed" data-money-ref="card" value="${fmtIn(t.amount)}" data-id="${esc(t.id)}" data-on-change="updateCardTransactionAmount(this.dataset.id, this.value)" class="w-24 text-right font-mono font-bold px-2 py-1 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-purple-500 focus:outline-none text-xs ${t.amount < 0 ? 'text-emerald-500' : 'text-rose-500'}">
+                                <input type="text" inputmode="decimal" autocomplete="off" data-money="signed" data-money-ref="card" value="${fmtIn(t.amount)}" data-id="${esc(t.id)}" data-on-change="updateCardTransactionAmount(this.dataset.id, this.value)" class="w-24 text-right tabular-nums font-semibold px-2 py-1 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-purple-500 focus:outline-none text-xs ${t.amount < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
                             </td>
                             <td class="py-2 px-2 text-center">
                                 <button type="button" data-id="${esc(t.id)}" data-on-click="deleteCardTransaction(this.dataset.id)" class="p-1 text-slate-400 hover:text-rose-500 transition" title="Excluir lançamento"><i class="ph-bold ph-trash"></i></button>
@@ -4372,8 +4387,7 @@
 
             const canvas = document.getElementById('chart-card-categories');
             if (canvas && typeof Chart !== 'undefined') {
-                const isDark = document.documentElement.classList.contains('dark');
-                const textColor = isDark ? '#cbd5e1' : '#334155';
+                const textColor = chartTokens().text;
                 if (charts.cardCategories) charts.cardCategories.destroy();
                 if (sortedCats.length > 0) {
                     charts.cardCategories = new Chart(canvas.getContext('2d'), {

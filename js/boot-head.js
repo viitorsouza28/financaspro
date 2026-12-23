@@ -5,7 +5,7 @@
                 h.classList.toggle('dark', t !== 'light');
                 h.classList.toggle('theme-black', t === 'black');
                 const m = document.querySelector('meta[name="theme-color"]');
-                if (m) m.setAttribute('content', t === 'light' ? '#f8fafc' : t === 'black' ? '#000000' : '#0f172a');
+                if (m) m.setAttribute('content', t === 'light' ? '#f3f4f6' : t === 'black' ? '#000000' : '#0e1118');
             };
             try {
                 let saved = localStorage.getItem('financas_pro_theme_v2');
