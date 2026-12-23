@@ -3447,7 +3447,7 @@
             { name: 'Supermercado', color: '#10b981', keywords: ['supermercado', 'mercado', 'atacadao', 'assai', 'carrefour', 'nordestao', 'favorito', 'queiroz', 'rede mais', 'hortifruti', 'acougue', 'panificadora'] },
             { name: 'Transporte', color: '#3b82f6', keywords: ['uber', '99app', '99pop', 'estacionamento', 'pedagio', 'passagem', 'azul', 'gol ', 'latam', 'onibus', 'metro', 'taxi'] },
             { name: 'Combustível', color: '#0ea5e9', keywords: ['posto', 'combustivel', 'gasolina', 'etanol', 'diesel', 'ipiranga', 'shell', 'br '] },
-            { name: 'Assinaturas e Apps', color: '#8b5cf6', keywords: ['netflix', 'spotify', 'amazon prime', 'prime video', 'disney', 'hbo', 'max ', 'youtube', 'google', 'apple', 'icloud', 'chatgpt', 'openai', 'microsoft', 'adobe', 'globoplay', 'meli+'] },
+            { name: 'Assinaturas e Apps', color: '#92400e', keywords: ['netflix', 'spotify', 'amazon prime', 'prime video', 'disney', 'hbo', 'max ', 'youtube', 'google', 'apple', 'icloud', 'chatgpt', 'openai', 'microsoft', 'adobe', 'globoplay', 'meli+'] },
             { name: 'Compras & Marketplace', color: '#ec4899', keywords: ['mercadolivre', 'mercado livre', 'mercadopago', 'amazon', 'shopee', 'shein', 'aliexpress', 'magalu', 'magazine', 'americanas', 'casas bahia', 'loja', 'vestuario', 'calcados'] },
             { name: 'Saúde & Farmácia', color: '#14b8a6', keywords: ['farmacia', 'drogaria', 'pague menos', 'drogasil', 'raia', 'extrafarma', 'clinica', 'hospital', 'laboratorio', 'exame', 'dentista', 'medico', 'otica'] },
             { name: 'Contas & Serviços', color: '#eab308', keywords: ['energia', 'cosern', 'agua', 'caern', 'internet', 'vivo', 'claro', 'tim ', 'oi ', 'recarga', 'seguro', 'imposto', 'iof', 'anuidade'] },
@@ -4425,7 +4425,7 @@
                         ...gastos.map(g => ({ month: g.date.slice(0, 7), brand: g.tipo, cat: gastoCategory(g), v: Math.abs(g.amount) })),
                         ...list.map(t => ({ month: t.monthId, brand: t.card, cat: t.category, v: t.amount || 0 }))
                     ];
-                    const palette = ['#6366f1', '#f97316', '#10b981', '#ec4899', '#eab308', '#0ea5e9'];
+                    const palette = ['#059669', '#f97316', '#3b82f6', '#ec4899', '#eab308', '#64748b'];
                     charts.cardCategories = new Chart(canvas.getContext('2d'), {
                         type: 'bar',
                         data: {
@@ -4492,3 +4492,38 @@ function syncMobileCollapses() {
 }
 wideScreen.addEventListener('change', syncMobileCollapses);
 syncMobileCollapses();
+
+// Desfoca tudo o que está fora do menu suspenso aberto. Desfoca os "vizinhos" do menu,
+// e não usa uma película, para funcionar dentro do cabeçalho e dos quadros.
+const OPEN_MENUS = [
+    ['#theme-menu:not(.hidden)', el => el.parentElement, () => document.getElementById('theme-menu').classList.add('hidden')],
+    ['.ms details[open]', el => el, el => { el.open = false; }],
+    ['#quick-add-menu:not(.hidden)', el => el, () => window.closeQuickAddMenu()],
+    ['#due-alert-popup:not(.hidden)', el => el.parentElement, () => toggleDueAlertsPopup()],
+    ['#hdr-secondary.open', el => el, () => closeHeaderMenu()]
+];
+let blurRoot = null, closeBlurred = null;
+function updateMenuBlur() {
+    let root = null;
+    for (const [selector, rootOf, close] of OPEN_MENUS) {
+        const el = document.querySelector(selector);
+        if (el) { root = rootOf(el); closeBlurred = () => close(el); break; }
+    }
+    if (root === blurRoot && (!root || root.isConnected)) return;
+    blurRoot = root;
+    document.querySelectorAll('.is-blurred').forEach(el => el.classList.remove('is-blurred'));
+    for (let el = root; el && el !== document.body; el = el.parentElement) {
+        for (const other of el.parentElement.children) {
+            if (other !== el && !other.matches('script, style, dialog, #toast-container') &&
+                !(root.id === 'quick-add-menu' && other.id === 'mobile-fab-btn') && !(root.id === 'hdr-secondary' && other.id === 'hdr-more-btn')) other.classList.add('is-blurred');
+        }
+    }
+}
+new MutationObserver(updateMenuBlur).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class', 'open'] });
+// Tocar no fundo desfocado só fecha o menu, sem acionar o que está por trás
+window.addEventListener('click', e => {
+    if (!blurRoot || !e.target.closest('.is-blurred')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    closeBlurred();
+}, true);

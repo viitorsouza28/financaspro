@@ -333,7 +333,7 @@
 
         /* ===== 8. FOCO DE TECLADO ACESSÍVEL ===== */
         button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, label:focus-within {
-            outline: 2px solid #6366f1 !important;
+            outline: 2px solid rgb(var(--ac-500)) !important;
             outline-offset: 2px;
         }
 
@@ -403,7 +403,8 @@ html.dark .ms-panel{background:rgb(var(--s-900));color:rgb(var(--s-100));border-
 .ms-panel label:focus-within,.ms-panel input:focus{outline:none;box-shadow:none}
 .ms-panel input:focus-visible{outline:2px solid rgb(var(--ac-500));outline-offset:2px}
 .ms-panel label{display:flex;gap:.5rem;align-items:center;padding:.45rem .4rem;cursor:pointer;white-space:nowrap}
-@media (max-width:640px){.ms-panel{position:fixed;top:auto;left:1rem;right:1rem;bottom:6rem;max-height:50vh}}
+/* Celular: o menu abre logo abaixo da linha de filtros, na largura do quadro */
+@media (max-width:767px){#cards-top-filters{position:relative}#cards-top-filters details{position:static}#cards-top-filters .ms-panel{left:0;right:0;max-height:50vh}}
 
 .collapse-box>summary{display:flex;justify-content:space-between;align-items:center;gap:.5rem;cursor:pointer;list-style:none;min-height:2rem}
 .collapse-box>summary::-webkit-details-marker{display:none}
@@ -441,3 +442,7 @@ html.dark #item-sheet{background:rgb(var(--s-900));color:rgb(var(--s-100));borde
 #cards-top-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;width:100%}
 #cards-top-filters summary{width:100%;min-height:2.75rem;display:flex;align-items:center;white-space:normal;line-height:1.2;font-size:.7rem;padding:.25rem 1.1rem .25rem .5rem}
 }
+
+/* Fundo desfocado enquanto um menu suspenso está aberto */
+.is-blurred{filter:blur(4px) brightness(.65);transition:filter .15s}
+#item-sheet::backdrop{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
