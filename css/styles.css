@@ -493,3 +493,37 @@ body.sb-collapsed #sb-indicator { width: 2.75rem; height: 2.75rem !important; le
     #bottom-nav .nav-item { width: 2.4rem; }
     #bottom-nav .nav-item[aria-current="page"] { width: 6.25rem !important; }
 }
+
+/* Barra do celular refinada: destaque deslizante, vidro e resposta ao toque */
+#bottom-nav, html.dark #bottom-nav, html.theme-black #bottom-nav { border-color: rgb(var(--s-500) / .28); box-shadow: inset 0 1px 0 #ffffff1f, 0 12px 32px #0006; }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    #bottom-nav { background: rgba(255,255,255,.68); -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%); }
+    html.dark #bottom-nav { background: rgba(21,25,34,.62); }
+    html.theme-black #bottom-nav { background: rgba(14,14,16,.62); }
+}
+#bn-indicator { display: block !important; left: 4px !important; width: 7rem !important; }
+#bottom-nav>div:has([data-tab="painel"][aria-current="page"]) #bn-indicator { transform: translateX(calc(0 * (2.75rem + 2px))); }
+#bottom-nav>div:has([data-tab="controle"][aria-current="page"]) #bn-indicator { transform: translateX(calc(1 * (2.75rem + 2px))); }
+#bottom-nav>div:has([data-tab="emprestimos"][aria-current="page"]) #bn-indicator { transform: translateX(calc(2 * (2.75rem + 2px))); }
+#bottom-nav>div:has([data-tab="cartoes"][aria-current="page"]) #bn-indicator { transform: translateX(calc(3 * (2.75rem + 2px))); }
+#bottom-nav>div:has([data-tab="graficos"][aria-current="page"]) #bn-indicator { transform: translateX(calc(4 * (2.75rem + 2px))); }
+#bottom-nav>div:has([data-tab="guia"][aria-current="page"]) #bn-indicator { transform: translateX(calc(5 * (2.75rem + 2px))); }
+#bottom-nav .nav-item[aria-current="page"] { background: transparent; }
+#bottom-nav .nav-item .bn-pill i { display: inline-block; transition: transform .12s ease; }
+#bottom-nav .nav-item:active .bn-pill i { transform: scale(.8); }
+#bottom-nav .nav-item[aria-current="page"] span.bn-label { animation: bnLabel .28s ease both; }
+@keyframes bnLabel { from { opacity: 0; transform: translateX(-6px); } }
+html.nav-ready #bn-indicator, html.nav-ready #bottom-nav .nav-item { transition: transform .28s cubic-bezier(.2,.8,.2,1), width .28s cubic-bezier(.2,.8,.2,1), color .2s; }
+@media (max-width: 379px) {
+#bn-indicator { width: 6.25rem !important; }
+#bottom-nav>div:has([data-tab="painel"][aria-current="page"]) #bn-indicator { transform: translateX(calc(0 * (2.4rem + 2px))); }
+#bottom-nav>div:has([data-tab="controle"][aria-current="page"]) #bn-indicator { transform: translateX(calc(1 * (2.4rem + 2px))); }
+#bottom-nav>div:has([data-tab="emprestimos"][aria-current="page"]) #bn-indicator { transform: translateX(calc(2 * (2.4rem + 2px))); }
+#bottom-nav>div:has([data-tab="cartoes"][aria-current="page"]) #bn-indicator { transform: translateX(calc(3 * (2.4rem + 2px))); }
+#bottom-nav>div:has([data-tab="graficos"][aria-current="page"]) #bn-indicator { transform: translateX(calc(4 * (2.4rem + 2px))); }
+#bottom-nav>div:has([data-tab="guia"][aria-current="page"]) #bn-indicator { transform: translateX(calc(5 * (2.4rem + 2px))); }
+}
+@media (prefers-reduced-motion: reduce) {
+    html.nav-ready #bn-indicator, html.nav-ready #bottom-nav .nav-item, #bottom-nav .bn-pill i { transition: none; }
+    #bottom-nav .nav-item[aria-current="page"] span.bn-label { animation: none; }
+}

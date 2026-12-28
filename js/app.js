@@ -4572,3 +4572,16 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
     if (e.target.id === 'gasto-category') e.target.dataset.manual = '1';
 });
+
+// Ícone preenchido na aba atual da barra do celular
+const bottomNav = document.getElementById('bottom-nav');
+function fillActiveNavIcon() {
+    bottomNav.querySelectorAll('.nav-item').forEach(item => {
+        const on = item.getAttribute('aria-current') === 'page';
+        const icon = item.querySelector('i');
+        icon.classList.toggle('ph-fill', on);
+        icon.classList.toggle('ph-bold', !on);
+    });
+}
+new MutationObserver(fillActiveNavIcon).observe(bottomNav, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
+fillActiveNavIcon();
