@@ -446,3 +446,50 @@ html.dark #item-sheet{background:rgb(var(--s-900));color:rgb(var(--s-100));borde
 /* Fundo desfocado enquanto um menu suspenso está aberto */
 .is-blurred{filter:blur(4px) brightness(.65);transition:filter .15s}
 #item-sheet::backdrop{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+
+#settle-sheet{margin:auto;width:calc(100% - 2rem);max-width:24rem;padding:1.25rem;border:1px solid rgb(var(--s-300));border-radius:1rem;background:#fff;color:rgb(var(--s-900))}
+html.dark #settle-sheet{background:rgb(var(--s-900));color:rgb(var(--s-100));border-color:rgb(var(--s-700))}
+#settle-sheet::backdrop{background:#0009;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#settle-sheet p{font-size:.75rem;opacity:.75;margin:.25rem 0 .75rem}
+#settle-sheet label{display:block;font-size:.75rem;font-weight:600;margin-bottom:.6rem}
+#settle-sheet input{display:block;width:100%;min-height:2.75rem;margin-top:.25rem;padding:0 .75rem;border-radius:.6rem;border:1px solid rgb(var(--s-500) / .5);background:transparent;color:inherit;font-size:1rem}
+#settle-sheet div{display:flex;gap:.5rem}
+#settle-sheet button{flex:1;min-height:2.75rem;border-radius:.6rem;font-size:.8rem;font-weight:600;border:1px solid rgb(var(--s-500) / .4)}
+#settle-sheet button[data-act="ok"]{background:rgb(var(--ac-600));border-color:rgb(var(--ac-600));color:#fff}
+#settle-sheet label:focus-within,.ms-panel label:focus-within{outline:none!important;box-shadow:none}
+#settle-sheet .settle-error{color:#f43f5e;opacity:1}
+#settle-sheet .settle-error:empty{display:none}
+
+/* Padrão de arestas: todo botão retangular com 8px. Os redondos continuam redondos. */
+button:not(.rounded-full):not(#sidebar-toggle):not(.m-item):not(#bottom-nav .nav-item),
+label[for="card-statement-file"],
+.ms summary { border-radius: 8px !important; }
+
+#sb-indicator { border-radius: 8px !important; }
+
+/* Rótulos que funcionam como botão (escolher arquivo) seguem o mesmo padrão */
+label.cursor-pointer[class*="rounded"]:not(.rounded-full) { border-radius: 8px !important; }
+
+/* Menu lateral recolhido: botão e destaque quadrados e centralizados */
+body.sb-collapsed #app-sidebar .nav-item { width: 2.75rem; height: 2.75rem; min-height: 2.75rem; flex: none; align-self: center; margin-left: auto; margin-right: auto; }
+body.sb-collapsed #sb-indicator { width: 2.75rem; height: 2.75rem !important; left: calc(50% - 1.375rem); right: auto; }
+
+/* Tabela de empréstimos compacta. Em botão baixo, 6px dá o mesmo aspecto que 8px nos maiores */
+#loans-table-body td { padding-top: .2rem !important; padding-bottom: .2rem !important; }
+#view-emprestimos #loans-table-body button.rounded-lg.text-xs.font-semibold[data-on-click^="openPaymentModal"] { padding: .15rem .45rem; min-height: 0; border-radius: 6px !important; }
+
+/* Selecionado em verde: filtro de empréstimos e barra flutuante do celular */
+.loan-filter-btn.bg-slate-200, html.dark .loan-filter-btn.bg-slate-200 { background: rgb(var(--ac-600)) !important; color: #fff !important; }
+#bn-indicator, html.dark #bn-indicator, html.theme-black #bn-indicator { background: rgb(var(--ac-600)) !important; }
+#bottom-nav .nav-item.bn-on, #bottom-nav .nav-item[aria-current="page"] { color: #fff !important; }
+
+/* Barra do celular: só a aba atual se estica e mostra o nome */
+#bottom-nav { border-radius: 9999px; box-shadow: 0 10px 30px #0006; }
+#bn-indicator { display: none !important; }
+#bottom-nav .nav-item { flex-direction: row !important; align-items: center; justify-content: center; gap: .4rem; white-space: nowrap; }
+#bottom-nav .nav-item[aria-current="page"] { width: 7rem !important; padding: 0 !important; background: rgb(var(--ac-600)); }
+#bottom-nav .nav-item[aria-current="page"] span.bn-label { display: block !important; font-size: .75rem; font-weight: 600; }
+@media (max-width: 379px) {
+    #bottom-nav .nav-item { width: 2.4rem; }
+    #bottom-nav .nav-item[aria-current="page"] { width: 6.25rem !important; }
+}

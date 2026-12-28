@@ -773,13 +773,9 @@
                         <div class="space-y-2.5">
                             <div class="grid grid-cols-2 gap-2">
                                 <input type="date" id="gasto-date" required class="min-h-[2.75rem] px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs" title="Data do gasto (pode ser futura)">
-                                <select id="gasto-tipo" class="px-2.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-semibold" title="Tipo da despesa">
-                                    <option value="Cartão de Joana">Cartão de Joana</option>
-                                    <option value="Outros">Outros</option>
-                                </select>
+                                <select id="gasto-category" aria-label="Categoria do gasto" class="w-full min-h-[2.75rem] px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs"></select>
                             </div>
                             <input type="text" id="gasto-desc" maxlength="120" placeholder="Descrição (opcional)" class="w-full min-h-[2.75rem] px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs">
-                            <select id="gasto-category" aria-label="Categoria do gasto" class="w-full min-h-[2.75rem] px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs"></select>
                             <div class="grid grid-cols-2 gap-2">
                                 <input data-money data-money-ref="card" type="text" inputmode="decimal" autocomplete="off" id="gasto-amount" placeholder="Valor total (R$)" data-on-input="updateGastoHint()" required class="min-h-[2.75rem] px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-semibold">
                                 <input type="text" inputmode="numeric" autocomplete="off" data-int id="gasto-parcelas" min="1" max="120" value="1" data-on-input="updateGastoHint()" placeholder="Nº de parcelas" required class="min-h-[2.75rem] px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-semibold" title="Número de parcelas (1 = à vista)">

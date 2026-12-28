@@ -3213,7 +3213,7 @@
                         </label>
                         <div class="flex items-center gap-1.5 shrink-0">
                             <span class="text-xs font-medium tabular-nums mr-1 ${evt.amount >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${formatBRL(evt.amount)}</span>
-                            <button type="button" data-id="${esc(evt.id)}" data-on-click="realizeFutureEvent(this.dataset.id)" class="p-1 text-slate-400 hover:text-emerald-500 transition" title="Efetivar no mês atual"><i class="ph-bold ph-check-circle"></i></button>
+                            <button type="button" data-id="${esc(evt.id)}" data-on-click="realizeFutureEvent(this.dataset.id)" class="p-1 text-slate-400 hover:text-emerald-500 transition" title="Dar baixa" aria-label="Dar baixa"><i class="ph-bold ph-check-circle"></i></button>
                             <button type="button" data-id="${esc(evt.id)}" data-on-click="startFutureEventEdit(this.dataset.id)" class="p-1 text-slate-400 hover:text-indigo-500 transition" title="Editar evento"><i class="ph-bold ph-pencil-simple"></i></button>
                             <button type="button" data-id="${esc(evt.id)}" data-on-click="deleteFutureEvent(this.dataset.id)" class="p-1 text-slate-400 hover:text-rose-500 transition" title="Remover evento"><i class="ph-bold ph-trash"></i></button>
                         </div>
@@ -3247,27 +3247,48 @@
             renderAll();
             showToast(`Evento "${name}" atualizado.`);
         }
+        // Baixa parcial ou total: vira lançamento com data, com o nome do evento na observação
         function realizeFutureEvent(id) {
             const evt = (appState.futureEvents || []).find(x => x.id === id);
             if (!evt) return;
-            const m = calculateFinancialMetrics();
-            const targetMonth = appState.months.find(item => item.id === m.refMonthId) || appState.months[appState.months.length - 1];
-            if (!targetMonth) return;
-            const fieldLabel = evt.amount >= 0 ? 'Adicional' : 'Despesas';
-            openConfirmModal(
-                'Efetivar Evento Futuro',
-                `Lançar "${evt.name}" (${formatBRL(evt.amount)}) em ${fieldLabel} de ${targetMonth.label} e remover da lista de projeções?`,
-                () => {
-                    pushUndoSnapshot();
-                    if (evt.amount >= 0) targetMonth.adicional = Money.add(targetMonth.adicional, evt.amount);
-                    else targetMonth.despesas = Money.add(targetMonth.despesas, evt.amount);
-                    appState.futureEvents = appState.futureEvents.filter(x => x.id !== id);
-                    logChange(`Evento efetivado: ${evt.name} (${formatBRL(evt.amount)}) lançado em ${targetMonth.label}`);
-                    saveState();
-                    renderAll();
-                    showToast(`"${evt.name}" efetivado em ${targetMonth.label}!`);
-                }
-            );
+            const rest = Math.abs(evt.amount);
+            const field = evt.amount >= 0 ? 'adicional' : 'despesas';
+            let sheet = document.getElementById('settle-sheet');
+            if (!sheet) { sheet = document.createElement('dialog'); sheet.id = 'settle-sheet'; document.body.appendChild(sheet); }
+            sheet.innerHTML = `<form method="dialog">
+                <strong>Dar baixa: ${esc(evt.name)}</strong>
+                <p>Falta ${formatBRL(rest)}. Entra em ${field === 'adicional' ? 'Adicional' : 'Despesas'}.</p>
+                <label>Valor (R$)<input id="settle-amount" data-money data-money-ref="entries" type="text" inputmode="decimal" autocomplete="off" value="${esc(String(fmtIn(rest)))}"></label>
+                <label>Data<input id="settle-date" type="date" value="${esc(appState.referenceDate)}"></label>
+                <p class="settle-error" role="alert"></p>
+                <div><button type="button" data-act="cancel">Cancelar</button><button type="button" data-act="ok">Dar baixa</button></div>
+            </form>`;
+            const fail = msg => { sheet.querySelector('.settle-error').textContent = msg; };
+            const confirmSettle = () => {
+                const value = round2(Math.abs(num(sheet.querySelector('#settle-amount').value) || 0));
+                const date = sheet.querySelector('#settle-date').value;
+                if (!(value > 0)) return fail('Informe um valor maior que zero.');
+                if (value > rest) return fail(`O valor passa do que falta (${formatBRL(rest)}).`);
+                if (!date) return fail('Informe a data.');
+                pushUndoSnapshot();
+                ensureMonthExists(date.slice(0, 7));
+                const sign = field === 'adicional' ? 1 : -1;
+                appState.entries = appState.entries || [];
+                appState.entries.push({ id: 'ent-' + Date.now(), date, field, amount: value * sign, note: evt.name });
+                const left = round2(rest - value);
+                if (left > 0) evt.amount = left * sign;
+                else appState.futureEvents = appState.futureEvents.filter(x => x.id !== id);
+                logChange(`Baixa em evento futuro: ${evt.name} — ${formatBRL(value)} em ${formatDateBR(date)}`);
+                sheet.close();
+                saveState();
+                renderAll();
+                showToast(left > 0 ? `Baixa de ${formatBRL(value)}. Falta ${formatBRL(left)}.` : `"${evt.name}" baixado por completo.`);
+            };
+            sheet.querySelector('[data-act="ok"]').onclick = confirmSettle;
+            sheet.querySelector('[data-act="cancel"]').onclick = () => sheet.close();
+            sheet.querySelector('form').onsubmit = e => { e.preventDefault(); confirmSettle(); };
+            sheet.showModal();
+            sheet.querySelector('#settle-amount').select(); // digitar já substitui o valor
         }
 
         function setLoanFilter(f) {
@@ -3358,13 +3379,11 @@
             if (!loan) return;
             const rem = loan.isFuture ? loan.totalDue : loan.remainingToday;
             const lines = [
-                `Resumo do empréstimo - ${loan.name}`,
-                `Valor emprestado: ${formatBRL(loan.principal)}${loan.interestRate ? ` (+ ${loan.interestRate}% juros)` : ''}`,
+                'Resumo do empréstimo',
                 `Total devido: ${formatBRL(loan.totalDue)}`,
-                loan.paidAsOf > 0 ? `Já pago: ${formatBRL(loan.paidAsOf)}` : null,
+                `Já pago: ${formatBRL(loan.paidAsOf || 0)}`,
                 `Saldo restante: ${formatBRL(rem)}`,
-                loan.dueDate ? `Vencimento: ${formatDateBR(loan.dueDate)}` : null,
-                loan.note ? `Obs: ${loan.note}` : null
+                loan.dueDate ? `Vencimento: ${formatDateBR(loan.dueDate)}` : null
             ].filter(Boolean).join('\n');
             const done = () => showToast(`Resumo de ${loan.name} copiado!`);
             if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -3452,6 +3471,7 @@
             { name: 'Saúde & Farmácia', color: '#14b8a6', keywords: ['farmacia', 'drogaria', 'pague menos', 'drogasil', 'raia', 'extrafarma', 'clinica', 'hospital', 'laboratorio', 'exame', 'dentista', 'medico', 'otica'] },
             { name: 'Contas & Serviços', color: '#eab308', keywords: ['energia', 'cosern', 'agua', 'caern', 'internet', 'vivo', 'claro', 'tim ', 'oi ', 'recarga', 'seguro', 'imposto', 'iof', 'anuidade'] },
             { name: 'Lazer', color: '#1696b3', keywords: ['cinema', 'cinemark', 'moviecom', 'ingresso', 'show', 'teatro', 'parque', 'steam', 'playstation', 'xbox', 'nintendo', 'clube', 'boliche'] },
+            { name: 'Cartão de Joana', color: '#be123c', keywords: [] },
             { name: 'Outros', color: '#64748b', keywords: [] }
         ];
         // Ordem usada na detecção automática (prioridade das palavras-chave) — mantém a lógica original
@@ -3536,7 +3556,7 @@
         const brandLogo = name => BRAND_LOGOS[name] ? `<img src="${BRAND_LOGOS[name]}" alt="${esc(name)}" title="${esc(name)}" class="brand-logo">` : esc(name);
         const MS_ALL = { month: 'Todos os Meses', brand: 'Todos os Gastos', category: 'Todas as Categorias' };
         const passes = (type, v) => !cardFilters[type].length || cardFilters[type].includes(v);
-        const gastoCategory = g => CARD_CATEGORIES.some(c => c.name === g.category) ? g.category : detectCardCategory(g.desc);
+        const gastoCategory = g => CARD_CATEGORIES.some(c => c.name === g.category) ? g.category : g.tipo === 'Cartão de Joana' ? g.tipo : detectCardCategory(g.desc);
 
         function msOptions(type) {
             if (type === 'month') return (appState.months || []).map(m => [m.id, m.label]);
@@ -3616,7 +3636,7 @@
             }
 
             const gc = document.getElementById('gasto-category');
-            if (gc && !gc.options.length) gc.innerHTML = '<option value="">Categoria: automática</option>' + CARD_CATEGORIES.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+            if (gc && !gc.options.length) gc.innerHTML = '<option value="" disabled selected hidden>Categoria</option>' + CARD_CATEGORIES.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
             renderMultiFilters();
         }
 
@@ -4155,7 +4175,8 @@
         function addGasto(e) {
             e.preventDefault();
             const date = document.getElementById('gasto-date').value;
-            const tipo = document.getElementById('gasto-tipo').value;
+            // A categoria define o tipo (usado pelo filtro de gastos)
+            const tipo = document.getElementById('gasto-category').value === 'Cartão de Joana' ? 'Cartão de Joana' : 'Outros';
             const desc = document.getElementById('gasto-desc').value.trim() || 'Sem descrição';
             const total = parseCurrencyBR(document.getElementById('gasto-amount').value);
             const n = parseInt(document.getElementById('gasto-parcelas').value, 10) || 1;
@@ -4167,7 +4188,8 @@
 
             pushUndoSnapshot();
             const catEl = document.getElementById('gasto-category');
-            const category = catEl.value || detectCardCategory(desc);
+            const category = catEl.value || suggestCategory(desc);
+            delete catEl.dataset.manual;
             catEl.value = '';
             appState.entries = appState.entries || [];
             const group = 'gasto-' + Date.now();
@@ -4218,8 +4240,8 @@
             const en = (appState.entries || []).find(x => x.id === id && x.kind === 'gasto');
             if (!en) return;
             pushUndoSnapshot();
-            appState.entries.forEach(x => { if (x === en || (en.group && x.group === en.group)) x.category = newCat; });
-            const key = en.desc !== 'Sem descrição' && normalizeMerchantKey(en.desc);
+            appState.entries.forEach(x => { if (x === en || (en.group && x.group === en.group)) { x.category = newCat; x.tipo = newCat === 'Cartão de Joana' ? newCat : 'Outros'; } });
+            const key = newCat !== 'Cartão de Joana' && en.desc !== 'Sem descrição' && normalizeMerchantKey(en.desc);
             if (key) { appState.cardRules = appState.cardRules || {}; appState.cardRules[key] = newCat; }
             logChange(`Categoria do gasto (${en.desc}): ${newCat}`);
             saveState();
@@ -4527,3 +4549,26 @@ window.addEventListener('click', e => {
     e.stopPropagation();
     closeBlurred();
 }, true);
+
+// Categoria automática: primeiro o que já foi classificado nos cartões, depois as palavras-chave
+function suggestCategory(desc) {
+    const key = normalizeMerchantKey(desc);
+    if (key && !(appState.cardRules || {})[key]) {
+        const list = appState.cardTransactions || [];
+        const names = list.map(t => [normalizeMerchantKey(t.description), t.category]).filter(x => x[0] && x[1] !== 'Outros');
+        const hit = names.find(x => x[0] === key) || (key.length >= 4 && names.find(x => ` ${x[0]} `.includes(` ${key} `)));
+        if (hit) return hit[1];
+    }
+    return detectCardCategory(desc);
+}
+
+document.addEventListener('input', e => {
+    if (e.target.id !== 'gasto-desc') return;
+    const select = document.getElementById('gasto-category');
+    if (select.dataset.manual) return;
+    const category = e.target.value.trim() ? suggestCategory(e.target.value) : 'Outros';
+    select.value = category === 'Outros' ? '' : category;
+});
+document.addEventListener('change', e => {
+    if (e.target.id === 'gasto-category') e.target.dataset.manual = '1';
+});
