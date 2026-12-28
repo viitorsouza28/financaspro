@@ -527,3 +527,11 @@ html.nav-ready #bn-indicator, html.nav-ready #bottom-nav .nav-item { transition:
     html.nav-ready #bn-indicator, html.nav-ready #bottom-nav .nav-item, #bottom-nav .bn-pill i { transition: none; }
     #bottom-nav .nav-item[aria-current="page"] span.bn-label { animation: none; }
 }
+
+/* Celular e tablet: barra, "+" e sino um pouco mais altos (10px) */
+@media (max-width: 1023px) {
+    #bottom-nav { bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)) !important; }
+    #mobile-fab-btn { bottom: calc(5.375rem + env(safe-area-inset-bottom, 0px)) !important; }
+    #due-alert-float { bottom: calc(9.625rem + env(safe-area-inset-bottom, 0px)) !important; }
+    #quick-add-menu { bottom: calc(9.125rem + env(safe-area-inset-bottom, 0px)) !important; }
+}
