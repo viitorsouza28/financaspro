@@ -1312,8 +1312,7 @@
             controle: (m) => { renderMonthlyTable(m); renderDatedEntries(m); },
             emprestimos: (m) => { renderLoansTable(m); renderAuditLog(); updateMergeBar(); },
             cartoes: () => { if (typeof renderCardsTab === 'function') renderCardsTab(); },
-            graficos: (m) => renderCharts(m),
-            guia: () => {}
+            graficos: (m) => renderCharts(m)
         };
         const dirtyTabs = new Set();
 

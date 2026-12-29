@@ -4,8 +4,7 @@
         controle: 'Controle Mensal',
         emprestimos: 'Empréstimos',
         cartoes: 'Cartões & Gastos',
-        graficos: 'Gráficos & Análise',
-        guia: 'Como Funciona'
+        graficos: 'Gráficos & Análise'
     };
 
     // 1. Cabeçalho desktop: atualiza título da aba e exibe Caixa Líquido ao rolar
@@ -21,8 +20,7 @@
                 controle: 'Novo lançamento datado',
                 emprestimos: 'Novo empréstimo',
                 cartoes: 'Novo gasto',
-                graficos: 'Novo empréstimo',
-                guia: 'Novo lançamento'
+                graficos: 'Novo empréstimo'
             };
             fab.setAttribute('aria-label', labels[tabName] || 'Adicionar');
         }
@@ -203,7 +201,7 @@
 
 
 (function navMotion() {
-    const ORDER = ['painel', 'controle', 'emprestimos', 'cartoes', 'graficos', 'guia'];
+    const ORDER = ['painel', 'controle', 'emprestimos', 'cartoes', 'graficos'];
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     const root = document.documentElement;
     const side = document.getElementById('app-sidebar');

@@ -507,7 +507,6 @@ body.sb-collapsed #sb-indicator { width: 2.75rem; height: 2.75rem !important; le
 #bottom-nav>div:has([data-tab="emprestimos"][aria-current="page"]) #bn-indicator { transform: translateX(calc(2 * (2.75rem + 2px))); }
 #bottom-nav>div:has([data-tab="cartoes"][aria-current="page"]) #bn-indicator { transform: translateX(calc(3 * (2.75rem + 2px))); }
 #bottom-nav>div:has([data-tab="graficos"][aria-current="page"]) #bn-indicator { transform: translateX(calc(4 * (2.75rem + 2px))); }
-#bottom-nav>div:has([data-tab="guia"][aria-current="page"]) #bn-indicator { transform: translateX(calc(5 * (2.75rem + 2px))); }
 #bottom-nav .nav-item[aria-current="page"] { background: transparent; }
 #bottom-nav .nav-item .bn-pill i { display: inline-block; transition: transform .12s ease; }
 #bottom-nav .nav-item:active .bn-pill i { transform: scale(.8); }
@@ -521,7 +520,6 @@ html.nav-ready #bn-indicator, html.nav-ready #bottom-nav .nav-item { transition:
 #bottom-nav>div:has([data-tab="emprestimos"][aria-current="page"]) #bn-indicator { transform: translateX(calc(2 * (2.4rem + 2px))); }
 #bottom-nav>div:has([data-tab="cartoes"][aria-current="page"]) #bn-indicator { transform: translateX(calc(3 * (2.4rem + 2px))); }
 #bottom-nav>div:has([data-tab="graficos"][aria-current="page"]) #bn-indicator { transform: translateX(calc(4 * (2.4rem + 2px))); }
-#bottom-nav>div:has([data-tab="guia"][aria-current="page"]) #bn-indicator { transform: translateX(calc(5 * (2.4rem + 2px))); }
 }
 @media (prefers-reduced-motion: reduce) {
     html.nav-ready #bn-indicator, html.nav-ready #bottom-nav .nav-item, #bottom-nav .bn-pill i { transition: none; }
@@ -551,7 +549,6 @@ html.nav-ready #bn-indicator, html.nav-ready #bottom-nav .nav-item { transition:
 #bottom-nav>div:has([data-tab="emprestimos"][aria-current="page"]) #bn-indicator { transform: translateX(calc(2 * (2.3rem + 2px))); }
 #bottom-nav>div:has([data-tab="cartoes"][aria-current="page"]) #bn-indicator { transform: translateX(calc(3 * (2.3rem + 2px))); }
 #bottom-nav>div:has([data-tab="graficos"][aria-current="page"]) #bn-indicator { transform: translateX(calc(4 * (2.3rem + 2px))); }
-#bottom-nav>div:has([data-tab="guia"][aria-current="page"]) #bn-indicator { transform: translateX(calc(5 * (2.3rem + 2px))); }
 }
 @media (min-width: 480px) and (max-width: 1023px) {
 #bottom-nav { left: calc(50% - 187px) !important; }
@@ -566,7 +563,6 @@ html.nav-ready #bn-indicator, html.nav-ready #bottom-nav .nav-item { transition:
 #bottom-nav>div:has([data-tab="emprestimos"][aria-current="page"]) #bn-indicator { transform: translateX(calc(2 * (2.1rem + 2px))); }
 #bottom-nav>div:has([data-tab="cartoes"][aria-current="page"]) #bn-indicator { transform: translateX(calc(3 * (2.1rem + 2px))); }
 #bottom-nav>div:has([data-tab="graficos"][aria-current="page"]) #bn-indicator { transform: translateX(calc(4 * (2.1rem + 2px))); }
-#bottom-nav>div:has([data-tab="guia"][aria-current="page"]) #bn-indicator { transform: translateX(calc(5 * (2.1rem + 2px))); }
 }
 @media (max-width: 369px) {
 #bottom-nav .nav-item { width: 2.3rem !important; }
@@ -577,7 +573,6 @@ html.nav-ready #bn-indicator, html.nav-ready #bottom-nav .nav-item { transition:
 #bottom-nav>div:has([data-tab="emprestimos"][aria-current="page"]) #bn-indicator { transform: translateX(calc(2 * (2.3rem + 2px))); }
 #bottom-nav>div:has([data-tab="cartoes"][aria-current="page"]) #bn-indicator { transform: translateX(calc(3 * (2.3rem + 2px))); }
 #bottom-nav>div:has([data-tab="graficos"][aria-current="page"]) #bn-indicator { transform: translateX(calc(4 * (2.3rem + 2px))); }
-#bottom-nav>div:has([data-tab="guia"][aria-current="page"]) #bn-indicator { transform: translateX(calc(5 * (2.3rem + 2px))); }
 #bottom-nav .nav-item[aria-current="page"] span.bn-label { display: none !important; }
 #mobile-fab-btn { width: 48px !important; height: 48px !important; bottom: calc(1.6875rem + env(safe-area-inset-bottom, 0px)) !important; }
 #ref-today-btn { display: none !important; }
@@ -640,3 +635,102 @@ button[class~="bg-amber-500"] { background: rgb(245 158 11 / .75) !important; bo
 /* Barra do celular, sino e menus: mesma borda, brilho e sombra, com o próprio fundo neutro */
 #bottom-nav, html.dark #bottom-nav, html.theme-black #bottom-nav, #due-alert-toggle { box-shadow: var(--glass-shadow) !important; }
 #app-sidebar .nav-item:not([aria-current="page"]):hover { background: rgb(var(--s-500) / .14); box-shadow: var(--glass-shadow); }
+
+/* Cinco abas (sem o Guia): ícones com mais espaço */
+@media (max-width: 1023px) {
+#bottom-nav .nav-item { width: 2.75rem !important; }
+#bottom-nav .nav-item[aria-current="page"] { width: 6.5rem !important; }
+#bn-indicator { width: 6.5rem !important; }
+#bottom-nav>div:has([data-tab="painel"][aria-current="page"]) #bn-indicator { transform: translateX(calc(0 * (2.75rem + 2px))); }
+#bottom-nav>div:has([data-tab="controle"][aria-current="page"]) #bn-indicator { transform: translateX(calc(1 * (2.75rem + 2px))); }
+#bottom-nav>div:has([data-tab="emprestimos"][aria-current="page"]) #bn-indicator { transform: translateX(calc(2 * (2.75rem + 2px))); }
+#bottom-nav>div:has([data-tab="cartoes"][aria-current="page"]) #bn-indicator { transform: translateX(calc(3 * (2.75rem + 2px))); }
+#bottom-nav>div:has([data-tab="graficos"][aria-current="page"]) #bn-indicator { transform: translateX(calc(4 * (2.75rem + 2px))); }
+}
+@media (min-width: 480px) and (max-width: 1023px) {
+#bottom-nav { left: calc(50% - 184px) !important; }
+#mobile-fab-btn { left: calc(50% + 130px) !important; }
+}
+@media (max-width: 389px) {
+#bottom-nav .nav-item { width: 2.6rem !important; }
+#bottom-nav .nav-item[aria-current="page"] { width: 6rem !important; }
+#bn-indicator { width: 6rem !important; }
+#bottom-nav>div:has([data-tab="painel"][aria-current="page"]) #bn-indicator { transform: translateX(calc(0 * (2.6rem + 2px))); }
+#bottom-nav>div:has([data-tab="controle"][aria-current="page"]) #bn-indicator { transform: translateX(calc(1 * (2.6rem + 2px))); }
+#bottom-nav>div:has([data-tab="emprestimos"][aria-current="page"]) #bn-indicator { transform: translateX(calc(2 * (2.6rem + 2px))); }
+#bottom-nav>div:has([data-tab="cartoes"][aria-current="page"]) #bn-indicator { transform: translateX(calc(3 * (2.6rem + 2px))); }
+#bottom-nav>div:has([data-tab="graficos"][aria-current="page"]) #bn-indicator { transform: translateX(calc(4 * (2.6rem + 2px))); }
+}
+@media (max-width: 369px) {
+#bottom-nav .nav-item { width: 2.1rem !important; }
+#bottom-nav .nav-item[aria-current="page"] { width: 5.75rem !important; }
+#bn-indicator { width: 5.75rem !important; }
+#bottom-nav>div:has([data-tab="painel"][aria-current="page"]) #bn-indicator { transform: translateX(calc(0 * (2.1rem + 2px))); }
+#bottom-nav>div:has([data-tab="controle"][aria-current="page"]) #bn-indicator { transform: translateX(calc(1 * (2.1rem + 2px))); }
+#bottom-nav>div:has([data-tab="emprestimos"][aria-current="page"]) #bn-indicator { transform: translateX(calc(2 * (2.1rem + 2px))); }
+#bottom-nav>div:has([data-tab="cartoes"][aria-current="page"]) #bn-indicator { transform: translateX(calc(3 * (2.1rem + 2px))); }
+#bottom-nav>div:has([data-tab="graficos"][aria-current="page"]) #bn-indicator { transform: translateX(calc(4 * (2.1rem + 2px))); }
+#bottom-nav .nav-item[aria-current="page"] span.bn-label { display: block !important; }
+}
+
+/* Barra e "+" por dentro das bordas dos quadros (que ficam a 16px da tela) */
+@media (max-width: 479px) {
+#bottom-nav { left: 20px !important; }
+#mobile-fab-btn { right: 20px !important; }
+}
+@media (max-width: 1023px) {
+#bottom-nav .nav-item { width: 2.5rem !important; }
+#bottom-nav .nav-item[aria-current="page"] { width: 6.5rem !important; }
+#bn-indicator { width: 6.5rem !important; }
+#bottom-nav>div:has([data-tab="painel"][aria-current="page"]) #bn-indicator { transform: translateX(calc(0 * (2.5rem + 2px))); }
+#bottom-nav>div:has([data-tab="controle"][aria-current="page"]) #bn-indicator { transform: translateX(calc(1 * (2.5rem + 2px))); }
+#bottom-nav>div:has([data-tab="emprestimos"][aria-current="page"]) #bn-indicator { transform: translateX(calc(2 * (2.5rem + 2px))); }
+#bottom-nav>div:has([data-tab="cartoes"][aria-current="page"]) #bn-indicator { transform: translateX(calc(3 * (2.5rem + 2px))); }
+#bottom-nav>div:has([data-tab="graficos"][aria-current="page"]) #bn-indicator { transform: translateX(calc(4 * (2.5rem + 2px))); }
+}
+@media (min-width: 480px) and (max-width: 1023px) {
+#bottom-nav { left: calc(50% - 176px) !important; }
+#mobile-fab-btn { left: calc(50% + 122px) !important; }
+}
+@media (max-width: 389px) {
+#bottom-nav .nav-item { width: 2.4rem !important; }
+#bottom-nav .nav-item[aria-current="page"] { width: 6rem !important; }
+#bn-indicator { width: 6rem !important; }
+#bottom-nav>div:has([data-tab="painel"][aria-current="page"]) #bn-indicator { transform: translateX(calc(0 * (2.4rem + 2px))); }
+#bottom-nav>div:has([data-tab="controle"][aria-current="page"]) #bn-indicator { transform: translateX(calc(1 * (2.4rem + 2px))); }
+#bottom-nav>div:has([data-tab="emprestimos"][aria-current="page"]) #bn-indicator { transform: translateX(calc(2 * (2.4rem + 2px))); }
+#bottom-nav>div:has([data-tab="cartoes"][aria-current="page"]) #bn-indicator { transform: translateX(calc(3 * (2.4rem + 2px))); }
+#bottom-nav>div:has([data-tab="graficos"][aria-current="page"]) #bn-indicator { transform: translateX(calc(4 * (2.4rem + 2px))); }
+}
+@media (max-width: 369px) {
+#bottom-nav .nav-item { width: 2.1rem !important; }
+#bottom-nav .nav-item[aria-current="page"] { width: 5.75rem !important; }
+#bn-indicator { width: 5.75rem !important; }
+#bottom-nav>div:has([data-tab="painel"][aria-current="page"]) #bn-indicator { transform: translateX(calc(0 * (2.1rem + 2px))); }
+#bottom-nav>div:has([data-tab="controle"][aria-current="page"]) #bn-indicator { transform: translateX(calc(1 * (2.1rem + 2px))); }
+#bottom-nav>div:has([data-tab="emprestimos"][aria-current="page"]) #bn-indicator { transform: translateX(calc(2 * (2.1rem + 2px))); }
+#bottom-nav>div:has([data-tab="cartoes"][aria-current="page"]) #bn-indicator { transform: translateX(calc(3 * (2.1rem + 2px))); }
+#bottom-nav>div:has([data-tab="graficos"][aria-current="page"]) #bn-indicator { transform: translateX(calc(4 * (2.1rem + 2px))); }
+}
+@media (max-width: 339px) {
+#bottom-nav { left: 17px !important; }
+#mobile-fab-btn { right: 17px !important; }
+#bottom-nav .nav-item { width: 1.95rem !important; }
+#bottom-nav .nav-item[aria-current="page"] { width: 5.5rem !important; }
+#bn-indicator { width: 5.5rem !important; }
+#bottom-nav>div:has([data-tab="painel"][aria-current="page"]) #bn-indicator { transform: translateX(calc(0 * (1.95rem + 2px))); }
+#bottom-nav>div:has([data-tab="controle"][aria-current="page"]) #bn-indicator { transform: translateX(calc(1 * (1.95rem + 2px))); }
+#bottom-nav>div:has([data-tab="emprestimos"][aria-current="page"]) #bn-indicator { transform: translateX(calc(2 * (1.95rem + 2px))); }
+#bottom-nav>div:has([data-tab="cartoes"][aria-current="page"]) #bn-indicator { transform: translateX(calc(3 * (1.95rem + 2px))); }
+#bottom-nav>div:has([data-tab="graficos"][aria-current="page"]) #bn-indicator { transform: translateX(calc(4 * (1.95rem + 2px))); }
+}
+@media (min-width: 410px) and (max-width: 479px) {
+#bottom-nav .nav-item { width: 2.9rem !important; }
+#bottom-nav .nav-item[aria-current="page"] { width: 6.5rem !important; }
+#bn-indicator { width: 6.5rem !important; }
+#bottom-nav>div:has([data-tab="painel"][aria-current="page"]) #bn-indicator { transform: translateX(calc(0 * (2.9rem + 2px))); }
+#bottom-nav>div:has([data-tab="controle"][aria-current="page"]) #bn-indicator { transform: translateX(calc(1 * (2.9rem + 2px))); }
+#bottom-nav>div:has([data-tab="emprestimos"][aria-current="page"]) #bn-indicator { transform: translateX(calc(2 * (2.9rem + 2px))); }
+#bottom-nav>div:has([data-tab="cartoes"][aria-current="page"]) #bn-indicator { transform: translateX(calc(3 * (2.9rem + 2px))); }
+#bottom-nav>div:has([data-tab="graficos"][aria-current="page"]) #bn-indicator { transform: translateX(calc(4 * (2.9rem + 2px))); }
+}
