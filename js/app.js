@@ -4585,3 +4585,15 @@ function fillActiveNavIcon() {
 }
 new MutationObserver(fillActiveNavIcon).observe(bottomNav, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
 fillActiveNavIcon();
+
+// O sino vai para o topo no celular e volta a flutuar no computador
+const smallHeader = window.matchMedia('(max-width: 1023px)');
+function placeDueBell() {
+    const bell = document.getElementById('due-alert-float');
+    const eye = document.getElementById('privacy-toggle');
+    bell.classList.toggle('in-header', smallHeader.matches);
+    bell.classList.toggle('fixed', !smallHeader.matches);
+    if (smallHeader.matches) eye.before(bell); else document.body.appendChild(bell);
+}
+smallHeader.addEventListener('change', placeDueBell);
+placeDueBell();
