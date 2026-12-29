@@ -601,3 +601,42 @@ button:not(.absolute, .fixed, .sticky, .nav-item, .m-item, #mobile-fab-btn, #due
 .tab-view .rounded-xl.border:is(.p-4, .p-5, .p-6) { padding: 1rem !important; }
 @media (min-width: 768px) { .tab-view .rounded-xl.border:is(.p-4, .p-5, .p-6) { padding: 1.25rem !important; } }
 .tab-view .rounded-xl h2, .tab-view .rounded-xl h3 { font-size: .875rem !important; line-height: 1.25rem !important; font-weight: 600 !important; }
+
+/* Efeito de vidro nos botões: fundo translúcido, desfoque e brilho fino no topo */
+:is(button:not(.nav-item, .m-item, .sb-item)[class~="bg-indigo-600"], button:not(.nav-item)[class~="bg-emerald-600"], button[class~="bg-rose-600"], button[class~="bg-amber-500"],
+    button[class~="bg-slate-100"], button[class~="bg-slate-200"], button[class~="bg-slate-50"], button[class~="bg-white"], button:not(.nav-item, .m-item)[class~="border"],
+    label.cursor-pointer[class*="rounded"], .ms summary, .more-months, #item-sheet button, #settle-sheet button) {
+    -webkit-backdrop-filter: blur(12px) saturate(170%); backdrop-filter: blur(12px) saturate(170%);
+    border: 1px solid rgb(var(--s-500) / .3) !important;
+    box-shadow: inset 0 1px 0 #ffffff26, 0 4px 14px #0003;
+}
+/* Neutros */
+:is(button[class~="bg-slate-100"], button[class~="bg-slate-200"]:not(.loan-filter-btn), button[class~="bg-slate-50"], button[class~="bg-white"], .ms summary, #settle-sheet button[data-act="cancel"], .sheet-cats button[aria-pressed="false"]) { background: rgb(var(--s-500) / .14) !important; }
+/* Coloridos: mesma cor, translúcida */
+:is(button[class~="bg-indigo-600"], button[class~="bg-emerald-600"], label.cursor-pointer[class~="bg-indigo-600"], label.cursor-pointer[class~="bg-emerald-600"], .loan-filter-btn.bg-slate-200, .sheet-cats button[aria-pressed="true"], #settle-sheet button[data-act="ok"]) { background: rgb(var(--ac-600) / .75) !important; color: #fff !important; border-color: #ffffff38 !important; }
+:is(button[class~="bg-rose-600"], #item-sheet .sheet-del) { background: rgb(225 29 72 / .75) !important; color: #fff !important; border-color: #ffffff38 !important; }
+button[class~="bg-amber-500"] { background: rgb(245 158 11 / .75) !important; border-color: #ffffff38 !important; }
+#due-alert-float.in-header button#due-alert-toggle[class~="bg-amber-500"] { background: rgb(var(--s-500) / .14) !important; border-color: rgb(var(--s-500) / .3) !important; color: #f59e0b !important; }
+
+/* Menu lateral: destaque em vidro líquido, com o mesmo brilho do ícone novo */
+#sb-indicator, html.dark #sb-indicator, html.theme-black #sb-indicator {
+    background: linear-gradient(180deg, #ffffff33 0%, #ffffff0a 46%, #ffffff00 47%), linear-gradient(135deg, rgb(var(--ac-500) / .85), rgb(var(--ac-600) / .7)) !important;
+    border: 1px solid #ffffff3d;
+    -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%);
+    box-shadow: inset 0 1px 0 #ffffff66, inset 0 -1px 0 #ffffff24, 0 6px 16px rgb(var(--ac-600) / .35);
+}
+#app-sidebar .nav-item:not([aria-current="page"]):hover { background: linear-gradient(180deg, #ffffff17, #ffffff06); box-shadow: inset 0 1px 0 #ffffff1f; }
+#app-sidebar .nav-item[aria-current="page"] i { filter: drop-shadow(0 1px 1.5px #022c2266); }
+
+/* PADRÃO ÚNICO DE VIDRO, o mesmo do botão "Aplicar Ajuste no Caixa" */
+:root { --glass-green: rgb(var(--ac-600) / .75); --glass-edge: #ffffff38; --glass-shadow: inset 0 1px 0 #ffffff26, 0 4px 14px #0003; }
+/* Destaques e botões verdes: preenchimento, borda, brilho, sombra e desfoque idênticos */
+#sb-indicator, html.dark #sb-indicator, html.theme-black #sb-indicator,
+#bn-indicator, html.dark #bn-indicator, html.theme-black #bn-indicator,
+#mobile-fab-btn, html.dark .loan-filter-btn.bg-slate-200, .loan-filter-btn.bg-slate-200 {
+    background: var(--glass-green) !important; color: #fff !important; border: 1px solid var(--glass-edge) !important; box-shadow: var(--glass-shadow) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(170%) !important; backdrop-filter: blur(12px) saturate(170%) !important;
+}
+/* Barra do celular, sino e menus: mesma borda, brilho e sombra, com o próprio fundo neutro */
+#bottom-nav, html.dark #bottom-nav, html.theme-black #bottom-nav, #due-alert-toggle { box-shadow: var(--glass-shadow) !important; }
+#app-sidebar .nav-item:not([aria-current="page"]):hover { background: rgb(var(--s-500) / .14); box-shadow: var(--glass-shadow); }
